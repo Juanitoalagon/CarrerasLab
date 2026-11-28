@@ -1386,12 +1386,56 @@ body.focus #hudMine.on{display:grid;grid-template-columns:1fr 1fr;gap:6px;positi
 #hudMine .mn-c + .mn-c{border-left:1px solid var(--line);padding-left:8px}
 #hudMine .mn-h{display:flex;align-items:center;gap:6px;font-size:13px;margin-bottom:2px}
 body.focus #hudBtns #hHlQ.on,body.focus #hudBtns #hMine.on{background:#2a3a55;color:#9fd0ff}
+.or-row b sup.p1b{font-size:9px;background:#f5c542;color:#111;border-radius:3px;padding:0 3px;margin-left:2px;vertical-align:top}
+#trainPill,#trainPill.on{display:none!important} /* v1.26 */
+/* v1.26: retos de patrocinador */
+.or-chal{font-size:11.5px;color:#ffe9a8;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.or-chal.sp{color:#c9b6ff}
+.sp-ev{margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:#231d33;border:1px solid #3d3160;color:#e6dcff;font-size:13px;line-height:1.4}
+/* v1.26: gala */
+.gala{display:grid;gap:6px;margin:6px 0 10px}
+.gala .gl{display:grid;grid-template-columns:1fr;gap:1px;padding:8px 10px;border-radius:10px;background:var(--panel)}
+.gala .gl.mine{background:#1f2a1f;border:1px solid #2f4a33}
+.gala .gk{font-size:12px;color:var(--mut)}
+.gala small{color:var(--mut)}
+/* v1.27: negociación como conversación */
+.ng-head .ng-prio{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--mut)}
+.ng-head .ng-prio i{font-style:normal;color:var(--gold);letter-spacing:1px}
+.ng-pat{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--mut)}
+.ng-pat u{flex:1;height:6px;border-radius:99px;background:#2a3138;overflow:hidden;text-decoration:none}
+.ng-pat s{display:block;height:100%;background:linear-gradient(90deg,#e05252,#f5c542,#3ddc84);text-decoration:none}
+.ng-chat{display:flex;flex-direction:column;gap:6px;margin:12px 16px;max-height:42vh;overflow-y:auto}
+.ng-m{max-width:86%;padding:8px 11px;border-radius:14px;font-size:13.5px;line-height:1.4}
+.ng-m.d > b:first-child{display:block;font-size:11px;color:var(--mut);font-weight:700;margin-bottom:2px}
+.ng-m.d{align-self:flex-start;background:var(--panel);border-bottom-left-radius:4px}
+.ng-m.y{align-self:flex-end;background:#1d3a5c;color:#dbeaff;border-bottom-right-radius:4px}
+.ng-m.s{align-self:center;background:transparent;color:var(--mut);font-size:12px}
+.ng-m.bad{background:#3a1f22}
+.ng-m.ok{background:#1f3a26}
+.ng-m.press{background:#3a321b}
+.ng-acts{display:flex;flex-wrap:wrap;gap:6px;margin:0 16px 8px}
+.ng-offer{margin:0 16px 16px;padding:10px 12px;border-radius:14px;background:var(--panel)}
+.ng-row{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px;margin:6px 0}
+.ng-row > span{font-size:12px;color:var(--mut)}
+.ng-row input[type=range]{width:100%}
+.ng-row:has(input[type=range]){grid-template-columns:64px 1fr auto}
+.ng-row .pw-chips{margin:0}
+.sg-card{border-top:4px solid var(--tc);padding:4px 2px}
+.sg-top{font:700 14px var(--num);color:var(--go);margin-bottom:8px}
+.sg-name{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.sg-name .fl{grid-row:span 2;font-size:34px}
+.sg-name b{font:700 22px var(--num)}
+.sg-name small{color:var(--mut)}
+.sg-card ul{margin:12px 0;padding-left:18px;line-height:1.6}
+.sg-card blockquote{margin:8px 0 12px;padding:8px 12px;border-left:3px solid var(--tc);color:#dfe6ec;font-style:italic;background:#ffffff08;border-radius:0 8px 8px 0}
+.ng-row .pw-chips{flex-wrap:wrap;overflow:visible;white-space:normal;gap:6px} .ng-row .pw-chip{flex:0 0 auto}
+.ng-acts .btn:not(.ghost){background:var(--go);color:#0E2316;border-color:var(--go);font-weight:700}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.25 · FASE 25</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.27 · FASE 27</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -1452,7 +1496,7 @@ body.focus #hudBtns #hHlQ.on,body.focus #hudBtns #hMine.on{background:#2a3a55;co
         <div id="hudOrders"></div>
         <div id="hudMine"></div>
         <div id="hudMore">
-          <button id="hCam"><span>📷</span>Seguir coche</button><button id="hList"><span>☰</span>Lista</button><button id="hNames"><span>🏷</span>Nombres</button><button id="hSound"><span>🔊</span>Sonido</button><button id="hRot"><span>⟳</span>Girar vista</button><button id="hOrd"><span>🎧</span>Barra de órdenes</button><button id="hPits"><span>🅿</span>Paradas: automáticas</button><button id="hHl"><span>🎞</span>Modo resumen: no</button><button id="hSkipEnd"><span>⏭</span>Simular hasta el final</button>
+          <button id="hCam"><span>📷</span>Seguir coche</button><button id="hList"><span>☰</span>Lista</button><button id="hNames"><span>🏷</span>Nombres</button><button id="hSound"><span>🔊</span>Sonido</button><button id="hRot"><span>⟳</span>Girar vista</button><button id="hOrd"><span>🎧</span>Barra de órdenes</button><button id="hTeam" style="display:none"><span>🤝</span>Compañeros</button><button id="hPits"><span>🅿</span>Paradas: automáticas</button><button id="hHl"><span>🎞</span>Modo resumen: no</button><button id="hSkipEnd"><span>⏭</span>Simular hasta el final</button>
         </div>
         <button id="hExit" title="Salir de la pantalla completa">✕</button>
         <div id="rcMsg"></div>
@@ -2644,7 +2688,7 @@ class Race {
       }
       const hasNext = !!(c.plan && c.plan.idx + 1 < c.plan.seq.length), reachPlan = hasNext && c.wear + wpl * (Math.max(0, c.plan.nextStop - lapNow) + 0.4) < 0.93;
       if (c.punct) reason = 'pinchazo';
-      else if (c.flat > 0.7 && left >= 2) reason = 'plano en el neumático';
+      else if ((c.flat > 0.7 && left >= 2) || (c.flat > 0.5 && left >= 3)) reason = 'plano en el neumático'; // v1.26: con plano se para antes
       // v1.18: el fondo y el motor no se arreglan en boxes: paraban una y otra vez a «reparar» (hasta 15 paradas). Ahora solo una vez, a revisar
       // v1.18: reparar según lo que cuesta de verdad: lo que pierde por vuelta (medido: el alerón delantero roto
       // a la mitad son ~4 % de la vuelta) por las vueltas que quedan (o hasta la parada prevista) contra lo que cuesta parar
@@ -3468,6 +3512,9 @@ class Race {
       // avería mecánica (una tirada por vuelta)
       if (c.failLap !== c.lapsDone && c.lapsDone >= 1) {
         c.failLap = c.lapsDone;
+        // v1.26: con un plano fuerte, las vibraciones castigan la suspensión (y a veces el neumático cede)
+        if (c.flat > 0.5 && !c.pit && rng() < 0.3 * c.flat) { this.damage(c, 'su', 0.04 + 0.08 * c.flat * rng()); if (!c.dnf) this.ev({ type: 'danio', car: c.id, part: 'su', sev: c.dmg.su, why: 'vibraciones' }); }
+        if (c.flat > 0.75 && !c.pit && !c.dnf && rng() < 0.08) this.puncture(c, 'el plano revienta el neumático');
         if (c.dmg.sp > 0.45 && rng() < (c.dmg.sp - 0.45) * 0.45) { this.retire(c, 'sobrecalentamiento por el pontón roto'); continue; }
         if (rng() < p.fail * (p.tr.has('mecanico') ? 0.55 : 1) * (c.engK ? c.engK.fail : 1)) {
           if (rng() < 0.55) { this.retire(c, 'avería de motor'); continue; }
@@ -3509,7 +3556,7 @@ class Race {
       const tK = c.tT < 0.7 ? 1 - 0.06 * (0.7 - c.tT) / 0.7 : c.tT > 1.15 ? 1 - 0.05 * Math.min(1, (c.tT - 1.15) / 0.3) : 1;
       // gasolina: el coche sale pesado y se va aligerando (el peso se nota en la aceleración y un poco en curva)
       const fuel = this.quali || this.o.flying ? 0 : clamp(1 - c.sTot / (this.o.laps * L), 0, 1);
-      const tg = tyreGrip(cpd, wetC, c.wear) * tK * (1 - 0.02 * fuel) * (1 - 0.015 * c.flat);
+      const tg = tyreGrip(cpd, wetC, c.wear) * tK * (1 - 0.02 * fuel) * (1 - 0.04 * c.flat); // v1.26: el plano quita más agarre
       const gd = (1 - 0.14 * c.dmg.fw - 0.15 * c.dmg.su) * (c.punct ? 0.7 : 1);
       const gripK = tg * gd;
       const approachPit = !!(c.pitPlan && !c.pit && sR > -330 && sR < PIT.entry);
@@ -3803,9 +3850,9 @@ class Race {
             c.mistake = { sev: Math.min(0.45, (0.07 + rr * 0.2 * (1.2 - p.cons)) * sev), lock, corner: nci };
             c.mistakes++;
             // bloqueo fuerte: queda un plano en el neumático (vibra, agarra menos y a veces obliga a parar)
-            if (lock && c.mistake.sev > 0.14 && cpd.dry && rng() < 0.55) {
+            if (lock && c.mistake.sev > 0.12 && rng() < (cpd.dry ? 0.6 : 0.45)) { // (v1.26: también con gomas de lluvia)
               const was = c.flat; c.flat = Math.min(1, c.flat + 0.3 + c.mistake.sev * 1.5);
-              if (c.flat >= 0.45 && was < 0.45) { this.ev({ type: 'plano', car: c.id, bad: c.flat > 0.7 }); if (c.flat > 0.7 && !c.pit && !c.pitPlan) this.strategize(c); }
+              if (c.flat >= 0.45 && was < 0.45) { this.ev({ type: 'plano', car: c.id, bad: c.flat > 0.6 }); if (c.flat > 0.5 && !c.pit && !c.pitPlan) this.strategize(c); }
             }
             this.ev({ type: 'error', car: c.id, corner: nci });
           }
@@ -4413,6 +4460,7 @@ class Race {
         if (c.kn && c.kn.sC[idx] && !(this.quali || (this.o.flying && !this.o.raceLike))) wr *= 1 - 0.45 * c.kn.sC[idx]; // v1.21: cuidándolas en esta curva
         if (!cpd.dry) wr *= 1 + 6 * Math.max(0, 0.3 - wet);
         if (c.tT > 1.08) wr *= 1 + 1.6 * (c.tT - 1.08);
+        if (c.flat > 0.05) { wr *= 1 + 1.8 * c.flat; if (c.flat > 0.4) c.flat = Math.min(1, c.flat + dist * 0.00004); } // v1.26: el plano se come la goma y va a peor
         c.wear = Math.min(1.1, c.wear + dist * wr);
         { const s3 = Math.floor((3 * mod(c.sTot, T.L)) / T.L); if (s3 !== c.sec3) { this.sectorDone(c, s3, t); c.sec3 = s3; c.wearLine = c.wear; } } // v1.16: el desgaste que se ve se actualiza cada tercio de vuelta
         if (c.wear > 0.92 && rng() < dt * (c.wear - 0.92) * 1.5) this.puncture(c, 'neumático destrozado');
@@ -8616,11 +8664,11 @@ function ordBarHTML() {
     const dl = Object.values(c.dmg || {}).some((x) => x > 0.15) ? dmgLoss(c) : null;
     const warn = (dl !== null && dl >= 0.3 ? [`daños: +${dl.toFixed(1).replace('.', ',')} s/vuelta (parar ~${Math.round((r.T.pitLoss || 20) + 4)} s)`] : []).concat(S.settings.manualPits || c.punct ? wallHints(c) : []).concat(r.cars.some((x) => x !== c && x.team.id === c.team.id && x.fasterThanMate && x.sTot < c.sTot && !x.dnf) && !c.letPass && tc !== 'pasar' ? ['tu compañero va más rápido detrás (Táctica → Dejar pasar)'] : []);
     const info = orInfo(r, c, ia);
-    return `<div class="or-blk${c.id === S.sel ? ' sel' : ''}"><div class="or-row${hi ? ' hi' : ''}" data-car="${c.id}"><b data-orsel="1" title="Ver a este piloto" style="color:${readableOn(c.team.color)}">P${c.pos} ${esc(c.drv.short)}${fight}</b>${tyreRing(c, 'ht')}<small title="desgaste · vueltas que le quedan aprox.">${Math.round(Math.min(1, c.wear) * 100)}% · ~${life}v</small>
+    return `<div class="or-blk${c.id === S.sel ? ' sel' : ''}"><div class="or-row${hi ? ' hi' : ''}" data-car="${c.id}"><b data-orsel="1" title="Ver a este piloto" style="color:${readableOn(c.team.color)}">P${c.pos} ${esc(c.drv.short)}${c.prio ? '<sup class="p1b" title="Piloto 1">1</sup>' : ''}${fight}</b>${tyreRing(c, 'ht')}<small title="desgaste · vueltas que le quedan aprox.">${Math.round(Math.min(1, c.wear) * 100)}% · ~${life}v</small>
       <select data-os="pace" title="Ritmo: agresivo (más rápido, más errores) · sin riesgo (casi sin errores, un pelín más lento) · cuidar gomas (más lento, gasta un 28 % menos)">${opt('agresivo', pm, '🔥 Agresivo')}${opt('normal', pm, 'Normal')}${opt('conservador', pm, '🧊 Sin riesgo')}${opt('cuidar', pm, '🛞 Cuidar gomas')}${pm === 'atacar' ? opt('atacar', pm, '🔥 Atacar') : ''}</select>
-      <select data-os="tac" title="Táctica">${opt('libre', tc, 'Libre')}${opt('atacar', tc, '⚔ Atacar')}${opt('defender', tc, '🛡 Defender')}${opt('guarda', tc, '🔋 Guardar')}${opt('gasta', tc, '⚡ Gastar')}${opt('pasar', tc, '↓ Dejar pasar')}</select>
+      <select data-os="tac" title="Táctica">${opt('libre', c.prio && tc === 'libre' ? 'x' : tc, 'Libre')}${r.cars.some((x) => x !== c && x.team.id === c.team.id && !x.dnf && !x.finished) ? opt('p1', c.prio && tc === 'libre' ? 'p1' : 'x', c.prio ? '1️⃣ Es el piloto 1' : '1️⃣ Hacerle piloto 1') : ''}${opt('atacar', tc, '⚔ Atacar')}${opt('defender', tc, '🛡 Defender')}${opt('guarda', tc, '🔋 Guardar')}${opt('gasta', tc, '⚡ Gastar')}${opt('pasar', tc, '↓ Dejar pasar')}</select>
       <select data-os="box" title="Parada en boxes">${c.pit ? '<option>🅿 parando</option>' : `<option value="" ${pp ? '' : 'selected'}>${boxLbl}</option>${['S', 'M', 'H', 'I', 'W'].map((k) => opt(k, pp, '🅿 ' + SIM.COMPOUNDS[k].name + boxLife(r, c, k))).join('')}${plan && !pp ? '<option value="stop-1">⏪ Parar 1 vuelta antes</option><option value="stop+1">⏩ Parar 1 vuelta después</option>' : ''}${pp ? '<option value="x">✕ No parar</option>' : ''}`}</select></div>${info}${warn.length ? `<div class="or-warn" data-car="${c.id}">⚠ ${warn.join(' · ')}</div>` : ''}</div>`;
-  }).join('') + teamRowHTML(r, M) + rad;
+  }).join('') + rad + chalHTML(r, M);
 }
 // v1.18: lo que dura cada goma en este circuito (con el desgaste de esta pista y de este coche) y si llega al final
 function boxLife(r, c, k) {
@@ -8655,27 +8703,6 @@ function teamModeOf(r, M) { const cs = r.cars.filter((c) => c.team.id === M); co
 function setTeamMode(r, M, m) { for (const x of r.cars) if (x.team.id === M) { x.teamHold = m !== 'libre'; x.teamPar = m === 'par'; x.prio = m === 'p1:' + x.id; if (m !== 'libre' && x.letPass && !x.prio) { /* sigue la orden que tenga */ } } }
 const TEAM_TXT = { libre: '⚔ Libres para luchar', hold: '✋ Mantener posiciones', par: '🤝 Sin pelear (el más rápido delante)' };
 function teamModeLabel(r, m) { if (m.startsWith('p1:')) { const c = r.cars[+m.slice(3)]; return `1️⃣ Piloto 1: ${c ? c.drv.short : '?'}`; } return TEAM_TXT[m] || m; }
-// consejo del estratega: quién debería ser el piloto 1 (puntos del campeonato, ritmo de ahora y posición) o ir sin pelear
-function teamAdvice(r, M) {
-  const cs = r.cars.filter((c) => c.team.id === M && !c.dnf && !c.finished); if (cs.length !== 2 || r.startT === null) return null;
-  const st = seasonOn() && S.raceMode === 'temporada' ? standings() : null;
-  const pts = (c) => (st ? ((st.drivers.find((x) => x.id === c.drv.id) || {}).pts || 0) : 0);
-  const pace = (c) => (isFinite(c.best) ? c.best : c.last && isFinite(c.last) ? c.last : null); // (la mejor vuelta: la última es muy ruidosa)
-  const ss = S.champ && S.champ.season, late = ss ? Math.min(1, S.champ.races.length / Math.max(1, ss.n)) : 0;
-  const [a, b] = cs, dp = pts(a) - pts(b), dl = pace(a) && pace(b) ? pace(b) - pace(a) : 0;
-  const sc = dp * (0.03 + 0.09 * late) + dl * 2.5 + (a.pos < b.pos ? 0.25 : -0.25);
-  if (Math.abs(sc) < 0.6) return { mode: 'par', strong: false, txt: 'van igualados: mejor sin pelear, que vaya delante el más rápido' };
-  const w = sc > 0 ? a : b, o = w === a ? b : a, why = [];
-  if (pts(w) - pts(o) >= 5) why.push(`${pts(w) - pts(o)} puntos más`);
-  if (pace(w) && pace(o) && pace(o) - pace(w) >= 0.15) why.push(`${(pace(o) - pace(w)).toFixed(1).replace('.', ',')} s/vuelta más rápido`);
-  if (!why.length && w.pos < o.pos) why.push('va delante');
-  return { mode: 'p1:' + w.id, strong: Math.abs(sc) >= 1.2, txt: `piloto 1 → ${w.drv.short}${why.length ? ' (' + why.join(' · ') + ')' : ''}` };
-}
-function teamRowHTML(r, M) {
-  const cs = r.cars.filter((c) => c.team.id === M && !c.dnf && !c.finished); if (cs.length !== 2) return '';
-  const m = teamModeOf(r, M), adv = teamAdvice(r, M), modes = ['libre', 'hold', 'par'].concat(cs.map((c) => 'p1:' + c.id));
-  return `<div class="or-team" data-car="${cs[0].id}"><select data-os="team" title="Entre tus dos pilotos">${modes.map((k) => `<option value="${k}" ${k === m ? 'selected' : ''}>${teamModeLabel(r, k)}</option>`).join('')}</select>${adv && adv.mode !== m && (m === 'libre' || adv.strong) ? `<button class="or-adv" data-teamadv="${adv.mode}" title="Consejo del estratega: toca para aplicarlo">💡 ${esc(adv.txt)}</button>` : ''}</div>`;
-}
 function renderOrders(force) {
   const el = $('#hudOrders'); if (!el) return;
   if (!document.body.classList.contains('focus')) { el.innerHTML = ''; return; }
@@ -10430,6 +10457,10 @@ function doOrder(c, k) {
     const on = !c.teamHold;
     setTeamMode(S.race, c.team.id, on ? 'hold' : 'libre');
     radioReply(c, on ? 'hold' : 'free');
+  } else if (k === 'teamcycle') { // v1.26: un solo botón que va cambiando de modo
+    const r = S.race, M = c.team.id, cs = r.cars.filter((x) => x.team.id === M && !x.dnf && !x.finished), cur = teamModeOf(r, M);
+    const seq = ['libre', 'hold', 'par'].concat(cs.map((x) => 'p1:' + x.id)), nx = seq[(seq.indexOf(cur) + 1) % seq.length];
+    doOrder(c, 'team-' + nx); return;
   } else if (k.startsWith('team-')) { // v1.25
     const m = k.slice(5); setTeamMode(S.race, c.team.id, m);
     flash(teamModeLabel(S.race, m).replace(/^\S+\s/, '').toUpperCase(), 1400);
@@ -11080,7 +11111,7 @@ function flash(txt, ms) {
 function updateButtons() {
   $$('#speedGrp [data-sp]').forEach((b) => b.classList.toggle('on', !S.hlOn && (S.paused ? 0 : S.speed) === +b.dataset.sp));
   if ($('#btnHl')) $('#btnHl').classList.toggle('on', !!S.hlOn);
-  if ($('#btnAcad')) $('#btnAcad').style.display = S.settings.brain === 'red' ? '' : 'none'; // v1.25: la academia de redes, solo si la usas
+  if ($('#btnAcad')) $('#btnAcad').style.display = 'none'; // v1.26: la academia de redes, solo desde ☰ Menú → Avanzado
   $('#camGen').classList.toggle('on', S.cam.mode === 'general');
   $('#camFol').classList.toggle('on', S.cam.mode === 'seguir');
   $('#tgNames').classList.toggle('on', S.showNames);
@@ -11206,6 +11237,7 @@ function showPreRace() {
         <div class="pw-meters"><div>Velocidad${meterHTML(met.vel, 'var(--gold)')}</div><div>Adelantar · ${PT.drs.length} ${PT.drs.length === 1 ? 'zona' : 'zonas'}${meterHTML(met.ade, 'var(--go)')}</div><div>Riesgo${meterHTML(met.rie, 'var(--bad)')}</div></div>
       </div>
       ${season ? pendingHTML() : ''}
+      ${season && mgr && !sprintNext() ? spEventHTML(spEventFor(S.champ.races.length)) : ''}
       ${season ? mePreHTML() : ''}
       <div class="pw-strip" id="pwStrip">${strip}</div>
       <div class="pw-grid">
@@ -11223,7 +11255,7 @@ function showPreRace() {
     </div>
     <div class="pw-bottom">
       <div class="pw-gorow"><button class="pw-go" id="mGo"><span class="pw-lights"><i></i><i></i><i></i><i></i><i></i></span>Ir a la parrilla</button>${st.grid !== 'random' && st.qMode !== 'rapida' ? '<button class="pw-qsim" id="mQSim" title="Simular toda la clasificación al instante y ver la parrilla">⏩<span>Simular<br>clasificación</span></button>' : ''}</div>
-      <div class="pw-nav">${live ? '<button id="mBack"><span>▶</span>Volver</button>' : ''}<button id="mChamp"><span>📊</span>${season ? 'Clasificación' : 'Campeonato'}</button><button id="mTeams"><span>🏎</span>Escuderías</button>${S.settings.brain === 'red' ? '<button id="mAcad"><span>🧠</span>Academia</button>' : ''}${mgr ? `<button id="mOffice"><span>🏢</span>Oficina · ${money(ss.budgets[mgr.id] ?? 0)}</button>` : ''}</div>
+      <div class="pw-nav">${live ? '<button id="mBack"><span>▶</span>Volver</button>' : ''}<button id="mChamp"><span>📊</span>${season ? 'Clasificación' : 'Campeonato'}</button><button id="mTeams"><span>🏎</span>Escuderías</button>${mgr ? `<button id="mOffice"><span>🏢</span>Oficina · ${money(ss.budgets[mgr.id] ?? 0)}</button>` : ''}</div>
     </div>
     <div class="pw-shade" id="pwShade"></div>
     ${sheet('sh-wx', 'Tiempo y temperatura', `
@@ -11693,6 +11725,7 @@ function finishRace() {
   // v1.25: primero la nota y luego el piloto del día, que ahora la tiene en cuenta (antes lo votaban casi solo por remontada,
   // fama y algo de azar, y a veces se lo llevaba uno con peor carrera)
   rateDrivers(rec); // v1.13: nota de 1 a 10
+  { const M = mgrTeam(); if (M && r.chal) { for (const x of r.chal.list) if (x.on) chalCheck(r, M, x, true); rec.chalMoney = r.chal.won; rec.chalTxt = r.chal.list.map((x) => `🎯 Reto de ${x.brand} (${x.txt}): ${x.ok ? 'cumplido, +' + money(x.money) : 'no salió'}`); } } // v1.26
   if (!(S.sprintNow && S.raceMode === 'temporada' && seasonOn())) rec.dotd = pickDotd(rec); // v1.11: piloto del día (no en la sprint)
   if (rec.dotd) { const xd = rec.resultados.find((y) => y.driver === rec.dotd.id); if (xd && typeof xd.rating === 'number') xd.rating = Math.min(10, Math.round((xd.rating + 0.3) * 10) / 10); }
   try { rec.muro = decReport(r, rec); } catch (e) { rec.muro = null; }
@@ -12758,6 +12791,7 @@ const cycleCar = (dir) => {
 $('#hPrev').addEventListener('click', () => cycleCar(1));
 $('#hHlQ').addEventListener('click', () => $('#hHl').click());
 $('#hMine').addEventListener('click', () => { S.mineOpen = !S.mineOpen; renderHud(); });
+$('#hTeam').addEventListener('click', () => { const c = S.race && S.race.cars.find((x) => x.team.id === mgrTeam() && !x.dnf && !x.finished); if (c) { doOrder(c, 'teamcycle'); renderHud(); renderOrders(true); } });
 $('#hudMine').addEventListener('click', () => { S.mineOpen = false; renderHud(); });
 $('#hNext').addEventListener('click', () => cycleCar(-1));
 // ☰: lista completa → solo nombres → oculta
@@ -12788,6 +12822,7 @@ $('#hudOrders').addEventListener('change', (e) => {
   const sel = e.target.closest('select[data-os]'), row = e.target.closest('[data-car]'); if (!sel || !row || !S.race) return;
   const c = S.race.cars[+row.dataset.car], v = sel.value;
   if (sel.dataset.os === 'pace') doOrder(c, v);
+  else if (sel.dataset.os === 'tac' && v === 'p1') doOrder(c, 'team-' + (c.prio ? 'libre' : 'p1:' + c.id));
   else if (sel.dataset.os === 'tac') doOrder(c, 'tac-' + v);
   else if (sel.dataset.os === 'team') doOrder(c, 'team-' + v);
   else if (v === 'stop-1' || v === 'stop+1') doOrder(c, v);
@@ -12867,6 +12902,8 @@ function renderHud() {
     if (e._s !== v) { e._s = v; $('#hPrev').style.display = $('#hNext').style.display = mg ? 'none' : ''; $('#hHlQ').style.display = e.style.display = mg ? '' : 'none'; $('#hHlQ').classList.toggle('on', !!S.hlOn); e.classList.toggle('on', !!S.mineOpen); }
     renderMine(mg);
   }
+  { const e = $('#hTeam'), r0 = S.race, cs = mg && r0 ? r0.cars.filter((x) => x.team.id === mgrTeam() && !x.dnf && !x.finished) : [], v = cs.length === 2 ? teamModeOf(r0, mgrTeam()) : '';
+    if (e && e._s !== v) { e._s = v; e.style.display = v ? '' : 'none'; if (v) e.innerHTML = `<span>🤝</span>Compañeros: ${esc(teamModeLabel(r0, v).replace(/^\S+\s/, ''))}`; } }
   { const e = $('#hPits'), v = mg + '|' + !!S.settings.manualPits; if (e._s !== v) { e._s = v; e.style.display = mg ? '' : 'none'; e.innerHTML = `<span>🅿</span>Paradas: ${S.settings.manualPits ? 'manuales' : 'automáticas'}`; } }
   { // lo que queda a la derecha de la torre: la franja de dirección de carrera, las repeticiones y los mensajes
     const L = $('#hudList'), rpE = $('#replay'), rpOn = !!(rpE && !rpE.classList.contains('hidden') && RP.open);
@@ -12892,6 +12929,27 @@ function renderHud() {
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.27', items: [
+    '🐛 Arreglado: al renovar, aunque le ofrecieras lo que pedía, a veces seguía pidiendo más (su ánimo se contaba dos veces y había azar). Ahora, si le das lo que pide, firma',
+    '💬 Negociar es una conversación: él (o su representante, si es una estrella) contesta con su carácter y te explica lo que pide; tú respondes con una oferta completa o con «Aceptar su propuesta», «Partir la diferencia», «Insistir» o «Levantarse»',
+    '📊 Qué le importa a cada uno: 💰 dinero, 📅 años y 🏎 un coche competitivo (un veterano quiere años, un joven no quiere atarse, la estrella quiere coche)',
+    '📝 Más cosas en el contrato: bonus por punto, prima por podio, cláusula de salida baja/normal/alta (baja: la valora y cobra menos; alta: te protege y pide más) y cláusula de rendimiento (se puede ir si el equipo acaba por detrás de un puesto)',
+    '⏳ Paciencia: cada oferta a la baja la gasta; si se acaba, se levanta hasta la próxima carrera',
+    '📞 A veces otro equipo le ha llamado: si no cerráis antes de la próxima carrera, el libre firma con ellos, el tuyo pedirá más y el de otro equipo renueva allí',
+    '✍ Al firmar, una tarjeta con el contrato y una frase suya. Los motores se negocian con la misma conversación (precio y años)',
+  ] },
+  { v: '1.26', items: [
+    '🔩 Motores: cada equipo lleva el de un proveedor (Mercedes, Ferrari, Red Bull Ford, Honda, Audi) con su potencia, fiabilidad y precio, que evolucionan cada año. Contratos de 1 a 3 temporadas que se negocian (más largos, más baratos al año); o tu propio motor (entrada, mantenimiento y lo desarrollas tú). La potencia del coche va atada al motor',
+    '🎨 GP especiales de patrocinador: más o menos en una de cada tres carreras corréis con una decoración especial (dinero fijo) y hay un reto con premio (los dos en los puntos, ganar puestos, acabar por delante de un rival…)',
+    '🎯 Retos en directo: durante la carrera el patrocinador propone algo para las próximas vueltas (ganar puestos, vuelta rápida, adelantar al de delante, no salirse ni tocarse) y paga si lo consigues',
+    '🌬 Túnel de viento como en la F1: los de atrás en escuderías desarrollan hasta un 20 % más barato; los de delante, algo más caro',
+    '🎖 Gala de fin de temporada: piloto del año, más adelantamientos, remontada del año, novato del año, favorito de la afición y equipo revelación (con premio si son tuyos)',
+    '⚫ Planos en los neumáticos de verdad: se comen la goma, quitan agarre, las vibraciones dañan la suspensión y pueden reventarla; el estratega para a cambiar y, con paradas manuales, el piloto te lo pide por radio',
+    '1️⃣ Piloto 1 vuelve a un botón: «Compañeros» (en ⋯ y en la ficha) va cambiando entre libres, mantener posiciones, sin pelear y piloto 1; y en la táctica de cada piloto, «1️⃣ Hacerle piloto 1». Fuera el desplegable y los consejos',
+    '💰 Ofertas por tus pilotos más realistas: puja cualquier equipo con dinero, aunque sea a la baja si no le mejora mucho, y cada oferta dice por qué. Y puedes ponerlo «en venta» para que te lleguen ofertas tras cada carrera',
+    '🧪 La Academia de redes desaparece de la temporada (solo queda en ☰ Menú → Avanzado)',
+    '🐛 Arreglado: al empezar una temporada nueva se perdían las instalaciones construidas',
+  ] },
   { v: '1.25', items: [
     '🤝 Entre compañeros (en la barra de órdenes): ⚔ libres · ✋ mantener posiciones · 🤝 sin pelear (no se atacan ni se defienden y el que va más rápido pasa delante; pueden volver a cambiar) · 1️⃣ piloto 1 (si viene detrás, el otro le deja pasar, y tiene preferencia en boxes). El estratega te aconseja quién debería ser el 1 (puntos, ritmo y posición) y te lo pregunta por radio',
     '↔ «Dejar pasar»: ya no se sale de la trazada si el otro no está pegado; levanta un poco hasta que llega y entonces se aparta',
@@ -13535,7 +13593,7 @@ function showHome() {
     ['free', '🏁', 'Carrera suelta', 'Cualquier circuito'],
     ['eras', '⏳', 'Duelo de eras', 'Leyendas contra los de hoy'],
     ['champ', '📊', 'Campeonato', 'Clasificación y calendario'],
-    S.settings.brain === 'red' ? ['acad', '🧪', 'Redes (avanzado)', net ? esc(net.name) + (S.trainer.ready ? ' · G' + S.trainer.gen : '') : 'Entrena las redes', net && net.exams && net.exams.length && net.exams[net.exams.length - 1].nota !== undefined ? 'nota ' + net.exams[net.exams.length - 1].nota : ''] : null,
+    // (v1.26: las redes ya no salen aquí: solo en ☰ Menú → Avanzado)
     ['school', '🏫', 'Escuela de pilotaje', schoolTileTxt()],
     ['teams', '🏎', 'Escuderías', `${DATA.TEAMS.length} equipos · ${DATA.DRIVERS.length} pilotos`],
     ['fama', '🏛', 'Salón de la fama', 'Récords y campeones'],
@@ -15750,7 +15808,9 @@ function newSeason(n, manager, calMode, fresh, grid) {
   // v1.16: tu escudería recién creada no recibe los 70 de las demás: empieza con lo de su clase más lo que le sobró al montarla
   for (const t of DATA.TEAMS) if (t.own && OWN_CLASS[t.cls] && (t.startLeft !== undefined || budgets[t.id] === 70 && !(prev && prev.budgets && prev.budgets[t.id] !== undefined && !fresh))) { budgets[t.id] = OWN_CLASS[t.cls].season + (t.startLeft || 0); delete t.startLeft; }
   const keepCareer = !fresh && S.champ.career ? S.champ.career : null, prevMe = !fresh ? S.champ.me : null;
+  const oldCh = S.champ; // v1.26: instalaciones y motores siguen de una temporada a otra (antes se perdían las instalaciones)
   S.champ = { version: 2, races: [], history, fama: S.champ.fama, career: keepCareer, season: { year, n, calendar: makeCalendar(n, calMode), calMode: calMode || 'real', manager: manager || null, budgets, income: {}, pool: prev && prev.pool ? prev.pool : Array.from({ length: 8 }, () => DATA.makeDriver({})), staffPool: prev && prev.staffPool ? prev.staffPool : Array.from({ length: 4 }, () => DATA.makeStrategist({})), news: [], active: true } };
+  if (!fresh && oldCh) { if (oldCh.fac) S.champ.fac = oldCh.fac; if (oldCh.eng) S.champ.eng = oldCh.eng; }
   if (prev && !fresh && prev.driver && DATA.DRIVERS.some((d) => d.id === prev.driver)) { S.champ.season.driver = prev.driver; S.champ.me = prevMe; }
   if (prev && !fresh) { S.champ.season.faSeen = prev.faSeen || []; S.champ.season.paused = prev.paused || []; S.champ.season.academy = prev.academy || []; }
   S.champ.season.sprints = markSprints(S.champ.season.calendar, S.settings.sprints !== false);
@@ -15901,7 +15961,7 @@ function drvAsk(d, tm) {
 // 'si' · 'casi' (le falta poco) · 'no'
 function drvAnswer(d, tm, o) {
   const a = drvAsk(d, tm), val = o.sal + (o.bonus ? BONUS_PT * expPts(d) : 0);
-  const sc = val / Math.max(0.05, o.ask || a.sal) - Math.abs(o.yrs - a.yrs) * 0.04 + ((d.moral ?? 70) - 70) / 400 + (Math.random() - 0.5) * 0.04;
+  const sc = val / Math.max(0.05, o.ask || a.sal) - Math.abs(o.yrs - a.yrs) * 0.04; // (v1.27: si le das lo que pide, firma)
   return sc >= 0.975 ? 'si' : sc >= 0.82 ? 'casi' : 'no';
 }
 // ---------------- v1.24 · Fichar pilotos de otros equipos: ya (pagando su cláusula) o para la temporada que viene ----------------
@@ -15929,6 +15989,210 @@ function rivalHTML(tm, b, mine, drvCard) {
       return drvCard(d, `<div class="muted" style="font-size:12px">${esc(t ? t.name : '')} · ${exp ? '<b style="color:var(--gold)">acaba contrato esta temporada</b>' : `contrato hasta ${(ss.year || 2027) + (d.contract ?? 1) - 1}`} · cláusula ${money(cl)}</div>
         <div class="of-act">${bl ? `<span class="muted">${bl}</span>` : `<button class="btn ghost" data-rbuy="${d.id}" ${cl > b ? 'disabled' : ''}>Fichar ya · ${money(cl)}</button>${exp ? `<button class="btn ghost" data-rpre="${d.id}" ${pf > b ? 'disabled' : ''}>Para ${nextY} · ${money(pf)}</button>` : ''}`}</div>`); }).join('')}</div>`;
 }
+// ---------------- v1.26 · Motores: proveedores con contrato (1-3 temporadas, se negocia) o motor propio ----------------
+// La potencia del coche va atada al motor: al empezar cada temporada se acerca a la del motor que lleve. Los proveedores
+// evolucionan cada año. Los clientes pagan una cuota por temporada; los fabricantes (y el motor propio) desarrollan más barato
+const ENGINES = {
+  mercedes: { name: 'Mercedes', pow: 94, rel: 88, fee: 18, dev: 0.85 },
+  ferrari: { name: 'Ferrari', pow: 92, rel: 86, fee: 17, dev: 0.8 },
+  redbull: { name: 'Red Bull Ford', pow: 91, rel: 84, fee: 16, dev: 0.8 },
+  honda: { name: 'Honda', pow: 89, rel: 85, fee: 14, dev: 0.85 },
+  audi: { name: 'Audi', pow: 85, rel: 78, fee: 11, dev: 0.9 },
+};
+const ENG_WORKS = { mercedes: 'mercedes', ferrari: 'ferrari', redbull: 'redbull', aston: 'honda', audi: 'audi' };
+const ENG_DEF = { mclaren: 'mercedes', williams: 'mercedes', alpine: 'mercedes', haas: 'ferrari', cadillac: 'ferrari', racingbulls: 'redbull' };
+const ENG_OWN = { cost: 40, upkeep: 8, minYrs: 3 };
+const ENG_MAX = 4; // equipos por proveedor
+function engAll() {
+  const ch = S.champ; if (!ch) return null;
+  if (!ch.eng) ch.eng = { sup: JSON.parse(JSON.stringify(ENGINES)), team: {}, own: {}, noTalk: {} };
+  const E = ch.eng, y = (ch.season && ch.season.year) || 2027;
+  for (const t of DATA.TEAMS) if (!E.team[t.id]) {
+    const w = ENG_WORKS[t.id];
+    if (w) { E.team[t.id] = { sup: w, works: true, fee: 0, until: 9999 }; continue; }
+    let sup = ENG_DEF[t.id];
+    if (!sup) { const pw = (t.car && t.car.potencia) || 80, used = (k) => Object.values(E.team).filter((e) => e.sup === k).length; sup = Object.keys(E.sup).sort((a, b) => Math.abs(E.sup[a].pow - pw - 2) - Math.abs(E.sup[b].pow - pw - 2)).find((k) => used(k) < ENG_MAX) || 'audi'; }
+    E.team[t.id] = { sup, fee: E.sup[sup].fee, until: y + Math.floor(Math.random() * 3) };
+  }
+  return E;
+}
+const engOf = (id) => { const E = engAll(); return E && E.team[id]; };
+const engName = (e) => (!e ? '—' : e.sup === 'propio' ? 'Motor propio' : (S.champ.eng.sup[e.sup] || {}).name || e.sup);
+function engVals(id) { const E = engAll(), e = E && E.team[id]; if (!e) return { pow: 85, rel: 80 }; if (e.sup === 'propio') return E.own[id] || { pow: 85, rel: 78 }; return E.sup[e.sup] || { pow: 85, rel: 80 }; }
+const engMaker = (id) => { const e = engOf(id); return !!(e && (e.works || e.sup === 'propio')); };
+const engDevK = (tm) => (engMaker(tm.id) ? 0.85 : 1.3); // mejorar el motor: barato si lo fabricas; caro si eres cliente (solo instalación, refrigeración…)
+function engFeeRace(id) { const e = engOf(id), ss = S.champ.season; if (!e || !ss) return 0; return Math.round(((e.sup === 'propio' ? ENG_OWN.upkeep : e.fee || 0) / Math.max(1, ss.n)) * 100) / 100; }
+const engUsers = (sup) => Object.values(engAll().team).filter((e) => (e.next ? e.next.sup : e.sup) === sup).length;
+function engAsk(sup, tm) {
+  const E = engAll(), S0 = E.sup[sup], R = teamRank(tm.id), works = Object.keys(ENG_WORKS).find((k) => ENG_WORKS[k] === sup);
+  let k = 1 + (R.pos <= 3 ? 0.1 : 0);
+  if (works && teamById(works) && Math.abs(teamRank(works).pos - R.pos) <= 2) k += 0.15; // no quieren armar a un rival directo
+  if (engUsers(sup) >= ENG_MAX - 1) k += 0.08;
+  return Math.round(S0.fee * k * 10) / 10;
+}
+// fin de temporada: los proveedores evolucionan, se aplican los contratos nuevos y la potencia se acerca a la del motor
+function engOffSeason(news) {
+  const ss = S.champ.season, E = engAll(), ny = ss.year + 1, M = ss.manager;
+  for (const k in E.sup) { const S0 = E.sup[k], d = Math.round(-1 + Math.random() * 3 + (S0.dev - 0.8) * 4); S0.pow = clampN(S0.pow + d, 78, 99); S0.rel = clampN(S0.rel + Math.round(Math.random() * 3 - 1), 70, 97); if (Math.abs(d) >= 2) news.push(`🔩 El motor ${S0.name} ${d > 0 ? 'da un paso adelante' : 'se queda atrás'} (${d > 0 ? '+' : ''}${d} de potencia)`); }
+  for (const id in E.own) { const tm = teamById(id); const o = E.own[id]; o.pow = clampN(Math.round(Math.max(o.pow, 0.5 * o.pow + 0.5 * ((tm && tm.car.potencia) || o.pow)) + 1 + Math.random() * 2 + (tm ? (devOf(tm) - 0.7) * 5 : 0)), 70, 99); o.rel = clampN(o.rel + 1 + Math.round(Math.random() * 2), 60, 97); if (id === M) news.push(`🏭 Tu motor propio para ${ny}: potencia ${o.pow}, fiabilidad ${o.rel}`); }
+  for (const t of DATA.TEAMS) {
+    let e = E.team[t.id]; if (!e || e.works) continue;
+    if (e.next) { const was = engName(e); E.team[t.id] = e = Object.assign({}, e.next); if (e.sup === 'propio' && !E.own[t.id]) { const best = Math.max(...Object.values(E.sup).map((x) => x.pow)); E.own[t.id] = { pow: best - 5, rel: 78 }; } news.push(t.id === M ? `🔩 Estrenáis motor: ${engName(e)} (antes ${was})` : `🔩 ${t.name} cambia a motor ${engName(e)}`); }
+    else if (e.until < ny) {
+      if (t.id !== M && Math.random() < 0.3) { // la IA a veces cambia a un motor mejor
+        const b = ss.budgets[t.id] ?? 40, alt = Object.keys(E.sup).filter((k) => k !== e.sup && engUsers(k) < ENG_MAX && E.sup[k].fee < b * 0.4).sort((a, c) => E.sup[c].pow - E.sup[a].pow)[0];
+        if (alt && E.sup[alt].pow > E.sup[e.sup].pow) { e.sup = alt; news.push(`🔩 ${t.name} cambia a motor ${E.sup[alt].name}`); }
+      }
+      e.until = ny + (t.id === M ? 0 : Math.floor(Math.random() * 2)); e.fee = e.sup === 'propio' ? 0 : E.sup[e.sup].fee;
+      if (t.id === M) news.push(`🔩 Se acabó tu contrato de motor: renovado un año con ${engName(e)} a precio de lista (${money(e.fee)}/temporada). Puedes negociar otro en Oficina → Motor`);
+    }
+  }
+  // la potencia del coche nuevo se acerca a la de su motor (y la fiabilidad, algo)
+  for (const t of DATA.TEAMS) { const v = engVals(t.id); t.car.potencia = clampN(Math.round(0.55 * t.car.potencia + 0.45 * v.pow), 55, 97); t.car.fiabilidad = clampN(Math.round(0.75 * t.car.fiabilidad + 0.25 * v.rel), 55, 97); }
+}
+function engHTML(tm, b) {
+  const E = engAll(), e = E.team[tm.id], ss = S.champ.season, v = engVals(tm.id), ny = ss.year + 1;
+  const cur = `<div class="of-card offer"><b>🔩 ${esc(engName(e))}${e.works ? ' · sois fabricante' : ''}</b><div class="muted" style="font-size:13px;margin-top:4px">Potencia ${v.pow} · fiabilidad ${v.rel}${e.works ? ' · lo desarrolláis vosotros (mejorar el motor os sale un 15 % más barato)' : e.sup === 'propio' ? ` · mantenerlo: ${money(ENG_OWN.upkeep)}/temporada · contrato hasta ${e.until}` : ` · ${money(e.fee)}/temporada · contrato hasta ${e.until}`}</div>${e.next ? `<div style="margin-top:6px">✍ Firmado para ${ny}: <b>${esc(engName(e.next))}</b>${e.next.sup === 'propio' ? '' : ` · ${money(e.next.fee)}/temporada hasta ${e.next.until}`}</div>` : ''}</div>`;
+  if (e.works) return `<div class="note">Tu equipo fabrica su propio motor. La potencia de tu coche se acerca cada temporada a la de vuestro motor, que evoluciona solo.</div>${cur}`;
+  const rows = Object.keys(E.sup).map((k) => { const S0 = E.sup[k], full = engUsers(k) >= ENG_MAX && e.sup !== k && !(e.next && e.next.sup === k), ask = engAsk(k, tm), closed = E.noTalk[k] === S.champ.races.length;
+    return `<div class="of-card"><b>${esc(S0.name)}</b> <span class="muted">· potencia ${S0.pow} · fiabilidad ${S0.rel} · ${engUsers(k)}/${ENG_MAX} equipos</span><div class="of-act">${full ? '<span class="muted">No tiene más motores</span>' : closed ? '<span class="muted">No quieren hablar hasta la próxima carrera</span>' : `<button class="btn ghost" data-engneg="${k}">Negociar · pide ${money(ask)}/temporada</button>`}</div></div>`; }).join('');
+  const own = E.own[tm.id], best = Math.max(...Object.values(E.sup).map((x) => x.pow));
+  return `<div class="note">La potencia de tu coche va atada al motor: al empezar cada temporada se acerca a la de tu motor (y la fiabilidad, algo). Los contratos son de 1 a 3 temporadas (cuanto más largos, más barato al año) y empiezan la temporada siguiente. Como cliente, mejorar el motor te cuesta más (solo puedes tocar la instalación); si lo fabricas tú, menos.</div>
+    ${cur}<h3>Proveedores para ${ny}</h3><div class="of-list">${rows}</div>
+    <h3>🏭 Motor propio</h3><div class="of-card"><div class="muted" style="font-size:13px">Empiezas unos 5 puntos por debajo del mejor motor (${best - 5}) y con fiabilidad ${own ? own.rel : 78}, pero sin cuota: solo ${money(ENG_OWN.upkeep)}/temporada de mantenimiento, mejorarlo te cuesta un 15 % menos y cada año evoluciona según tu departamento de desarrollo. Entrada: ${money(ENG_OWN.cost)}. Mínimo ${ENG_OWN.minYrs} temporadas.</div>
+      <div class="of-act">${e.sup === 'propio' || (e.next && e.next.sup === 'propio') ? '<span class="muted">✓ En marcha</span>' : `<button class="btn ghost" data-engown="1" ${ENG_OWN.cost > b ? 'disabled' : ''}>Empezar el programa (desde ${ny}) · ${money(ENG_OWN.cost)}</button>`}</div></div>`;
+}
+function showEngNeg(sup) {
+  // v1.27: la misma conversación que con los pilotos (precio y años)
+  const ss = S.champ.season, tm = teamById(ss.manager), E = engAll(), S0 = E.sup[sup]; if (!tm || !S0) return;
+  const ny = ss.year + 1, races = S.champ.races.length;
+  if (!S.engNeg || S.engNeg.sup !== sup) {
+    const ask = engAsk(sup, tm);
+    S.engNeg = { sup, yrs: 2, ask, askF: 1, F: 0.9 - 0.04 * Math.random(), offer: ask, pat: 4, pat0: 4, log: [{ t: 'd', who: S0.name, txt: `Para ${ny} os podemos dar motor. Nuestro precio: ${money(ask)} por temporada (algo menos al año si firmáis más tiempo).` }], closed: E.noTalk[sup] === races };
+    if (S.engNeg.closed) S.engNeg.log.push({ t: 's', txt: 'No quieren seguir hablando hasta la próxima carrera.' });
+  }
+  const N = S.engNeg, per = (y) => Math.round(N.ask * (1 - 0.04 * (y - 1)) * 10) / 10, want = () => Math.round(per(N.yrs) * N.askF * 10) / 10;
+  const lo = Math.round(per(N.yrs) * 0.7 * 10) / 10, hi = Math.round(per(N.yrs) * 1.2 * 10) / 10;
+  if (N.offer < lo || N.offer > hi) N.offer = want();
+  const counter = N.log.length > 1 && N.log[N.log.length - 1].t === 'd' && !N.done;
+  modal(`<div class="pw-top"><button class="back" id="enBack" title="Volver">‹</button><h1>Motor ${esc(S0.name)}</h1><span class="of-bud">${money(ss.budgets[tm.id] ?? 0)}</span></div>
+    <div class="pw-body ng">
+      <div class="of-card ng-head"><b>🔩 ${esc(S0.name)}</b><div class="muted" style="font-size:13px;margin-top:4px">Potencia ${S0.pow} · fiabilidad ${S0.rel} · ${engUsers(sup)}/${ENG_MAX} equipos</div>
+        <div class="ng-pat"><span>Paciencia</span><u><s style="width:${Math.round((100 * Math.max(0, N.pat)) / N.pat0)}%"></s></u></div></div>
+      <div class="ng-chat" id="ngChat">${N.log.map((m) => `<div class="ng-m ${m.t}${m.k ? ' ' + m.k : ''}">${m.t === 'd' ? `<b>${esc(m.who)}</b>` : ''}${m.txt}</div>`).join('')}</div>
+      ${N.done ? '<div class="of-act"><button class="btn big" id="enOk">Seguir</button></div>' : N.closed ? '' : `
+      ${counter ? `<div class="ng-acts"><button class="btn" data-ena="acc">✓ Aceptar (${money(want())}/año)</button><button class="btn ghost" data-ena="mid">½ Partir la diferencia</button><button class="btn ghost" data-ena="walk">🚪 Levantarse</button></div>` : ''}
+      <div class="ng-offer">
+        <div class="ng-row"><span>Años</span><div class="pw-chips">${[1, 2, 3].map((y) => `<button class="pw-chip ${N.yrs === y ? 'on' : ''}" data-eny="${y}">${y} · piden ${money(Math.round(per(y) * N.askF * 10) / 10)}/año</button>`).join('')}</div></div>
+        <div class="ng-row"><span>Precio</span><input type="range" id="enSal" min="${lo}" max="${hi}" step="0.1" value="${N.offer}"><b id="enSalV">${money(N.offer)}</b></div>
+        <div class="note">Ofreces <b id="enSum">${money(N.offer)}</b> por temporada, de ${ny} a ${ny + N.yrs - 1} (se paga carrera a carrera).</div>
+        <div class="of-act"><button class="btn big" id="enGo">Ofrecer</button></div>
+      </div>`}
+    </div>`);
+  $('#mbox').classList.add('pw-screen');
+  { const ch = $('#ngChat'); if (ch) ch.scrollTop = ch.scrollHeight; }
+  const back = () => { S.engNeg = null; showOffice(); };
+  $('#enBack').onclick = back; if ($('#enOk')) $('#enOk').onclick = back;
+  const re = () => showEngNeg(sup);
+  $$('#mbox [data-eny]').forEach((x) => (x.onclick = () => { N.yrs = +x.dataset.eny; N.offer = want(); re(); }));
+  if ($('#enSal')) $('#enSal').oninput = (e) => { N.offer = Math.round(+e.target.value * 10) / 10; $('#enSalV').textContent = money(N.offer); $('#enSum').textContent = money(N.offer); };
+  const go = async () => {
+    const r = N.offer / per(N.yrs);
+    N.log.push({ t: 'y', txt: `${money(N.offer)} por temporada, ${N.yrs} ${N.yrs > 1 ? 'temporadas' : 'temporada'}.` });
+    if (r >= N.askF - 0.005) {
+      const e = E.team[tm.id]; e.next = { sup, fee: N.offer, until: ny + N.yrs - 1 }; N.done = true;
+      N.log.push({ t: 'd', who: S0.name, txt: `Trato hecho. Bienvenidos a la familia ${S0.name} desde ${ny}.`, k: 'ok' });
+      await saveAll(); re(); return;
+    }
+    if (r >= N.F) { N.askF = Math.max(N.F, Math.round(((N.askF + r) / 2 + 0.004) * 1000) / 1000); N.pat -= 1; N.log.push({ t: 'd', who: S0.name, txt: `Podemos hacer un esfuerzo: ${money(want())} por temporada.` }); }
+    else { N.pat -= 2; N.log.push({ t: 'd', who: S0.name, txt: `Eso está muy por debajo de lo que cuesta. Seguimos en ${money(want())}.`, k: 'bad' }); }
+    if (N.pat <= 0) { N.closed = true; E.noTalk[sup] = races; N.log.push({ t: 'd', who: S0.name, txt: 'Lo dejamos aquí. Hablamos después de la próxima carrera.', k: 'bad' }); }
+    N.offer = Math.min(hi, Math.max(lo, N.offer)); await saveAll(); re();
+  };
+  if ($('#enGo')) $('#enGo').onclick = go;
+  $$('#mbox [data-ena]').forEach((x) => (x.onclick = async () => { const k = x.dataset.ena; if (k === 'walk') { back(); return; } N.offer = k === 'acc' ? want() : Math.round(((N.offer + want()) / 2) * 10) / 10; await go(); }));
+}
+// ---------------- v1.26 · Patrocinadores: GP especiales (decoración especial + reto) y retos en directo en carrera ----------------
+const SP_BRANDS = ['Kingspan', 'Bitpanda', 'DHL', 'Heineken 0.0', 'Rolex', 'Aramco', 'Santander', 'Estrella Galicia', 'Pirelli', 'Lenovo', 'AWS', 'Qatar Airways'];
+const spBrand = (rnd) => { const ss = S.champ.season, own = [ss.sponsor && ss.sponsor.name].concat((ss.sponsors2 || []).map((x) => x.name)).filter(Boolean); return own.length && rnd() < 0.6 ? own[Math.floor(rnd() * own.length)] : SP_BRANDS[Math.floor(rnd() * SP_BRANDS.length)]; };
+// GP especial de esta carrera (uno de cada tres, más o menos); n = carreras ya corridas
+function spEventFor(n) {
+  const ss = S.champ.season, M = ss && ss.manager; if (!M || !seasonOn()) return null;
+  ss.spEv = ss.spEv || {};
+  if (ss.spEv[n] !== undefined) return ss.spEv[n];
+  const rnd = SIM.makeRng(((ss.year || 2027) * 131 + n * 977 + 7) >>> 0);
+  if (rnd() > 0.36) return (ss.spEv[n] = null);
+  const R = teamRank(M), N = R.n || 10, k = Math.max(3, 2 * R.pos - 3), above = standings().teams[R.pos - 2], ab = above && teamById(above.id);
+  const opts = [['fin2', 'que los dos terminen la carrera', 1.0]];
+  if (R.pos <= N / 2) opts.push(['pts2', 'los dos en los puntos', 2.0]);
+  if (k <= 12) opts.push(['top', `un piloto entre los ${k} primeros`, 1.8]);
+  if (ab) opts.push(['beat', `acabar por delante de los dos ${ab.name}`, 1.8]); else opts.push(['win', 'ganar la carrera', 2.2]);
+  opts.push(['gain', 'ganar 6 puestos entre los dos desde la salida', 1.6]);
+  const o = opts[Math.floor(rnd() * opts.length)], inc = difK('inc');
+  return (ss.spEv[n] = { brand: spBrand(rnd), type: o[0], txt: o[1], k, team: ab ? ab.id : null, base: Math.round(0.5 * inc * 10) / 10, reward: Math.round(o[2] * inc * 10) / 10 });
+}
+function spEventHTML(ev) { return ev ? `<div class="sp-ev">🎨 <b>GP especial de ${esc(ev.brand)}</b>: corréis con su decoración (+${money(ev.base)}). Reto: ${esc(ev.txt)} → <b>+${money(ev.reward)}</b></div>` : ''; }
+function spEventRace(rec, news) {
+  const ss = S.champ.season, M = ss.manager; if (!M || rec.sprint) return 0;
+  const ev = spEventFor(S.champ.races.length - 1); if (!ev || ev.done) return 0;
+  ev.done = true;
+  const mine = rec.resultados.filter((x) => x.team === M), fin = mine.filter((x) => !x.dnf);
+  let ok = false;
+  if (ev.type === 'fin2') ok = fin.length >= 2;
+  else if (ev.type === 'pts2') ok = mine.filter((x) => x.points > 0).length >= 2;
+  else if (ev.type === 'top') ok = fin.some((x) => x.pos <= ev.k);
+  else if (ev.type === 'win') ok = fin.some((x) => x.pos === 1);
+  else if (ev.type === 'gain') ok = fin.reduce((a, x) => a + (x.grid - x.pos), 0) >= 6;
+  else if (ev.type === 'beat') { const th = rec.resultados.filter((x) => x.team === ev.team); ok = fin.length > 0 && th.every((t) => t.dnf || fin.some((x) => x.pos < t.pos)); }
+  const got = ev.base + (ok ? ev.reward : 0); ev.ok = ok;
+  ss.budgets[M] = (ss.budgets[M] ?? 0) + got;
+  news.push(ok ? `🎨 ${ev.brand}: ¡reto cumplido (${ev.txt})! +${money(got)}` : `🎨 ${ev.brand}: la decoración especial da +${money(ev.base)}; el reto (${ev.txt}) no salió`);
+  return got;
+}
+// retos en directo: durante la carrera, el patrocinador propone algo para las próximas vueltas
+function chalStep(r, M) {
+  if (!r || r.quali || S.exhibition || r.startT === null || r.phase !== 'racing') return;
+  const mine = r.cars.filter((c) => c.team.id === M && !c.dnf && !c.finished); if (!mine.length) return;
+  const lap = r.order[0].lapsDone + 1, L = r.o.laps;
+  const C = r.chal || (r.chal = { list: [], n: 0, next: L >= 5 ? 2 + Math.floor(Math.random() * Math.max(1, L - 5)) : 99, won: 0 });
+  const act = C.list.find((x) => x.on);
+  if (!act && C.n < (L >= 10 ? 2 : 1) && lap >= C.next && lap <= L - 2 && !r.sc && !r.vsc && !r.red) {
+    const types = ['gain', 'flap', 'clean'], c0 = mine.slice().sort((a, b) => a.pos - b.pos).find((c) => { const ia = r.order.indexOf(c), A = r.order[ia - 1]; return A && A.team.id !== M && !A.dnf && r.gapBetween(c, A) !== null && r.gapBetween(c, A) < 2; });
+    if (c0) types.push('ahead');
+    const ty = types[Math.floor(Math.random() * types.length)], until = Math.min(L, lap + 3), brand = spBrand(Math.random), money0 = Math.round((0.5 + Math.random() * 0.7) * difK('inc') * 10) / 10;
+    const x = { on: true, type: ty, until, brand, money: money0 };
+    if (ty === 'gain') { x.need = mine.length >= 2 ? 2 : 1; x.base = mine.reduce((a, c) => a + c.pos, 0); x.txt = `gana ${x.need} ${x.need === 1 ? 'puesto' : 'puestos'} antes de la V${until}`; x.cars = mine.map((c) => c.id); }
+    else if (ty === 'flap') { x.fl0 = r.fastest ? r.fastest.time : Infinity; x.txt = `marca la vuelta rápida de la carrera antes de la V${until}`; }
+    else if (ty === 'clean') { x.cnt = mine.map((c) => [c.id, (c.offs || 0) + (c.contacts || 0) + (c.limits || 0)]); x.txt = `sin salirte ni tocar a nadie hasta la V${until}`; }
+    else { const ia = r.order.indexOf(c0), A = r.order[ia - 1]; x.car = c0.id; x.vs = A.id; x.txt = `${c0.drv.short} adelanta a ${A.drv.short} antes de la V${until}`; }
+    C.list.push(x); C.n++; C.next = lap + 3 + Math.floor(Math.random() * 3);
+    r.ev({ type: 'radio', car: mine[0].id, txt: `🎯 Reto de ${brand}: ${x.txt} (+${money(money0)})` });
+    flash(`🎯 RETO ${brand.toUpperCase()}: ${x.txt.toUpperCase()}`, 2200);
+  }
+  for (const x of C.list) if (x.on) chalCheck(r, M, x, lap > x.until);
+}
+function chalProg(r, M, x) {
+  if (x.type === 'gain') { const now = x.cars.map((id) => r.cars[id]).filter((c) => c && !c.dnf).reduce((a, c) => a + c.pos, 0) + x.cars.filter((id) => r.cars[id].dnf).length * 30; return { ok: x.base - now >= x.need, p: `${Math.max(0, x.base - now)}/${x.need}` }; }
+  if (x.type === 'flap') return { ok: !!(r.fastest && r.fastest.time < x.fl0 && r.cars[r.fastest.car].team.id === M), p: '' };
+  if (x.type === 'clean') { const bad = x.cnt.some(([id, n]) => { const c = r.cars[id]; return c.dnf || (c.offs || 0) + (c.contacts || 0) + (c.limits || 0) > n; }); return { ok: false, bad, p: bad ? '✗' : '✓' }; }
+  const c = r.cars[x.car], A = r.cars[x.vs]; return { ok: !!(c && A && !c.dnf && (A.dnf || c.pos < A.pos)), p: '' };
+}
+function chalCheck(r, M, x, end) {
+  const pr = chalProg(r, M, x);
+  let res = null;
+  if (x.type === 'clean') { if (pr.bad) res = false; else if (end) res = true; }
+  else if (pr.ok) res = true; else if (end) res = false;
+  if (res === null) return;
+  x.on = false; x.ok = res;
+  if (res) { const ss = S.champ.season; if (ss && ss.manager === M) ss.budgets[M] = (ss.budgets[M] ?? 0) + x.money; r.chal.won += x.money; flash(`🎯 ¡RETO CUMPLIDO! +${money(x.money)}`, 1800); }
+  const c0 = r.cars.find((c) => c.team.id === M); if (c0) r.ev({ type: 'radio', car: c0.id, txt: res ? `🎯 Reto de ${x.brand} cumplido: +${money(x.money)}` : `🎯 Reto de ${x.brand}: no ha salido` });
+}
+function chalHTML(r, M) {
+  const ev = seasonOn() && S.raceMode === 'temporada' && !S.sprintNow ? spEventFor(S.champ.races.length) : null, x = r.chal && r.chal.list.find((q) => q.on);
+  const a = x ? `<div class="or-chal">🎯 <b>${esc(x.brand)}</b>: ${esc(x.txt)}${chalProg(r, M, x).p ? ` · ${chalProg(r, M, x).p}` : ''} · <b>+${money(x.money)}</b></div>` : '';
+  const b = ev && !ev.done ? `<div class="or-chal sp">🎨 <b>${esc(ev.brand)}</b>: ${esc(ev.txt)} · <b>+${money(ev.reward)}</b></div>` : '';
+  return a + b;
+}
 // ---------------- v1.25 · Tus pilotos: renegociar, banquillo (reserva) y vender a otro equipo ----------------
 // pasar un titular a reserva (sigue en el equipo, cobrando) y subir a otro de la cantera
 function benchSwap(tm, starter, sub) {
@@ -15943,21 +16207,25 @@ function benchSwap(tm, starter, sub) {
 }
 // lo que ofrecerían otros equipos por uno de tus pilotos: según lo que vale, cómo está rindiendo (nota), su ánimo, la edad y los años de contrato
 function sellOffers(d, tm) {
+  // v1.26: como en el mercado de verdad: si les mejora mucho pagan lo que vale; si poco o nada, ofertas a la baja (para
+  // competir con su piloto por el asiento); y lo que pueden pagar depende de su presupuesto. Antes solo pujaban si era
+  // claramente mejor que su peor piloto y les sobraba dinero, y muchas veces no salía nadie
   const ss = S.champ.season, ov = DATA.overall(d.stats), rt = ratingAvg(d.id) ?? 6.5, m = d.moral ?? 70;
   const perf = clampN(0.8 + 0.12 * (rt - 6.5), 0.55, 1.35), age = d.age >= 33 ? 0.8 : d.age <= 24 ? 1.1 : 1, yrs = 0.85 + 0.12 * Math.min(3, d.contract ?? 1);
-  const base = feeOf(d) * perf * age * yrs * (m < 45 ? 0.85 : 1);
+  const V = feeOf(d) * perf * age * yrs * (m < 45 ? 0.85 : 1), val = (x) => DATA.overall(x.stats) + 3 * ((ratingAvg(x.id) ?? 6.5) - 6.5);
   const out = [];
   for (const t of raceTeams()) {
     if (t.id === tm.id) continue;
     const seats = DATA.DRIVERS.filter((x) => x.team === t.id && !x.legend && !x.me); if (!seats.length) continue;
-    const worst = seats.slice().sort((a, c) => (ratingAvg(a.id) ?? 6.5) + DATA.overall(a.stats) / 10 - ((ratingAvg(c.id) ?? 6.5) + DATA.overall(c.stats) / 10))[0];
-    const better = ov - DATA.overall(worst.stats) + 2.5 * (rt - (ratingAvg(worst.id) ?? 6.5));
-    if (better < 2) continue;
-    const k = (0.9 + Math.random() * 0.25) * (teamRank(t.id).pos <= 3 ? 1.08 : 1), amount = Math.round(base * k * 10) / 10;
-    if ((ss.budgets[t.id] ?? 0) < amount + 8) continue;
-    out.push({ team: t.id, amount, drop: worst.id });
+    const worst = seats.slice().sort((a, c) => val(a) - val(c))[0], imp = val(d) - val(worst);
+    if (imp < -4) continue;
+    const kind = imp >= 3 ? 'full' : 'low', k = kind === 'full' ? 0.85 + Math.random() * 0.25 : 0.4 + Math.random() * 0.3 + Math.max(0, imp) * 0.04;
+    const budget = ss.budgets[t.id] ?? 0, amount = Math.round(Math.min(V * k * (teamRank(t.id).pos <= 3 ? 1.06 : 1), budget * 0.6) * 10) / 10;
+    if (amount < 1) continue;
+    const ws = DATA.overall(worst.stats), wr = ratingAvg(worst.id);
+    out.push({ team: t.id, amount, drop: worst.id, kind, why: `${kind === 'full' ? 'para el asiento de' : 'oferta baja: dudan entre él y'} ${worst.short} (media ${ws}${wr !== null ? ', nota ' + String(wr).replace('.', ',') : ''})` });
   }
-  return out.sort((a, c) => c.amount - a.amount).slice(0, 3);
+  return out.sort((a, c) => c.amount - a.amount).slice(0, 4);
 }
 function showSell(d) {
   const ss = S.champ.season, tm = teamById(ss.manager); if (!tm || !d) return;
@@ -15972,7 +16240,8 @@ function showSell(d) {
   modal(`<div class="pw-top"><button class="back" id="slBack" title="Volver">‹</button><h1>Ofrecer a ${esc(d.name)}</h1><span class="of-bud">${money(ss.budgets[tm.id] ?? 0)}</span></div>
     <div class="pw-body ng">
       <div class="note">Lo que pagan depende de lo que vale, de cómo está rindiendo (nota media ${String(ratingAvg(d.id) ?? '—').replace('.', ',')}), de su ánimo (${moralTxt(d.moral)}), la edad y los años de contrato. El equipo que lo compra deja libre a su piloto más flojo. Las ofertas se renuevan tras cada carrera.</div>
-      <h3>Ofertas</h3>${L.length ? `<div class="pw-chips">${L.map((x) => { const t = teamById(x.team), dr = drvById(x.drop); return `<button class="pw-chip ${SB.o === x.team ? 'on' : ''}" data-slo="${x.team}">${esc(t.name)} · ${money(x.amount)}${dr ? ` (deja libre a ${esc(dr.short)})` : ''}</button>`; }).join('')}</div>` : '<div class="muted">Ahora mismo nadie paga por él lo suficiente. Prueba tras alguna carrera (si rinde mejor o tiene más contrato, sube su valor).</div>'}
+      <h3>Ofertas</h3>${L.length ? `<div class="pw-chips">${L.map((x) => { const t = teamById(x.team), dr = drvById(x.drop); return `<button class="pw-chip ${SB.o === x.team ? 'on' : ''}" data-slo="${x.team}">${esc(t.name)} · ${money(x.amount)}<small style="display:block;opacity:.75">${esc(x.why)}${dr ? ` · deja libre a ${esc(dr.short)}` : ''}</small></button>`; }).join('')}</div>` : '<div class="muted">Ahora mismo ningún equipo tiene interés o dinero para ficharlo. Ponlo en venta y te irán llegando ofertas.</div>'}
+      <div class="of-act"><button class="btn ghost ${d.forSale ? 'on' : ''}" id="slList">${d.forSale ? '📢 En venta: te llegan ofertas tras cada carrera · quitar' : '📢 Ponerlo en venta (te llegarán ofertas)'}</button></div>
       <h3>Quién ocupa su asiento</h3>${subs.length ? `<div class="pw-chips">${subs.map((q) => `<button class="pw-chip ${SB.s === q.id ? 'on' : ''}" data-sls="${q.id}">${esc(q.name)} · ${q.txt}${q.fee ? ' · ' + money(q.fee) : ''}</button>`).join('')}</div>` : '<div class="muted">No tienes a nadie para el asiento (ni reserva ni libres).</div>'}
       ${o && sb ? `<div class="note">Recibes <b>${money(o.amount)}</b>${sb.fee ? ` y pagas ${money(sb.fee)} por ${esc(sb.name)}` : ''}: <b>${net >= 0 ? '+' : ''}${money(net)}</b>. ${esc(sb.name)} corre con vosotros hasta final de temporada.</div>` : ''}
       <div class="of-act"><button class="btn big" id="slGo" ${o && sb ? '' : 'disabled'}>Vender</button></div>
@@ -15980,6 +16249,7 @@ function showSell(d) {
   $('#mbox').classList.add('pw-screen');
   $('#slBack').onclick = () => { S.sellPick = null; showOffice(); };
   $$('#mbox [data-slo]').forEach((x) => (x.onclick = () => { SB.o = x.dataset.slo; showSell(d); }));
+  $('#slList').onclick = async () => { d.forSale = !d.forSale; flash(d.forSale ? `${d.short} EN VENTA` : `${d.short} YA NO ESTÁ EN VENTA`, 1200); await saveRoster(); showSell(d); };
   $$('#mbox [data-sls]').forEach((x) => (x.onclick = () => { SB.s = x.dataset.sls; showSell(d); }));
   if ($('#slGo')) $('#slGo').onclick = async () => {
     const t = teamById(o.team), drop = drvById(o.drop), kOut = DATA.DRIVERS.indexOf(d); if (!t || kOut < 0) return;
@@ -15988,7 +16258,7 @@ function showSell(d) {
     const myNum = d.num;
     if (drop && DATA.DRIVERS.includes(drop)) { const kd = DATA.DRIVERS.indexOf(drop); DATA.DRIVERS[kd] = d; d.num = drop.num; drop.team = null; drop.sal = 0; if (drop.legend) legLeaves(drop); else ss.pool.push(drop); }
     else DATA.DRIVERS.push(d);
-    d.team = t.id; d.sal = 0; d.bonus = 0; d.moral = clampN((d.moral ?? 70) + 8, 15, 100); d.contract = Math.max(2, d.contract ?? 1); d.sellOffers = null; uniqShort(d);
+    d.team = t.id; d.sal = 0; d.bonus = 0; d.moral = clampN((d.moral ?? 70) + 8, 15, 100); d.contract = Math.max(2, d.contract ?? 1); d.sellOffers = null; d.forSale = false; uniqShort(d);
     // tu asiento
     let nd = null;
     if (sb.id.startsWith('a:')) { nd = acad().find((q) => q.id === sb.id.slice(2)); if (nd) { ss.academy = acad().filter((q) => q !== nd); if (ss.reserve === nd.id) ss.reserve = null; if (!nd.benched) nd.fromAcad = true; nd.benched = false; nd.contract = Math.max(1, nd.contract || 1); } }
@@ -16017,66 +16287,166 @@ function preOffSeason(news) {
       else { out.sal = 0; out.contract = 0; if (out.legend) legLeaves(out); else ss.pool.push(out); news.push(`📄 ${out.name} deja tu equipo: su asiento es para ${d.name}`); }
     } else if (kIn < 0) DATA.DRIVERS.push(d);
     ss.pool = ss.pool.filter((x) => x !== d);
-    d.team = M; d.contract = q.yrs + 1; d.sal = q.sal; d.bonus = q.bonus || 0; d.moral = 80; d.num = d.num || freeNum(); uniqShort(d);
-    d.clause = Math.round(feeOf(d) * (1.3 + 0.3 * q.yrs) * 10) / 10;
+    d.team = M; d.contract = q.yrs + 1; d.sal = q.sal; d.bonus = q.bonus || 0; d.podBonus = q.pod || 0; d.perfClause = q.perf || 0; d.moral = 80; d.num = d.num || freeNum(); uniqShort(d);
+    d.clause = Math.round(feeOf(d) * (1.3 + 0.3 * q.yrs) * (q.cl === 'baja' ? 0.7 : q.cl === 'alta' ? 1.5 : 1) * 10) / 10;
     news.push(`✍ ${d.name} llega a tu equipo${src ? ' desde ' + src.name : ''} (precontrato, ${q.yrs} temporada${q.yrs > 1 ? 's' : ''})`);
   }
   ss.pre = [];
 }
+// ---------------- v1.27 · Negociar como una conversación ----------------
+// Cada piloto tiene su carácter y lo que le importa (dinero, años, un coche competitivo). Le haces una oferta completa
+// (años, sueldo, bonus por puntos, prima por podio, cláusula de salida y de rendimiento), él responde con su razón y una
+// contraoferta, y tiene una paciencia que se gasta con las ofertas a la baja. Si le das lo que pide, firma (antes a veces
+// seguía pidiendo más: su ánimo se contaba dos veces y había azar)
+const hash01 = (str, k) => { let h = 2166136261 ^ (k || 0); for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; };
+function drvPrio(d) {
+  const ov = DATA.overall(d.stats), age = d.age || 26, id = String(d.id) + (d.name || '');
+  const money = clampN(0.35 + (ov >= 85 ? 0.2 : 0) + (age >= 25 && age <= 31 ? 0.1 : 0) + 0.3 * hash01(id, 1), 0.1, 1);
+  const years = clampN((age >= 32 ? 0.75 : age <= 23 ? 0.15 : 0.4) + 0.25 * hash01(id, 2), 0.05, 1);
+  const car = clampN((ov >= 84 ? 0.65 : 0.3) + (age <= 27 ? 0.1 : 0) + 0.3 * hash01(id, 3), 0.05, 1);
+  const tone = ov >= 87 ? 'estrella' : age >= 32 ? 'veterano' : age <= 23 ? 'joven' : 'normal';
+  return { money, years, car, tone, agent: ov >= 86 };
+}
+const expPods = (d) => { const R = (S.champ.races || []).filter((r) => !r.suelta); if (R.length >= 2) { const n = R.filter((r) => r.resultados.some((x) => x.driver === d.id && !x.dnf && x.pos <= 3)).length; return n / R.length; } return Math.max(0, (DATA.overall(d.stats) - 84) * 0.06); };
+const NG_LINES = {
+  open: { estrella: ['Mi representante os ha pasado mis condiciones. Escucho.', 'Sabéis lo que valgo. Hablemos.'], veterano: ['A mi edad quiero tranquilidad y un proyecto serio.', 'Vamos a ver qué me ofrecéis.'], joven: ['¡Tengo muchas ganas! Pero tampoco quiero atarme demasiado.', 'Quiero crecer. ¿Qué me proponéis?'], normal: ['Vale, hablemos del contrato.', 'Os escucho.'] },
+  counter: { estrella: ['No está mal, pero no es mi precio. Lo dejo en {ask}.', 'Mi representante dice {ask}. Ni un euro menos… bueno, casi.'], veterano: ['Nos vamos entendiendo. {ask} y lo cerramos.', 'Un poco más y firmo: {ask}.'], joven: ['¡Casi! ¿Llegáis a {ask}?', 'Me acerco: {ask} y firmo hoy.'], normal: ['Nos acercamos. ¿Qué tal {ask}?', 'Partamos la diferencia: {ask}.'] },
+  low: { estrella: ['Con eso no hace falta ni sentarse.', 'Mi representante se está riendo. Mejorad la oferta.'], veterano: ['No me hagáis perder el tiempo.', 'Con eso no. Me valoro más.'], joven: ['Uf… eso es muy poco para lo que estoy haciendo.', 'Así no, de verdad.'], normal: ['Eso está muy lejos de lo que pido.', 'No. Tiene que ser bastante más.'] },
+  hold: ['Ya os he dicho lo que pido.', 'Mi oferta sigue siendo la misma.', 'No voy a bajar más.'],
+  yes: { estrella: ['Trato hecho. Vamos a por el título.', 'Firmado. Ahora, a ganar.'], veterano: ['Perfecto. Aquí me quedo.', 'Me parece justo. Firmo.'], joven: ['¡Sí! ¡Gracias por la confianza!', '¡Hecho! No os vais a arrepentir.'], normal: ['De acuerdo, firmo.', 'Trato hecho.'] },
+  walk: ['Me levanto de la mesa. Hablamos después de la próxima carrera.', 'Así no podemos seguir. Ya hablaremos.'],
+  insist: ['Está bien… firmo. Pero que conste que me quedo corto.', 'Venga, vale. Firmo.'],
+};
+const ngLine = (k, tone, rep) => { const L = NG_LINES[k], arr = Array.isArray(L) ? L : L[tone] || L.normal; let t = arr[Math.floor(Math.random() * arr.length)]; for (const x in rep || {}) t = t.replace('{' + x + '}', rep[x]); return t; };
+const CL_TXT = { baja: 'baja', normal: 'normal', alta: 'alta' };
+// lo que vale para él una oferta, como fracción de lo que pide
+function ngValue(d, N, P) {
+  const A = Math.max(0.05, N.A);
+  let v = N.sal / A;
+  if (N.bonus) v += (0.85 * BONUS_PT * expPts(d)) / A;
+  if (N.pod) v += (0.85 * N.pod * expPods(d)) / A;
+  if (N.mode !== 'raise') v -= Math.abs(N.yrs - N.Y) * (0.025 + 0.06 * P.years);
+  v += N.cl === 'baja' ? 0.05 + 0.03 * P.car : N.cl === 'alta' ? -(0.03 + 0.04 * P.money) : 0;
+  if (N.perf) v += 0.03 + 0.05 * P.car;
+  return v;
+}
+// el sueldo con el que, con el resto igual, la oferta valdría f
+function ngSalFor(d, N, P, f) { const v0 = ngValue(d, Object.assign({}, N, { sal: 0 }), P); return Math.max(0.05, Math.round((f - v0) * N.A * 100) / 100); }
 function showNegotiate(d, mode, ctx) {
   const ss = S.champ.season, tm = teamById(ss.manager); if (!tm || !d) return;
-  const a = drvAsk(d, tm);
-  if (!S.neg || S.neg.id !== d.id || S.neg.mode !== mode) S.neg = { id: d.id, mode, yrs: mode === 'raise' ? Math.max(1, d.contract ?? 1) : a.yrs, k: 1, bonus: false, msg: null, ask: mode === 'raise' && d.askRaise ? d.askRaise : mode === 'reneg' ? Math.max(a.sal, salaryOf(d)) : a.sal, closed: false, ctx, out: ctx && ctx.outs && ctx.outs[0] ? ctx.outs[0].id : null };
-  const N = S.neg, b = ss.budgets[tm.id] ?? 0, races = S.champ.races.length;
-  const sal = Math.round(N.ask * N.k * (N.bonus ? 0.85 : 1) * 100) / 100;
+  const a = drvAsk(d, tm), P = drvPrio(d), races = S.champ.races.length, R = teamRank(tm.id), weak = (R.pos - 1) / Math.max(1, R.n - 1);
+  if (!S.neg || S.neg.id !== d.id || S.neg.mode !== mode) {
+    // lo que pide: más si le importa tener un coche competitivo y el vuestro no lo es
+    const A = Math.round((mode === 'raise' && d.askRaise ? d.askRaise : mode === 'reneg' ? Math.max(a.sal, salaryOf(d)) : a.sal) * (1 + 0.12 * (P.car - 0.4) * weak) * (d.askBump || 1) * 100) / 100;
+    const m = d.moral ?? 70, F = 1 - (0.04 + 0.08 * (1 - P.money)) * (m >= 70 ? 1.2 : m < 50 ? 0.5 : 1);
+    S.neg = { id: d.id, mode, ctx, A, F, askF: 1, Y: a.yrs, yrs: mode === 'raise' ? Math.max(1, d.contract ?? 1) : a.yrs, sal: A, bonus: false, pod: 0, cl: 'normal', perf: false, pat: clampN(Math.round(3 + 2 * (m - 55) / 45), 2, 5), pat0: 0, log: [], last: null, out: ctx && ctx.outs && ctx.outs[0] ? ctx.outs[0].id : null, closed: d.noTalk !== undefined && d.noTalk >= races };
+    S.neg.pat0 = S.neg.pat;
+    const who = P.agent ? 'Su representante' : d.short;
+    S.neg.log.push({ t: 'd', who, txt: ngLine('open', P.tone) + ` Pido ${money(A)} por carrera${mode !== 'raise' ? ` y ${a.yrs} temporada${a.yrs > 1 ? 's' : ''}` : ''}${P.car > 0.6 && weak > 0.4 ? ' (el coche tiene que mejorar)' : ''}.` });
+    // otro equipo interesado: hay que contestar antes de la próxima carrera
+    if (mode !== 'raise' && d.pressChk !== races) {
+      d.pressChk = races;
+      if (Math.random() < (DATA.overall(d.stats) >= 80 ? 0.3 : 0.12)) { const t = raceTeams().filter((x) => x.id !== tm.id && x.id !== d.team && (ss.budgets[x.id] ?? 0) > 25)[Math.floor(Math.random() * 4)]; if (t) d.press = { team: t.id, until: races + 1 }; }
+    }
+    if (d.press && d.press.until > races) S.neg.log.push({ t: 'd', who, txt: `📞 Me ha llamado ${teamById(d.press.team) ? teamById(d.press.team).name : 'otro equipo'}. Tengo que darles una respuesta antes de la próxima carrera.`, k: 'press' });
+    if (S.neg.closed) S.neg.log.push({ t: 's', txt: 'No quiere seguir hablando hasta la próxima carrera.' });
+  }
+  const N = S.neg, b = ss.budgets[tm.id] ?? 0, prevSc = $('#mbox .pw-body.ng') ? $('#mbox .pw-body.ng').scrollTop : null;
   const fee = ctx && ctx.fee !== undefined ? ctx.fee : mode === 'renew' ? renewCost(d) : mode === 'sign' ? demand(d, tm).fee : 0;
-  const closed = N.closed || (d.noTalk !== undefined && d.noTalk >= races && N.msg === null);
   const title = mode === 'renew' ? `Renovar a ${esc(d.name)}` : mode === 'sign' ? `Fichar a ${esc(d.name)}` : mode === 'pre' ? `Precontrato con ${esc(d.name)}` : mode === 'reneg' ? `Renegociar con ${esc(d.name)}` : `${esc(d.name)} pide una subida`;
-  const ks = [[0.85, '−15 %'], [0.95, '−5 %'], [1, 'Lo que pide'], [1.1, '+10 %']];
+  const dots = (x) => '●●●●'.slice(0, Math.max(1, Math.round(x * 4))) + '○○○○'.slice(0, 4 - Math.max(1, Math.round(x * 4)));
+  const clauseV = (lvl, y) => Math.round(feeOf(d) * (1.3 + 0.3 * y) * (lvl === 'baja' ? 0.7 : lvl === 'alta' ? 1.5 : 1) * 10) / 10;
+  const yrsNow = mode === 'raise' ? d.contract ?? 1 : N.yrs, perfPos = Math.min(R.n || 10, R.pos + 2);
+  const lo = Math.max(0.05, Math.round(N.A * 0.6 * 100) / 100), hi = Math.round(N.A * 1.4 * 100) / 100;
+  const counter = N.last && N.last.k === 'counter';
+  const sumTxt = () => `Le ofreces <b>${money(N.sal)}</b>/carrera${N.bonus ? ` + ${money(BONUS_PT)}/punto` : ''}${N.pod ? ` + ${money(N.pod)}/podio` : ''}${mode !== 'raise' ? ` · ${N.yrs} temporada${N.yrs > 1 ? 's' : ''}` : ''} · cláusula ${CL_TXT[N.cl]} (${money(clauseV(N.cl, yrsNow))})${N.perf ? ` · se puede ir si acabáis por detrás del ${perfPos}.º` : ''}${fee ? ` · ${ctx && ctx.feeTxt ? ctx.feeTxt : mode === 'sign' ? 'traspaso' : 'prima de renovación'}: ${money(fee)}` : ''}`;
   modal(`<div class="pw-top"><button class="back" id="ngBack" title="Volver">‹</button><h1>${title}</h1><span class="of-bud">${money(b)}</span></div>
     <div class="pw-body ng">
-      <div class="of-card"><div class="of-ch"><span class="fl">${DATA.flagOf(d.nat)}</span><div><b>${esc(d.name)}</b><small>${d.age} años · media ${DATA.overall(d.stats)} · ${moralTxt(d.moral)}${d.team === tm.id ? ` · cobra ${money(salaryOf(d))}/carrera · contrato: ${d.contract ?? 1} temporada${(d.contract ?? 1) === 1 ? '' : 's'}` : ''}</small></div></div>
-        <div class="ng-ask">Pide <b>${money(N.ask)}</b> por carrera y prefiere <b>${a.yrs} temporada${a.yrs > 1 ? 's' : ''}</b>${d.age <= 24 ? ' (es joven: no quiere atarse mucho)' : d.age >= 33 ? ' (quiere seguridad)' : ''}.</div></div>
-      ${mode !== 'raise' ? `<h3>Años</h3><div class="pw-chips">${[1, 2, 3].map((y) => `<button class="pw-chip ${N.yrs === y ? 'on' : ''}" data-ngy="${y}">${y} temporada${y > 1 ? 's' : ''}${y === a.yrs ? ' ★' : ''}</button>`).join('')}</div>` : ''}
-      ${ctx && ctx.outs ? `<h3>${mode === 'pre' ? 'La temporada que viene ocupa el asiento de' : 'Ocupa el asiento de'}</h3><div class="pw-chips">${ctx.outs.map((o) => `<button class="pw-chip ${N.out === o.id ? 'on' : ''}" data-ngo="${o.id}">${esc(o.name)}</button>`).join('')}</div>` : ''}
-      ${ctx && ctx.info ? `<div class="note">${ctx.info}</div>` : ''}
-      <h3>Sueldo</h3><div class="pw-chips">${ks.map(([k, l]) => `<button class="pw-chip ${Math.abs(N.k - k) < 1e-6 ? 'on' : ''}" data-ngk="${k}">${l}</button>`).join('')}</div>
-      <div class="pw-chips"><button class="pw-chip ${N.bonus ? 'on' : ''}" data-ngb="1">🏁 Con bonus por puntos: −15 % de fijo y ${money(BONUS_PT)} por punto</button></div>
-      <div class="note">Le ofreces <b>${money(sal)}</b> por carrera${N.bonus ? ` + ${money(BONUS_PT)} por punto (con su ritmo, unos ${money(BONUS_PT * expPts(d))} más)` : ''}${mode !== 'raise' ? ` durante ${N.yrs} temporada${N.yrs > 1 ? 's' : ''}` : ''}${fee ? ` · ${ctx && ctx.feeTxt ? ctx.feeTxt : mode === 'sign' ? 'traspaso' : 'prima de renovación'}: ${money(fee)}` : ''}. Su cláusula de salida será de ${money(Math.round(feeOf(d) * (1.3 + 0.3 * N.yrs) * 10) / 10)}: si un equipo la paga y él quiere irse, se va.</div>
-      ${N.msg ? `<div class="ng-msg ${N.msgK || ''}">${N.msg}</div>` : ''}
-      <div class="of-act">${closed ? '<span class="muted">No quiere seguir hablando hasta la próxima carrera.</span>' : `<button class="btn big" id="ngGo" ${fee > b ? 'disabled' : ''}>Ofrecer</button>`}${mode === 'raise' ? '<button class="btn ghost" id="ngNo">No subirle</button>' : ''}</div>
+      <div class="of-card ng-head"><div class="of-ch"><span class="fl">${DATA.flagOf(d.nat)}</span><div><b>${esc(d.name)}</b><small>${d.age} años · media ${DATA.overall(d.stats)} · ${moralTxt(d.moral)}${d.team === tm.id ? ` · cobra ${money(salaryOf(d))}/carrera · ${d.contract ?? 1} temporada${(d.contract ?? 1) === 1 ? '' : 's'} más` : ''}${P.agent ? ' · negocia su representante' : ''}</small></div></div>
+        <div class="ng-prio"><span title="Cuánto le importa el dinero">💰 Dinero <i>${dots(P.money)}</i></span><span title="Cuánto le importan los años de contrato">📅 Años <i>${dots(P.years)}</i></span><span title="Cuánto le importa tener un coche competitivo">🏎 Coche <i>${dots(P.car)}</i></span></div>
+        <div class="ng-pat"><span>Paciencia</span><u><s style="width:${Math.round((100 * Math.max(0, N.pat)) / Math.max(1, N.pat0))}%"></s></u></div></div>
+      <div class="ng-chat" id="ngChat">${N.log.map((m) => `<div class="ng-m ${m.t}${m.k ? ' ' + m.k : ''}">${m.t === 'd' ? `<b>${esc(m.who)}</b>` : ''}${m.txt}</div>`).join('')}</div>
+      ${N.done ? '' : N.closed ? '<div class="of-act"><button class="btn ghost" id="ngBack2">Volver</button></div>' : `
+      ${counter ? `<div class="ng-acts"><button class="btn" data-nga="acc">✓ Aceptar su propuesta (${money(ngSalFor(d, N, P, N.askF))})</button><button class="btn ghost" data-nga="mid">½ Partir la diferencia</button><button class="btn ghost" data-nga="ins">↻ Insistir</button><button class="btn ghost" data-nga="walk">🚪 Levantarse</button></div>` : ''}
+      <div class="ng-offer">
+        ${mode !== 'raise' ? `<div class="ng-row"><span>Años</span><div class="pw-chips">${[1, 2, 3].map((y) => `<button class="pw-chip ${N.yrs === y ? 'on' : ''}" data-ngy="${y}">${y}${y === N.Y ? ' ★' : ''}</button>`).join('')}</div></div>` : ''}
+        <div class="ng-row"><span>Sueldo</span><input type="range" id="ngSal" min="${lo}" max="${hi}" step="0.01" value="${N.sal}"><b id="ngSalV">${money(N.sal)}</b></div>
+        <div class="ng-row"><span>Bonus</span><div class="pw-chips"><button class="pw-chip ${N.bonus ? 'on' : ''}" data-ngb="1">${money(BONUS_PT)}/punto</button>${[0, 0.1, 0.3].map((x) => `<button class="pw-chip ${N.pod === x ? 'on' : ''}" data-ngp="${x}">${x ? money(x) + '/podio' : 'sin prima de podio'}</button>`).join('')}</div></div>
+        <div class="ng-row"><span>Cláusula</span><div class="pw-chips">${['baja', 'normal', 'alta'].map((k) => `<button class="pw-chip ${N.cl === k ? 'on' : ''}" data-ngc="${k}" title="${k === 'baja' ? 'Más libertad para él: la valora' : k === 'alta' ? 'Te protege: pedirá algo más' : ''}">${CL_TXT[k]} · ${money(clauseV(k, yrsNow))}</button>`).join('')}<button class="pw-chip ${N.perf ? 'on' : ''}" data-ngf="1" title="Si el equipo acaba por detrás de ese puesto, se puede ir libre al final de la temporada">📉 Salida si acabáis por detrás del ${perfPos}.º</button></div></div>
+        ${ctx && ctx.outs ? `<div class="ng-row"><span>${mode === 'pre' ? 'Asiento' : 'Sustituye'}</span><div class="pw-chips">${ctx.outs.map((o) => `<button class="pw-chip ${N.out === o.id ? 'on' : ''}" data-ngo="${o.id}">${esc(o.name)}</button>`).join('')}</div></div>` : ''}
+        ${ctx && ctx.info ? `<div class="note">${ctx.info}</div>` : ''}
+        <div class="note" id="ngSum">${sumTxt()}</div>
+        <div class="of-act"><button class="btn big" id="ngGo" ${fee > b ? 'disabled' : ''}>Ofrecer</button>${mode === 'raise' ? '<button class="btn ghost" id="ngNo">No subirle</button>' : ''}</div>
+      </div>`}
     </div>`);
   $('#mbox').classList.add('pw-screen');
+  { const ch = $('#ngChat'); if (ch) ch.scrollTop = ch.scrollHeight; const bd = $('#mbox .pw-body'); if (bd && prevSc !== null) bd.scrollTop = prevSc; }
   const back = () => { S.neg = null; showOffice(); };
-  $('#ngBack').onclick = back;
-  $$('#mbox [data-ngy]').forEach((x) => (x.onclick = () => { N.yrs = +x.dataset.ngy; showNegotiate(d, mode, ctx); }));
-  $$('#mbox [data-ngk]').forEach((x) => (x.onclick = () => { N.k = +x.dataset.ngk; showNegotiate(d, mode, ctx); }));
-  $$('#mbox [data-ngb]').forEach((x) => (x.onclick = () => { N.bonus = !N.bonus; showNegotiate(d, mode, ctx); }));
-  $$('#mbox [data-ngo]').forEach((x) => (x.onclick = () => { N.out = x.dataset.ngo; showNegotiate(d, mode, ctx); }));
+  $('#ngBack').onclick = back; if ($('#ngBack2')) $('#ngBack2').onclick = back;
+  const re = () => showNegotiate(d, mode, ctx);
+  $$('#mbox [data-ngy]').forEach((x) => (x.onclick = () => { N.yrs = +x.dataset.ngy; re(); }));
+  $$('#mbox [data-ngb]').forEach((x) => (x.onclick = () => { N.bonus = !N.bonus; re(); }));
+  $$('#mbox [data-ngp]').forEach((x) => (x.onclick = () => { N.pod = +x.dataset.ngp; re(); }));
+  $$('#mbox [data-ngc]').forEach((x) => (x.onclick = () => { N.cl = x.dataset.ngc; re(); }));
+  $$('#mbox [data-ngf]').forEach((x) => (x.onclick = () => { N.perf = !N.perf; re(); }));
+  $$('#mbox [data-ngo]').forEach((x) => (x.onclick = () => { N.out = x.dataset.ngo; re(); }));
+  if ($('#ngSal')) { $('#ngSal').oninput = (e) => { N.sal = Math.round(+e.target.value * 100) / 100; $('#ngSalV').textContent = money(N.sal); $('#ngSum').innerHTML = sumTxt(); }; }
   if ($('#ngNo')) $('#ngNo').onclick = async () => { d.moral = clampN((d.moral ?? 70) - 10, 15, 100); d.askRaise = null; pendDrop('raise', d.id); flash(`${d.short}: SIN SUBIDA. NO LE HA SENTADO BIEN`, 1600); await saveRoster(); back(); };
-  if ($('#ngGo')) $('#ngGo').onclick = async () => {
-    const ans = drvAnswer(d, tm, { sal: N.ask * N.k * (N.bonus ? 0.85 : 1), bonus: N.bonus, yrs: N.yrs, ask: N.ask });
-    if (ans === 'si') {
-      if (fee > (ss.budgets[tm.id] ?? 0)) return;
-      if (mode === 'pre') { // v1.24: firmado para la temporada que viene: no cambia nada hasta entonces
-        ss.budgets[tm.id] -= fee; ctx.done(N.yrs, N.out, { sal, bonus: N.bonus ? BONUS_PT : 0 });
-        flash(`PRECONTRATO: ${d.name.toUpperCase()} LLEGA LA TEMPORADA QUE VIENE`, 1800);
-        S.neg = null; await saveRoster(); await saveAll(); showOffice(); return;
-      }
-      ss.budgets[tm.id] -= fee;
-      if (mode === 'sign' && ctx && ctx.done) { const nd = ctx.done(N.yrs, N.out); if (!nd) return; d = nd; }
-      if (mode === 'renew') d.contract = (d.contract ?? 1) + N.yrs;
-      if (mode === 'reneg') d.contract = N.yrs; // v1.25: contrato nuevo desde esta temporada
-      if (mode === 'sign') d.contract = N.yrs;
-      d.sal = sal; d.bonus = N.bonus ? BONUS_PT : 0; d.clause = Math.round(feeOf(d) * (1.3 + 0.3 * (mode === 'raise' ? d.contract ?? 1 : N.yrs)) * 10) / 10;
-      d.moral = clampN((d.moral ?? 70) + (mode === 'raise' ? 8 : 5), 15, 100); d.askRaise = null; pendDrop('raise', d.id);
-      flash(mode === 'sign' ? `${d.name.toUpperCase()} FICHADO` : mode === 'reneg' ? `${d.name.toUpperCase()}: CONTRATO NUEVO, ${N.yrs} TEMPORADA${N.yrs > 1 ? 'S' : ''}` : mode === 'renew' ? `${d.name.toUpperCase()} RENUEVA ${N.yrs} TEMPORADA${N.yrs > 1 ? 'S' : ''}` : `${d.name.toUpperCase()}: SUBIDA ACEPTADA`, 1600);
-      S.neg = null; await saveRoster(); await saveAll(); afterTeamsChange(); showOffice(); return;
-    }
-    if (ans === 'casi') { N.ask = Math.round(N.ask * (1.03 + 0.04 * Math.random()) * 100) / 100; N.k = 1; N.msg = `«Casi. Por ${money(N.ask)} firmo.»`; N.msgK = 'mid'; }
-    else { N.closed = true; d.noTalk = races; d.moral = clampN((d.moral ?? 70) - 4, 15, 100); N.msg = '«No. Así no.» No quiere seguir hablando hasta la próxima carrera.'; N.msgK = 'bad'; await saveRoster(); }
-    showNegotiate(d, mode, ctx);
+  const who = P.agent ? 'Su representante' : d.short;
+  const sign = async (line) => {
+    if (fee > (ss.budgets[tm.id] ?? 0)) return;
+    N.log.push({ t: 'd', who, txt: line || ngLine('yes', P.tone), k: 'ok' }); N.done = true;
+    const terms = { sal: N.sal, bonus: N.bonus ? BONUS_PT : 0, pod: N.pod, cl: N.cl, perf: N.perf ? perfPos : 0 };
+    const lines = [`${mode === 'raise' ? 'Sueldo nuevo' : `${N.yrs} temporada${N.yrs > 1 ? 's' : ''}`} · ${money(N.sal)} por carrera`, N.bonus ? `${money(BONUS_PT)} por punto` : '', N.pod ? `${money(N.pod)} por podio` : '', `cláusula de salida ${CL_TXT[N.cl]} (${money(clauseV(N.cl, yrsNow))})`, N.perf ? `se puede ir si acabáis por detrás del ${perfPos}.º` : '', fee ? `${ctx && ctx.feeTxt ? ctx.feeTxt : mode === 'sign' ? 'traspaso' : 'prima'}: ${money(fee)}` : ''].filter(Boolean);
+    ss.budgets[tm.id] -= fee; d.press = null; d.askBump = null;
+    if (mode === 'pre') { ctx.done(N.yrs, N.out, terms); S.neg = null; await saveRoster(); await saveAll(); showSigned(d, `Precontrato: llega en ${(ss.year || 2027) + 1}`, lines, N.log[N.log.length - 1].txt, () => showOffice()); return; }
+    if (mode === 'sign' && ctx && ctx.done) { const nd = ctx.done(N.yrs, N.out); if (!nd) return; d = nd; }
+    if (mode === 'renew') d.contract = (d.contract ?? 1) + N.yrs;
+    if (mode === 'reneg' || mode === 'sign') d.contract = N.yrs;
+    d.sal = N.sal; d.bonus = terms.bonus; d.podBonus = N.pod || 0; d.perfClause = terms.perf || 0;
+    d.clause = clauseV(N.cl, mode === 'raise' ? d.contract ?? 1 : N.yrs);
+    d.moral = clampN((d.moral ?? 70) + (mode === 'raise' ? 8 : 5) + (N.pat <= 1 ? -3 : 0), 15, 100); d.askRaise = null; pendDrop('raise', d.id);
+    S.neg = null; await saveRoster(); await saveAll(); afterTeamsChange();
+    showSigned(d, mode === 'sign' ? '¡Fichado!' : mode === 'renew' ? '¡Renovado!' : mode === 'reneg' ? 'Contrato nuevo' : 'Subida aceptada', lines, N.log[N.log.length - 1].txt, () => showOffice());
   };
+  const offer = async (kind) => {
+    if (fee > (ss.budgets[tm.id] ?? 0)) { flash('NO TIENES DINERO PARA ESO', 1200); return; }
+    const v = ngValue(d, N, P);
+    N.log.push({ t: 'y', txt: kind === 'ins' ? 'Mantenemos nuestra oferta.' : sumTxt() });
+    if (v >= N.askF - 0.005) { await sign(); return; }
+    if (kind === 'ins') {
+      N.pat -= 1;
+      if (v >= N.F && Math.random() < 0.3 + 0.15 * (N.pat0 - N.pat)) { await sign(ngLine('insist')); return; }
+      N.log.push({ t: 'd', who, txt: ngLine('hold') }); N.last = { k: 'counter' };
+    } else if (v >= N.F) {
+      N.askF = Math.max(N.F, Math.round(((N.askF + v) / 2 + 0.004) * 1000) / 1000); N.pat -= 1;
+      if (N.askF - v < 0.012) { await sign(); return; }
+      N.log.push({ t: 'd', who, txt: ngLine('counter', P.tone, { ask: money(ngSalFor(d, N, P, N.askF)) + ' por carrera' }) }); N.last = { k: 'counter' };
+    } else {
+      N.pat -= v < N.F - 0.08 ? 3 : 2;
+      N.log.push({ t: 'd', who, txt: ngLine('low', P.tone) + ` Con lo demás igual, pido ${money(ngSalFor(d, N, P, N.askF))}.`, k: 'bad' }); N.last = { k: 'counter' };
+    }
+    if (N.pat <= 0) { N.closed = true; d.noTalk = races; d.moral = clampN((d.moral ?? 70) - 4, 15, 100); N.log.push({ t: 'd', who, txt: ngLine('walk'), k: 'bad' }); await saveRoster(); }
+    re();
+  };
+  if ($('#ngGo')) $('#ngGo').onclick = () => offer('new');
+  $$('#mbox [data-nga]').forEach((x) => (x.onclick = async () => {
+    const k = x.dataset.nga;
+    if (k === 'walk') { N.log.push({ t: 'y', txt: 'Lo dejamos aquí por ahora.' }); back(); return; }
+    if (k === 'acc') { N.sal = ngSalFor(d, N, P, N.askF); await offer('new'); return; }
+    if (k === 'mid') { const v = ngValue(d, N, P); N.sal = ngSalFor(d, N, P, (v + N.askF) / 2); await offer('new'); return; }
+    if (k === 'ins') await offer('ins');
+  }));
+}
+// tarjeta de firma
+function showSigned(d, title, lines, quote, next) {
+  const tm = teamById(d.team) || teamById(S.champ.season.manager);
+  modal(`<div class="sg-card" style="--tc:${tm ? tm.color : '#888'}"><div class="sg-top">✍ ${esc(title)}</div>
+    <div class="sg-name"><span class="fl">${DATA.flagOf(d.nat)}</span><b>${esc(d.name)}</b><small>${d.age} años · media ${DATA.overall(d.stats)}${tm ? ' · ' + esc(tm.name) : ''}</small></div>
+    <ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    <blockquote>«${esc(quote)}»</blockquote>
+    <div class="actions"><span class="spacer"></span><button class="btn big" id="sgOk">Seguir</button></div></div>`);
+  $('#sgOk').onclick = next;
 }
 // después de cada carrera de la temporada: dinero, progresión de pilotos y mejoras de los coches
 // ---------------- Salón de la fama: carrera de cada piloto a lo largo de las temporadas y récords de vuelta ----------------
@@ -16204,8 +16574,10 @@ function afterSeasonRace(rec) {
     const pts = rec.resultados.filter((x) => x.team === tm.id).reduce((a, x) => a + x.points, 0);
     const sal = DATA.DRIVERS.filter((d) => d.team === tm.id).reduce((a, d) => a + salaryOf(d), 0) + (tm.id === ss.manager ? acad().filter((d) => d.benched).reduce((a, d) => a + (d.sal || baseSalary(d)), 0) : 0) + jefeSalary(tm.jefe) + STAFF_K.reduce((a, k) => a + staffSalary(tm.staff && tm.staff[k]), 0);
     const pay = DATA.DRIVERS.filter((d) => d.team === tm.id && d.pay).reduce((a, d) => a + d.pay, 0) // v1.18: lo que traen los pilotos de pago
-      - DATA.DRIVERS.filter((d) => d.team === tm.id && d.bonus).reduce((a, d) => a + d.bonus * (rec.resultados.find((x) => x.driver === d.id) || { points: 0 }).points, 0) // v1.23: bonus por puntos
-      - facUpkeep(tm.id); // v1.23: mantener las instalaciones
+      - DATA.DRIVERS.filter((d) => d.team === tm.id && d.bonus).reduce((a, d) => a + d.bonus * (rec.resultados.find((x) => x.driver === d.id) || { points: 0 }).points, 0)
+      - DATA.DRIVERS.filter((d) => d.team === tm.id && d.podBonus).reduce((a, d) => { const x = rec.resultados.find((y) => y.driver === d.id); return a + (x && !x.dnf && x.pos <= 3 && !rec.sprint ? d.podBonus : 0); }, 0) // v1.27: prima por podio // v1.23: bonus por puntos
+      - facUpkeep(tm.id) // v1.23: mantener las instalaciones
+      - engFeeRace(tm.id); // v1.26: el motor (cuota del proveedor o mantenimiento del propio)
     const inc = (ECO.base + pts * ECO.perPt) * (tm.id === ss.manager ? difK('inc') : 1) - sal + pay; // v1.11: más base y menos por punto
     ss.budgets[tm.id] = (ss.budgets[tm.id] ?? 60) + inc;
     ss.income[tm.id] = inc;
@@ -16230,7 +16602,8 @@ function afterSeasonRace(rec) {
     }
   }
   meAfterRace(rec, news);
-  { const sp = sponsorRace(rec, news) + sponsor2Race(rec, news); if (ss.manager && sp) ss.income[ss.manager] = (ss.income[ss.manager] || 0) + sp; }
+  { const sp = sponsorRace(rec, news) + sponsor2Race(rec, news) + spEventRace(rec, news) + (rec.chalMoney || 0); if (ss.manager && sp) ss.income[ss.manager] = (ss.income[ss.manager] || 0) + sp; }
+  if (rec.chalTxt) news.push(...rec.chalTxt); // v1.26: retos en directo
   aiDevelop(news);
   if (S.champ.races.length === 1 && regsNext()) news.push('📜 El año que viene cambia el reglamento: los coches se van a reordenar. Lo que inviertas en el coche nuevo (oficina → Desarrollo) contará el doble');
   if (ss.pool.filter((d) => !d.freeAgent).length < 10 && Math.random() < 0.5) ss.pool.push(DATA.makeDriver({}));
@@ -16285,7 +16658,14 @@ const devTotalLeft = (id) => Math.max(0, devCapOf(id) - devSpent(id));
 // v1.18: pilotos buenos técnicos: con uno, las mejoras salen un 8 % más baratas (con dos, un 15 %) y el reglaje se afina mejor
 const techN = (tm) => Math.min(2, DATA.DRIVERS.filter((d) => d.team === (tm && tm.id) && d.tech).length);
 const techK = (tm) => 1 - 0.075 * techN(tm);
-function devCost(tm, k, kind) { const c = upCostTm(tm, k) * (1.12 - 0.25 * staffK(tm, 'tecnico')) * techK(tm) * (1 - 0.035 * facLvl(tm.id, 'tunel')); return Math.round((kind === 'paquete' ? c * 1.6 : c * 0.45) * 10) / 10; } // v1.13: el director técnico abarata
+// v1.26: como en la F1, los de atrás tienen más horas de túnel de viento: según el puesto en escuderías, desarrollar
+// cuesta del −20 % (el último) al +10 % (el primero)
+function atrK(id) {
+  const ch = S.champ, ss = ch && ch.season; if (!ss || !ch.races || !ch.races.length) return 1;
+  if (!atrK.c || atrK.c.n !== ch.races.length || atrK.c.y !== ss.year) { const st = standings().teams, m = {}; st.forEach((x, i) => { m[x.id] = Math.round((0.8 + 0.3 * (1 - i / Math.max(1, st.length - 1))) * 100) / 100; }); atrK.c = { n: ch.races.length, y: ss.year, m }; }
+  return atrK.c.m[id] ?? 1;
+}
+function devCost(tm, k, kind) { const c = upCostTm(tm, k) * (1.12 - 0.25 * staffK(tm, 'tecnico')) * techK(tm) * (1 - 0.035 * facLvl(tm.id, 'tunel')) * (k === 'potencia' && S.champ && S.champ.season ? engDevK(tm) : 1) * atrK(tm.id); return Math.round((kind === 'paquete' ? c * 1.6 : c * 0.45) * 10) / 10; } // v1.13: el director técnico abarata
 function devOrder(tm, k, kind) {
   const ss = S.champ.season, cost = devCost(tm, k, kind), D = devState();
   if (cost > (ss.budgets[tm.id] ?? 0) || cost > devLeftFor(tm.id, kind)) return null;
@@ -16435,6 +16815,24 @@ function liveMarket(rec, news) {
     }
   }
   // de vez en cuando, un equipo de la IA cambia a su peor piloto a mitad de temporada
+  // v1.27: el piloto que tenía a otro equipo esperando respuesta y no firmó contigo a tiempo
+  for (const d of DATA.DRIVERS.concat(ss.pool)) {
+    if (!d.press || races < d.press.until) continue;
+    const t = teamById(d.press.team); d.press = null; if (!t) continue;
+    if (d.team === M) { d.askBump = 1.08; d.moral = clampN((d.moral ?? 70) - 5, 15, 100); news.push(`📞 ${d.name} no tuvo respuesta a tiempo: ahora pedirá más para renovar`); }
+    else if (!d.team && ss.pool.includes(d) && raceTeams().includes(t)) {
+      const seats = DATA.DRIVERS.filter((x) => x.team === t.id && !x.legend && !x.me), worst = seats.sort((a, c) => DATA.overall(a.stats) - DATA.overall(c.stats))[0];
+      if (worst && DATA.overall(worst.stats) < DATA.overall(d.stats)) { const k = DATA.DRIVERS.indexOf(worst); ss.pool = ss.pool.filter((x) => x !== d); Object.assign(d, { team: t.id, num: worst.num, contract: 2, moral: 78 }); DATA.DRIVERS[k] = d; uniqShort(d); worst.team = null; ss.pool.push(worst); news.push(`✍ ${d.name} no esperó más: firma con ${t.name} (sale ${worst.name})`); }
+    } else if (d.team && d.team !== M && (d.contract ?? 1) <= 1 && !(ss.pre || []).some((q) => q.id === d.id)) { d.contract = (d.contract ?? 1) + 2; news.push(`✍ ${d.name} renueva con ${teamById(d.team) ? teamById(d.team).name : 'su equipo'}: no esperó a tu oferta`); }
+  }
+  // v1.26: tus pilotos «en venta»: tras cada carrera puede llegar una oferta (la mejor del momento)
+  if (M) for (const d of DATA.DRIVERS.filter((x) => x.team === M && x.forSale)) {
+    if ((ss.offers || []).some((o) => o.driver === d.id) || Math.random() > 0.65) continue;
+    const L = sellOffers(d, teamById(M)); if (!L.length) continue;
+    const o = L[Math.floor(Math.random() * Math.min(2, L.length))], t = teamById(o.team);
+    (ss.offers = ss.offers || []).push({ driver: d.id, team: o.team, amount: o.amount, until: races + 2 }); pendAdd({ type: 'offer', driver: d.id });
+    news.push(`📨 ${t.name} ofrece ${money(o.amount)} por ${d.name} (${o.why})`);
+  }
   // v1.25: con más ganas si alguno no está rindiendo (nota media baja tras unas carreras), y se mira la nota, no solo la media
   const bad = races >= 3 ? DATA.DRIVERS.filter((d) => d.team && d.team !== M && !d.legend && !d.me && raceTeams().some((t) => t.id === d.team) && (ratingAvg(d.id) ?? 6.5) < 5.6) : [];
   if (Math.random() < 0.06 + (bad.length ? 0.1 : 0)) {
@@ -16459,7 +16857,7 @@ function acceptOffer(o) {
   const kd = DATA.DRIVERS.indexOf(d), kt = theirs ? DATA.DRIVERS.indexOf(theirs) : -1;
   ss.budgets[M] += o.amount; ss.budgets[t.id] = (ss.budgets[t.id] ?? 0) - o.amount;
   const num = d.num;
-  d.team = t.id; d.contract = 3; d.moral = 85;
+  d.team = t.id; d.contract = 3; d.moral = 85; d.forSale = false; d.sal = 0;
   if (theirs) { theirs.team = M; theirs.num = num; theirs.contract = 1; theirs.moral = 60; DATA.DRIVERS[kd] = theirs; DATA.DRIVERS[kt] = d; d.num = theirs.num === num ? d.num : d.num; }
   ss.offers = (ss.offers || []).filter((x) => x !== o);
   return theirs;
@@ -17317,6 +17715,7 @@ function radioStep() {
     }
     if (on !== !!r.scSaveMsg) { r.scSaveMsg = on; const c0 = r.cars.find((x) => x.team.id === M && !x.dnf && !x.finished); if (c0) r.ev({ type: 'radio', car: c0.id, txt: on ? 'Muro: coche de seguridad, cuidamos gomas' : 'Muro: bandera verde, volvemos al ritmo de antes' }); renderOrders(true); }
   }
+  try { chalStep(r, M); } catch (e) { console.warn('retos', e); } // v1.26
   // pregunta sin contestar: pasada una vuelta, decide el muro
   if (S.radioQ) {
     const q = S.radioQ, c = r.cars[q.car];
@@ -17330,6 +17729,7 @@ function radioStep() {
     const left = r.o.laps - c.lapsDone, cp = SIM.COMPOUNDS[c.tyre], wet = r.wx.wet;
     const ask = (kind, txt, def, act) => { if ((S.radioCD[c.id + kind] || -1e9) > r.t) return false; S.radioCD[c.id + kind] = r.t + lapT * 3; S.radioQ = { car: c.id, kind, txt, def, act, until: r.t + lapT }; r.ev({ type: 'radio', car: c.id, txt: txt.replace(/^[^:]+: /, '') }); return true; };
     if ((c.dmg.fw > 0.35 || c.dmg.rw > 0.35 || c.dmg.su > 0.4) && left >= 2 && man) { if (ask('dmg', `${c.drv.short}: tengo el coche tocado, ¿entro a reparar?`, true, () => doPit(c, radioBest(c)))) return; }
+    if (c.flat > 0.45 && left >= 2 && man) { if (ask('flat', `${c.drv.short}: tengo un plano, vibra muchísimo. ¿Paro a cambiar? (${SIM.COMPOUNDS[radioBest(c)].name.toLowerCase()})`, c.flat > 0.6, () => doPit(c, radioBest(c)))) return; } // v1.26
     if (cp.dry && wet > 0.3 && man) { if (ask('wet', `${c.drv.short}: ¡está lloviendo mucho! ¿Paro a por ${wet > SIM.WET_W ? 'lluvia' : 'intermedios'}?`, true, () => doPit(c, wet > SIM.WET_W ? 'W' : 'I'))) return; }
     if (!cp.dry && wet < 0.12 && left >= 2 && man) { if (ask('dry', `${c.drv.short}: la pista ya está seca, ¿paro a por lisos?`, true, () => doPit(c, radioBest(c)))) return; }
     if (man && r.o.laps >= 5 && left <= 4 && left >= 1 && r.need2 && r.need2(c)) { const k = radioBest(c); if (ask('rule', `Muro: ${c.drv.short} aún no ha usado otro compuesto (obligatorio, si no +20 s). ¿Paramos? (${SIM.COMPOUNDS[k].name.toLowerCase()})`, true, () => doPit(c, k))) return; }
@@ -17346,14 +17746,6 @@ function radioStep() {
     // lluvia en camino
     const next = r.wx.showers.find((sh) => sh.t0 > r.t && sh.t0 - r.t < lapT * 1.3 && sh.peak > 0.35);
     if (next && cp.dry && !S.rainCall) { if (ask('rain', `Muro: va a llover en menos de una vuelta. ¿Paramos a por intermedios cuando empiece?`, true, () => { S.rainCall = true; })) return; }
-  }
-  // v1.25: consejo del estratega sobre el piloto 1 (una vez por carrera, a partir de la vuelta 2, si van cerca y están libres)
-  if (!S.radioQ) {
-    const cs = r.cars.filter((x) => x.team.id === M && !x.dnf && !x.finished), adv = teamAdvice(r, M), m = teamModeOf(r, M);
-    if (cs.length === 2 && adv && m === 'libre' && cs[0].lapsDone >= 2 && !r.teamAsked && Math.abs(cs[0].sTot - cs[1].sTot) < 160) {
-      r.teamAsked = true; S.radioQ = { car: cs[0].id, kind: 'team', txt: `Muro: ${adv.txt}. ¿Lo hacemos así?`, def: false, act: () => setTeamMode(r, M, adv.mode), until: r.t + lapT };
-      r.ev({ type: 'radio', car: cs[0].id, txt: `Muro: ${adv.txt}. ¿Lo hacemos así?` });
-    }
   }
   // llamada de lluvia aceptada: en cuanto se moja la pista, a boxes
   if (S.rainCall && r.wx.wet > 0.22) { for (const c of r.cars.filter((x) => x.team.id === M && !x.dnf && !x.finished && !x.pit && SIM.COMPOUNDS[x.tyre].dry)) doPit(c, r.wx.wet > SIM.WET_W ? 'W' : 'I'); S.rainCall = false; }
@@ -17635,6 +18027,8 @@ function runOffSeason() {
   // contratos: se acaba uno de cada; el que llega a cero queda libre (la IA renueva a los buenos y a los que están contentos)
   meSeasonEnd(news);
   try { preOffSeason(news); } catch (e) { console.warn('precontratos', e); } // v1.24
+  // v1.27: cláusula de rendimiento: si el equipo acabó por detrás de lo pactado, el piloto se puede ir
+  if (ss.manager) { const pos = st.teams.findIndex((x) => x.id === ss.manager) + 1; for (const d of DATA.DRIVERS.filter((x) => x.team === ss.manager && x.perfClause && (x.contract ?? 1) > 1)) if (pos > d.perfClause && Math.random() < 0.75) { d.contract = 1; d.perfClause = 0; d.moral = clampN((d.moral ?? 70) - 10, 15, 100); news.push(`📉 ${d.name} activa su cláusula de rendimiento (acabasteis ${pos}.º): se va al acabar el contrato… que es ya`); } }
   for (const d of DATA.DRIVERS.slice()) {
     if (!d.team) continue;
     if (d.me) { d.contract = Math.max(0, (d.contract ?? 1) - 1); continue; } // tu piloto decide con las ofertas
@@ -17731,6 +18125,7 @@ function runOffSeason() {
     if (inv && tm.id === ss.manager) news.push(`🛠 Lo invertido en el coche nuevo (${money(inv)}) se nota: +${bonus.toFixed(1).replace('.', ',')} en cada área`);
     ss.budgets[tm.id] = Math.max(15, b) + 20;
   }
+  try { engOffSeason(news); } catch (e) { console.warn('motores', e); } // v1.26
   if (newRegs) regs().year = ss.year + 1 + 3 + Math.floor(Math.random() * 2);
   // la cantera: los jóvenes cumplen años y mejoran
   for (const d of acad()) evolve(d);
@@ -17749,6 +18144,35 @@ function runOffSeason() {
   news.push('💰 Todas las escuderías reciben 20 M€ para la nueva temporada');
   return news;
 }
+// ---------------- v1.26 · Gala de fin de temporada ----------------
+function galaAwards() {
+  const ss = S.champ.season, R = (S.champ.races || []).filter((r) => !r.suelta), n = R.length; if (!n) return [];
+  const per = {}, at = (id) => (per[id] = per[id] || { r: [], ov: 0, dotd: 0, team: null });
+  let rem = null;
+  for (const rec of R) {
+    for (const x of rec.resultados) { const e = at(x.driver); if (typeof x.rating === 'number') e.r.push(x.rating); e.ov += x.overtakes || 0; e.team = x.team; if (!x.dnf && x.grid - x.pos > (rem ? rem.g : 0)) rem = { id: x.driver, g: x.grid - x.pos, where: rec.circuito, from: x.grid, to: x.pos }; }
+    if (rec.dotd) at(rec.dotd.id).dotd++;
+  }
+  const avg = (e) => (e.r.length ? e.r.reduce((a, b) => a + b, 0) / e.r.length : 0), ids = Object.keys(per).filter((id) => per[id].r.length >= Math.max(1, Math.ceil(n * 0.4)) && drvById(id));
+  const best = (f) => ids.slice().sort((a, b) => f(b) - f(a))[0];
+  const out = [];
+  const py = best((id) => avg(per[id])); if (py) out.push({ k: '🏅 Piloto del año', id: py, team: per[py].team, txt: `nota media ${avg(per[py]).toFixed(1).replace('.', ',')}` });
+  const ad = best((id) => per[id].ov); if (ad && per[ad].ov) out.push({ k: '⚔ Más adelantamientos', id: ad, team: per[ad].team, txt: `${per[ad].ov} adelantamientos` });
+  if (rem && rem.g >= 5) out.push({ k: '🚀 Remontada del año', id: rem.id, team: per[rem.id] && per[rem.id].team, txt: `de P${rem.from} a P${rem.to} en ${rem.where}` });
+  const rk = best((id) => { const d = drvById(id); return d && (d.age || 30) <= 23 ? avg(per[id]) : -1; }); if (rk && (drvById(rk).age || 30) <= 23) out.push({ k: '🌱 Novato del año', id: rk, team: per[rk].team, txt: `${drvById(rk).age} años · nota ${avg(per[rk]).toFixed(1).replace('.', ',')}` });
+  const dd = best((id) => per[id].dotd); if (dd && per[dd].dotd) out.push({ k: '⭐ Favorito de la afición', id: dd, team: per[dd].team, txt: `${per[dd].dotd} ${per[dd].dotd === 1 ? 'vez' : 'veces'} piloto del día` });
+  if (ss.goals) { const st = standings().teams; let bt = null; st.forEach((x, i) => { const g = ss.goals[x.id]; if (g && g - (i + 1) > (bt ? bt.d : 0)) bt = { id: x.id, d: g - (i + 1), pos: i + 1, g }; }); if (bt) out.push({ k: '💫 Equipo revelación', team: bt.id, txt: `acaba ${bt.pos}.º (objetivo: ${bt.g}.º)` }); }
+  // premios para los tuyos (una sola vez)
+  const M = ss.manager;
+  if (M && !ss.galaDone) { ss.galaDone = true; for (const a of out) if (a.team === M) { ss.budgets[M] = (ss.budgets[M] ?? 0) + (a.id ? 1.5 : 3); a.prize = a.id ? 1.5 : 3; const d = a.id && drvById(a.id); if (d) d.moral = clampN((d.moral ?? 70) + 8, 15, 100); } }
+  else if (M) for (const a of out) if (a.team === M) a.prize = a.id ? 1.5 : 3;
+  return out;
+}
+function galaHTML() {
+  const A = galaAwards(); if (!A.length) return '';
+  const M = S.champ.season.manager;
+  return `<h3>🎖 Gala de fin de temporada</h3><div class="gala">${A.map((a) => { const d = a.id && drvById(a.id), t = teamById(a.team); return `<div class="gl${a.team === M ? ' mine' : ''}"><span class="gk">${a.k}</span><b>${d ? DATA.flagOf(d.nat) + ' ' + esc(d.name) : t ? esc(t.name) : '—'}</b><small>${d && t ? esc(t.name) + ' · ' : ''}${esc(a.txt)}${a.prize ? ` · <b style="color:var(--go)">+${money(a.prize)}</b>` : ''}</small></div>`; }).join('')}</div>`;
+}
 function showSeasonEnd() {
   const ss = S.champ.season, st = standings();
   const cd = drvById(st.drivers[0].id), ct = teamById(st.teams[0].id);
@@ -17757,7 +18181,9 @@ function showSeasonEnd() {
     <table class="res"><thead><tr><th>Pos</th><th>Piloto</th><th class="r">Victorias</th><th class="r">Puntos</th></tr></thead><tbody>
     ${st.drivers.slice(0, 8).map((x, i) => { const d = drvById(x.id); return d ? `<tr><td><b>${i + 1}</b></td><td>${chip(teamById(d.team), d.num)} ${DATA.flagOf(d.nat)} <b>${esc(d.name)}</b></td><td class="r">${x.wins}</td><td class="r"><b>${x.pts}</b></td></tr>` : ''; }).join('')}
     </tbody></table>
+    ${galaHTML()}
     <div class="actions"><span class="spacer"></span><button class="btn big" id="sOff">Pretemporada →</button></div>`);
+  saveAll();
   $('#sOff').onclick = () => {
     const news = runOffSeason();
     const n = ss.n, mgr = ss.manager;
@@ -17870,7 +18296,7 @@ function showOffice() {
   const offers = (ss.offers || []).filter((o) => DATA.DRIVERS.some((d) => d.id === o.driver && d.team === tm.id));
   // v1.23: cuatro apartados (antes ocho pestañas sueltas) y dentro, sus pestañas
   const groups = [
-    ['coche', '🔧 Coche', [['coche', 'Desarrollo'], ['fac', '🏭 Instalaciones']]],
+    ['coche', '🔧 Coche', [['coche', 'Desarrollo'], ['motor', '🔩 Motor'], ['fac', '🏭 Instalaciones']]],
     ['pil', '🏎 Pilotos', [['pilotos', 'Tus pilotos'], ['mercado', `🔁 Mercado${offers.length ? ' · 📨' : ''}`], ['rivales', `🎯 Otros equipos${(ss.pre || []).length ? ' · ✍' : ''}`], ['cantera', `🧑‍🎓 Cantera (${acad().length})`], ['leyendas', `⭐ Leyendas (${nLegOn()})`]]],
     ['eq', '👥 Equipo', [['personal', 'Personal'], ['muro', '🎧 Muro']]],
     ['din', `💶 Dinero${ss.sponsor ? '' : ' ⚠'}`, [['patro', `💼 Patrocinio${ss.sponsor ? '' : ' ⚠'}`]]],
@@ -17903,6 +18329,7 @@ function showOffice() {
       <div class="dv-cap"><div><b>${money(spent)}</b> de ${money(devCapOf(tm.id))} gastados en el coche esta temporada (tu límite de gasto) · <b>disponible ahora: ${money(left)}</b>${devTotalLeft(tm.id) > left + 0.05 ? ` <span class="muted">(el resto se libera carrera a carrera: lo apagado dice en cuántas carreras podrás pagarlo)</span>` : ''}</div><div class="of-bar"><i style="width:${Math.min(100, (spent / devCapOf(tm.id)) * 100)}%;background:${left < 5 ? 'var(--bad)' : ''}"></i></div></div>
       <div class="note">Tu límite depende de lo lento que es tu coche: el más rápido de la parrilla solo puede gastar 30 M€; uno a un segundo por vuelta, unos 105 M€ (se revisa a mitad de temporada). El dinero se va liberando carrera a carrera (un tercio al empezar) y un paquete puede adelantar hasta un cuarto del límite. En cada área puedes tener una pieza y un paquete en camino a la vez.</div>
       <div class="note">Pieza: +1, llega a la carrera siguiente y casi siempre funciona. Paquete: +3, tarda 2–3 carreras y puede salir mejor o no funcionar${tm.jefe && tm.jefe.perk === 'desarrollo' ? ' (con Newey, menos riesgo y antes)' : ''}. La marca blanca de cada barra es el mejor rival.</div>
+      ${(() => { const a = atrK(tm.id); return `<div class="note">${a !== 1 ? `🌬 Túnel de viento: por vuestro puesto en escuderías, las mejoras os cuestan un <b>${a < 1 ? '−' : '+'}${Math.round(Math.abs(1 - a) * 100)} %</b> (los de atrás tienen más horas, como en la F1). ` : '🌬 Túnel de viento: tras la primera carrera, los de atrás en escuderías desarrollan más barato (hasta −20 %). '}${engMaker(tm.id) ? 'Fabricáis vuestro motor: mejorarlo os sale un 15 % más barato.' : 'El motor, como clientes, os sale un 30 % más caro de mejorar (solo la instalación).'}</div>`; })()}
       <div class="of-car2">${Object.entries(CARLBL).filter(([k]) => k !== 'desarrollo').map(row).join('')}${row(['desarrollo', CARLBL.desarrollo])}</div>
       ${clientHTML(tm, b)}
       <h3>Coche del año que viene</h3>
@@ -17940,6 +18367,7 @@ function showOffice() {
     <div class="note">Ordenados por media. Los buenos piden más para venir a un equipo flojo y algunas estrellas ni se lo plantean. El nuevo ocupa el asiento del piloto que elijas y el otro pasa al mercado.</div>
     <div class="of-list">${ss.pool.map((d, i) => [d, i]).sort((a, c) => DATA.overall(c[0].stats) - DATA.overall(a[0].stats)).map(([d, i]) => { const dm = demand(d, tm); return drvCard(d, dm.refuse ? '<div class="of-act"><span class="muted">🙅 No quiere venir a un equipo de la mitad baja</span></div>' : `<div class="of-act">${mine.map((m) => `<button class="btn ghost" data-sign="${i}" data-out="${m.id}" ${dm.fee > b ? 'disabled' : ''}>Por ${esc(m.short)} · ${money(dm.fee)}</button>`).join('')}${dm.k > 1.05 ? '<span class="muted" style="font-size:11px">pide más por venir a un equipo flojo</span>' : ''}</div>`); }).join('')}</div>`;
   else if (tab === 'rivales') sec = rivalHTML(tm, b, mine, drvCard); // v1.24
+  else if (tab === 'motor') sec = engHTML(tm, b); // v1.26
   else sec = officeLegendsHTML(tm, b, mine);
   modal(`<div class="pw-top"><button class="back" id="ofOk" title="Volver">‹</button><h1>Oficina</h1><span class="of-bud">${money(b)}</span></div>
     <div class="pw-body">
@@ -17981,6 +18409,8 @@ function showOffice() {
   $$('#mbox [data-fac]').forEach((x) => (x.onclick = async () => { const f = facAll()[tm.id], k = x.dataset.fac, l = f[k] || 0, c = FAC_COST[l + 1]; if (f.build || !c || c > ss.budgets[tm.id]) return; ss.budgets[tm.id] -= c; f.build = { k, left: FAC_BUILD }; flash(`🏗 OBRA EN MARCHA: ${FAC[k].name.toUpperCase()} NIVEL ${l + 1} EN ${FAC_BUILD} CARRERAS`, 1600); await saveAll(); showOffice(); }));
   $$('#mbox [data-acfp]').forEach((x) => (x.onclick = async () => { ss.fp1 = ss.fp1 === x.dataset.acfp ? null : x.dataset.acfp; await saveAll(); showOffice(); }));
   $$('#mbox [data-acrel]').forEach((x) => (x.onclick = async () => { const d = acad().find((q) => q.id === x.dataset.acrel); if (!d) return; ss.academy = acad().filter((q) => q !== d); ss.pool.push(d); await saveAll(); showOffice(); }));
+  $$('#mbox [data-engneg]').forEach((x) => (x.onclick = () => { S.engNeg = null; showEngNeg(x.dataset.engneg); }));
+  $$('#mbox [data-engown]').forEach((x) => (x.onclick = async () => { const e = engOf(tm.id); if (!e || e.works || ENG_OWN.cost > ss.budgets[tm.id]) return; if (!confirm(`¿Empezar tu propio motor? Cuesta ${money(ENG_OWN.cost)} ahora y lo usarás desde ${ss.year + 1} durante al menos ${ENG_OWN.minYrs} temporadas.`)) return; ss.budgets[tm.id] -= ENG_OWN.cost; e.next = { sup: 'propio', fee: 0, until: ss.year + ENG_OWN.minYrs }; flash('PROGRAMA DE MOTOR PROPIO EN MARCHA', 1600); await saveAll(); showOffice(); }));
   $$('#mbox [data-reneg]').forEach((x) => (x.onclick = () => { const d = DATA.DRIVERS.find((y) => y.id === x.dataset.reneg); if (d) { S.neg = null; showNegotiate(d, 'reneg'); } }));
   $$('#mbox [data-sell]').forEach((x) => (x.onclick = () => { const d = DATA.DRIVERS.find((y) => y.id === x.dataset.sell); if (d) { S.sellPick = null; showSell(d); } }));
   $$('#mbox [data-bench]').forEach((x) => (x.onclick = async () => { const st = DATA.DRIVERS.find((y) => y.id === x.dataset.bench), R = acad().find((q) => q.id === ss.reserve); if (!st || !R) return; if (benchSwap(tm, st, R)) { flash(`${st.short} PASA A RESERVA · SUBE ${(R.short || R.name).toUpperCase()}`, 1800); await saveRoster(); await saveAll(); afterTeamsChange(); showOffice(); } }));
@@ -18066,7 +18496,7 @@ function showOffice() {
     const d0 = DATA.DRIVERS.find((d) => d.id === x.dataset.rpre); if (!d0 || rivalBlock(d0, tm) || (d0.contract ?? 1) > 1) return;
     const outs = outsFor(); if (!outs.length) { flash('YA TIENES LOS DOS ASIENTOS COMPROMETIDOS', 1500); return; }
     showNegotiate(d0, 'pre', { fee: preFee(d0), feeTxt: 'prima de firma', outs, info: `No cambia nada hasta que acabe la temporada: entonces deja su equipo y ocupa el asiento del que elijas.`, done: (yrs, outId, o) => {
-      (ss.pre = ss.pre || []).push({ id: d0.id, out: outId, yrs, sal: o.sal, bonus: o.bonus });
+      (ss.pre = ss.pre || []).push({ id: d0.id, out: outId, yrs, sal: o.sal, bonus: o.bonus, pod: o.pod, cl: o.cl, perf: o.perf });
     } });
   }));
   $$('#mbox [data-precancel]').forEach((x) => (x.onclick = async () => {
@@ -18112,8 +18542,7 @@ function ordersHTML(c) {
     <div class="orders"><span class="muted">Motor:</span>
     ${['ahorro', 'normal', 'max'].map((k) => `<button class="btn ghost ${(c.engMode || 'normal') === k ? 'on' : ''}" data-ord="eng-${k}">${k === 'ahorro' ? '🔋 Ahorro' : k === 'max' ? '⚡ Máximo' : 'Normal'}</button>`).join('')}
     </div>
-    ${(() => { const r = S.race, M = c.team.id, cs = r ? r.cars.filter((x) => x.team.id === M && !x.dnf && !x.finished) : []; if (cs.length !== 2) return ''; const m = teamModeOf(r, M), adv = teamAdvice(r, M);
-      return `<div class="orders"><span class="muted">Entre compañeros:</span>${['libre', 'hold', 'par'].concat(cs.map((x) => 'p1:' + x.id)).map((k) => `<button class="btn ghost ${k === m ? 'on' : ''}" data-ord="team-${k}">${teamModeLabel(r, k)}</button>`).join('')}</div>${adv && adv.mode !== m && (m === 'libre' || adv.strong) ? `<div class="note">💡 Muro: ${esc(adv.txt)} · <button class="btn ghost" data-ord="team-${adv.mode}">Aplicar</button></div>` : ''}`; })()}
+    ${S.race && S.race.cars.filter((x) => x.team.id === c.team.id && !x.dnf && !x.finished).length === 2 ? `<div class="orders"><button class="btn ghost ${teamModeOf(S.race, c.team.id) !== 'libre' ? 'on' : ''}" data-ord="teamcycle" title="Toca para cambiar: libres · mantener posiciones · sin pelear · piloto 1">${teamModeLabel(S.race, teamModeOf(S.race, c.team.id))}</button></div>` : ''}
     ${c.plan && c.plan.idx + 1 < c.plan.seq.length ? `<div class="orders"><span class="muted">Parada prevista: vuelta ${c.plan.nextStop} → ${SIM.COMPOUNDS[c.plan.seq[c.plan.idx + 1]].name.toLowerCase()}</span>
     <button class="btn ghost" data-ord="stop-1" title="Parar una vuelta antes (undercut)">−1 vuelta</button><button class="btn ghost" data-ord="stop+1" title="Estirar una vuelta más (overcut)">+1 vuelta</button></div>` : ''}`;
 }
