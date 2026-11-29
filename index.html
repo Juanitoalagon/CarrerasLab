@@ -1431,8 +1431,8 @@ body.focus #hudBtns #hHlQ.on,body.focus #hudBtns #hMine.on{background:#2a3a55;co
 .ng-row .pw-chips{flex-wrap:wrap;overflow:visible;white-space:normal;gap:6px} .ng-row .pw-chip{flex:0 0 auto}
 .ng-acts .btn:not(.ghost){background:var(--go);color:#0E2316;border-color:var(--go);font-weight:700}
 /* v1.28: mensajes de carrera arriba a la derecha (entre la barra de vueltas y la lista), más pequeños; avisos más discretos */
-body.focus #view #msgs{top:calc(52px + var(--sat,0px) + var(--topx,0px))!important;bottom:auto!important;left:var(--rcL,8px)!important;right:8px!important;max-width:none!important;align-items:flex-start;z-index:5}
-body.focus #view.rc-on #msgs{top:calc(96px + var(--sat,0px) + var(--topx,0px))!important}
+/* v1.29: los mensajes vuelven abajo; a la derecha de la torre solo queda la dirección de carrera */
+body.focus #rcMsg.on{z-index:8}
 body.focus #view #msgs div{font-size:10.5px;padding:2px 7px;max-width:100%;white-space:normal;line-height:1.3}
 body.focus #flash{font-size:15px!important;top:calc(56px + var(--sat,0px))!important;padding:4px 18px!important;max-width:80%;text-align:center}
 #flash{font-size:20px}
@@ -1441,12 +1441,18 @@ body.focus #flash{font-size:15px!important;top:calc(56px + var(--sat,0px))!impor
 .su-rw{display:flex;align-items:center;gap:8px}.su-rw input{flex:1;min-width:0}
 .su-st{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#444);background:rgba(255,255,255,.06);color:inherit;font:700 18px/1 var(--num,system-ui);cursor:pointer;touch-action:manipulation}
 .su-st:active{background:rgba(255,255,255,.18)}
+
+/* v1.29: coche dañado en la torre (como el aviso de sanción, pero abajo) */
+#hudList .hdmg{position:absolute;left:calc(100% - 5px);bottom:-3px;width:11px;height:11px;border-radius:3px;background:#3a4150;font:normal 7px/11px system-ui;text-align:center;font-style:normal;box-shadow:0 0 0 1px #0b0d11}
+#hudList .hdmg.bad{background:#c8323a}
+/* v1.29: en pantallas completas, las noticias ocupan todo (sin cajita con su propio scroll) */
+#mbox.pw-screen .news{max-height:none;overflow:visible;font-size:14px;gap:6px;padding:10px 12px}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.28 · FASE 28</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.30 · FASE 30</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -1859,7 +1865,8 @@ function buildTrack(def) {
   for (let i = 0; i < N; i++) kc[i] = wrapA(ang[(i + 1) % N] - ang[mod(i - 1, N)]) / (2 * ds);
   kc = smoothClosed(kc, 2);
 
-  const hw = def.width / 2;
+  // v1.30: pistas un 18 % más anchas (más sitio para ir rueda con rueda y menos toques)
+  const hw = (def.width / 2) * (def.noWiden ? 1 : 1.18);
   // trazada: límites (algo más de margen en el lado interior de curvas muy cerradas)
   // v1.16: la trazada apura el piano en las curvas (antes se quedaba a 60 cm de la línea blanca en todas partes)
   // (medido: más al borde que esto, los coches se salían de pista y sumaban avisos de límites cinco veces más)
@@ -2573,10 +2580,11 @@ class Race {
     return T.wearLoadK;
   }
   stintCost(c, comp, n) {
-    const wpl = this.wearPerLap(c, comp);
+    const wpl = this.wearPerLap(c, comp) * (c.wObsK || 1);
     const bias = c.st ? (comp === 'S' ? -0.18 : comp === 'H' ? 0.18 : 0) * c.st.softBias : 0; // gusto del estratega por blandos o duros
     let t = n * (COMPOUNDS[comp].delta + bias), w = 0;
     for (let k = 0; k < n; k++) { w += wpl; t += degCost(Math.min(1.2, w)); if (w > 0.97) t += 30; }
+    if (n >= 2 && w + wpl > 1.02) t += 30; // v1.29: con el mismo margen que «no llegan al final» (antes ponía blandos que luego obligaban a otra parada)
     return t;
   }
   repairWorth(c, lapNow, left) {
@@ -2683,6 +2691,8 @@ class Race {
     if (!reason) {
       // v1.24: con lo que se están gastando de verdad en este relevo (calor, aire sucio, ir apretando…), no solo con la cuenta teórica
       const wpl = Math.max(this.wearPerLap(c, c.tyre), c.stint >= 1 ? (c.wear / c.stint) * 0.97 : 0);
+      // v1.29: si se gastan más de lo que dice la cuenta (calor, ir apretando…), las gomas nuevas también: al elegir compuesto se tiene en cuenta
+      if (c.stint >= 2 && cp.dry && !c.flat) { const th = this.wearPerLap(c, c.tyre); if (th > 0) c.wObsK = clamp(1 + 0.75 * (wpl / th - 1), 1, 1.6); }
       // y si a ese ritmo no llegan a la vuelta prevista, se adelanta la parada del plan con tiempo (lo que se ve en pantalla se cumple)
       if (c.plan && cp.dry && c.plan.idx + 1 < c.plan.seq.length && c.stint >= 2 && c.plan.nextStop > lapNow) {
         const lim = Math.min(0.9, st.wornAt + 0.06), byLap = lapNow + Math.floor(Math.max(0, lim - c.wear) / Math.max(0.01, wpl));
@@ -3606,9 +3616,13 @@ class Race {
         if (dec) { c.risk = clamp(dec.risk + (c.paceK ? c.paceK.risk : 0), 0, 1); c.riskSum += c.risk; c.riskN++; c.lastDec = dec; c.save = c.paceMode && c.paceMode !== 'normal' ? 0 : (this.sc || this.vsc) ? Math.max(0.85, dec.save ?? 0) : clamp(dec.save ?? 0, 0, 1); /* v1.25: con safety car, todos cuidan gomas */ c.saveSum = (c.saveSum || 0) + c.save; }
         // batería: lo que decide el piloto (o la orden del muro: gastar / guardar)
         c.boostWant = this.quali ? (c.qState === 'fly' ? 1 : 0) : this.o.flying ? 1 : c.batOrder === 'gasta' ? 1 : c.batOrder === 'guarda' ? 0
-          : c.tactic === 'atacar' && c.ahead && c.ahead.gap < 45 ? 1 : c.tactic === 'defender' && c.behind && c.behind.gap < 45 ? 1 : c.tactic === 'defender' || c.tactic === 'atacar' ? 0 : dec ? (dec.boost ?? 0) : 0;
+          : c.tactic === 'atacar' && c.ahead && c.ahead.gap < 45 ? 1 : c.tactic === 'defender' && c.behind && c.behind.gap < 45 ? 1
+          : c.tactic === 'atacar' && c.ahead && c.ahead.car.team.id !== c.team.id && c.ahead.gap < 220 && c.bat > 0.3 ? 1 // v1.29: «ataca» sin nadie a tiro: gasta para cazar al de delante
+          : dec ? (dec.boost ?? 0) : 0;
+        // v1.29: con «ataca» o «defiende» y nadie cerca, gasta la batería como yendo solo (antes la guardaba y perdía tiempo)
+        const tacFree = (c.tactic === 'atacar' && !(c.ahead && c.ahead.gap < 220)) || (c.tactic === 'defender' && !(c.behind && c.behind.gap < 45));
         // v1.19: yendo solo y sin órdenes, gasta la batería donde ha aprendido que más rinde (escuela de pilotaje, etapa 3)
-        if (KN && !this.quali && !this.o.flying && !c.batOrder && (!c.tactic || c.tactic === 'libre') && c.mode === 'normal' && !(c.ahead && c.ahead.gap < 45) && !(c.behind && c.behind.gap < 45) && this.o.laps - c.lapsDone > 1) {
+        if (KN && !this.quali && !this.o.flying && !c.batOrder && (!c.tactic || c.tactic === 'libre' || tacFree) && c.mode === 'normal' && !(c.ahead && c.ahead.gap < 45) && !(c.behind && c.behind.gap < 45) && this.o.laps - c.lapsDone > 1) {
           const dv = KN.dep[idx];
           if (dv > 0.1 && c.bat > 0.22 - 0.18 * dv) c.boostWant = 1; else if (dv < -0.1 || c.bat < 0.06) c.boostWant = 0;
         }
@@ -12933,10 +12947,13 @@ function renderHud() {
     const tag = c.dnf ? '' : c.pit ? '🅿' : c.spin || c.recover || c.off > 0.6 ? '⚠' : '';
     // v1.18: ❗ con sanción pendiente o investigado por los comisarios (como en la tele)
     const flag = !c.dnf && ((c.pen || 0) > 0 || c.dtPending || (r.inquiries && r.inquiries.some((q) => q.blame === c.id))) ? '<em class="hpen" title="Sanción pendiente o investigado">!</em>' : '';
+    // v1.29: 🔧 coche tocado (alerones, suelo, suspensión) o pinchazo, como el aviso de sanción
+    const dm = c.dmg || {}, hurt = !c.dnf && (c.punct || dm.fw > 0.2 || dm.rw > 0.2 || dm.su > 0.25 || dm.sp >= 0.55);
+    const dflag = hurt ? `<em class="hdmg${c.punct || dm.fw > 0.5 || dm.rw > 0.5 ? ' bad' : ''}" title="Coche dañado">🔧</em>` : '';
     // batería: barrita de 0 a 100 % en pasos de 10 (para no repintar la lista a cada instante); azul claro mientras gasta
     const bat = c.dnf ? '' : `<u class="hb${c.boostOn ? ' on' : ''}"><s style="width:${Math.round((c.bat || 0) * 10) * 10}%"></s></u>`;
     const myT = mgrTeam() || (S.raceMode === 'temporada' && meDrv() ? meDrv().team : null), mine = myT && c.team.id === myT;
-    return `<div data-id="${c.id}" class="${c.id === S.sel ? 'sel' : ''}${mine ? ' mine' : ''}"><b>${i + 1}</b><i style="background:${c.team.color}"></i><span class="hn"${mine ? ` style="color:${readableOn(c.team.color)}"` : ''}>${c.drv.short}${flag}</span>${tyreRing(c, 'ht')}${bat}<span class="hg">${tag || gap}</span></div>`;
+    return `<div data-id="${c.id}" class="${c.id === S.sel ? 'sel' : ''}${mine ? ' mine' : ''}"><b>${i + 1}</b><i style="background:${c.team.color}"></i><span class="hn"${mine ? ` style="color:${readableOn(c.team.color)}"` : ''}>${c.drv.short}${flag}${dflag}</span>${tyreRing(c, 'ht')}${bat}<span class="hg">${tag || gap}</span></div>`;
   }).join('');
   if (hl !== renderHud.last) {
     renderHud.last = hl;
@@ -12983,6 +13000,20 @@ function renderHud() {
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.30', items: [
+    '🛣 Pistas un 18 % más anchas: más sitio para ir rueda con rueda. En las pruebas, más adelantamientos (+18 %), menos toques (−12 %, en la salida −25 %) y menos salidas de pista',
+    '🏫 La escuela se puede repetir: «Otra pasada» parte de lo aprendido y prueba cambios más finos, así que afina algo más cada vez (cada vez menos). También en lote: «▶▶ Calendario · 2.ª pasada»',
+    '↔ Lo aprendido antes de ensanchar las pistas sigue valiendo, pero la escuela lo marca para repasar («▶▶ … · repaso»)',
+  ] },
+  { v: '1.29', items: [
+    '🎨 El reto del GP especial ya no está todo el rato en pantalla: sale al principio y en las 3 últimas vueltas (con ✓/✗ de cómo va), y desaparece si ya no puede salir',
+    '🔧 En la torre, icono de coche dañado o pinchado (como el ❗ de las sanciones; rojo si es grave)',
+    '💬 Los mensajes vuelven abajo; a la derecha de la torre solo queda el aviso de dirección de carrera, que ya no lo tapa la repetición',
+    '🔋 «Ataca» sin nadie a tiro ya gasta batería: para cazar al de delante (si está a menos de ~2 s) o donde más rinde si va solo. Lo mismo con «Defiende» sin nadie detrás',
+    '💼 Un reserva mediático (o excampeón) también atrae patrocinio, como Tsunoda o Zhou cuando fueron reservas',
+    '💰 Puedes vender a tu reserva (o a uno de la cantera con superlicencia) o ponerlo en venta para que lleguen ofertas: se va al asiento del piloto más flojo del equipo que lo compra',
+    '📰 La pantalla de pretemporada (y las demás de noticias) usan toda la pantalla, sin cajita con scroll',
+  ] },
   { v: '1.28', items: [
     '🏆 Las leyendas enseñan sus stats completas y tienen rasgos (también nuevos)',
     '🧬 Rasgos nuevos: 🟣 vuelta rápida, 🤝 jugador de equipo, 💼 mediático, 🛞 cuida gomas, 🧑‍🏫 mentor, 😤 temperamental y ⚠ polémico. También salen en pilotos nuevos y en algunos actuales',
@@ -14686,7 +14717,9 @@ async function schoolStart(d, tid, stage, queue) {
   const ov = DATA.overall(d.stats);
   const rivals = DATA.DRIVERS.filter((x) => x.id !== d.id).sort((a, b) => Math.abs(DATA.overall(a.stats) - ov) - Math.abs(DATA.overall(b.stats) - ov)).slice(0, 9).map((x) => ({ driver: schClone(x), team: JSON.parse(JSON.stringify(tm)) }));
   let seed = 1; const rng = () => ((seed = (seed * 1103515245 + 12345 + (Date.now() & 7)) & 0x7fffffff) / 0x7fffffff);
-  const R = { d, gen, queue: queue || null, tid, T, k, entry, rivals, on: true, stage: stage ?? Math.min(SCH_LAST(), k.st || 0), seedN: 1000 + (k.g || 0) * 40, rng, sg: 0, stall: 0, t0: performance.now() };
+  const R = { d, gen, queue: queue || null, tid, T, k, entry, rivals, on: true, stage: stage ?? (schDone(k) ? 0 : Math.min(SCH_LAST(), k.st || 0)), seedN: 1000 + (k.g || 0) * 40, rng, sg: 0, stall: 0, t0: performance.now() };
+  R.pass = schDone(k) ? schPass(k) + 1 : 1; R.refine = Math.max(0.4, Math.pow(0.72, R.pass - 1)); // (afinar: pasos más pequeños)
+  if (schDone(k) && stage == null) { R.stall = 0; k.lapB = k.lapB || k.lap0; }
   SCH.run = R; R.msg = 'Preparando…'; renderSchool();
   // referencias: la trazada de manual y por dónde empieza
   if (!k.lapM) { const m = await schVal(R, 'rapido', new Array(SIM.knSize(T)).fill(0)); if (SCH.run !== R) return; k.lapM = +m.lap.toFixed(3); }
@@ -14728,6 +14761,11 @@ function schGenRec(tid, T) {
   return k;
 }
 const SCH_LAST = () => SCHOOL.STAGES.length - 1;
+// v1.30: la escuela se puede repetir: cada pasada parte de lo aprendido y prueba cambios más finos (afina más)
+const SCH_GEO = 2; // v1.30: pistas más anchas (lo aprendido antes vale, pero conviene repasar)
+const schDone = (k) => !!(k && (k.st || 0) >= SCHOOL.STAGES.length && k.prueba);
+const schPass = (k) => (schDone(k) ? k.pass || 1 : 0);
+const schStale = (k) => schDone(k) && (k.geo || 1) < SCH_GEO;
 function schStageStart(k, id, v) {
   k.m = k.m || {};
   if (!k.m[id]) k.m[id] = {};
@@ -14754,8 +14792,8 @@ async function schoolLoop(R) {
   };
   await startStage(); if (SCH.run !== R) return;
   while (SCH.run === R && R.on) {
-    const st = SCHOOL.STAGES[R.stage], idx = SCHOOL.maskIdx(R.T, st.mask), eps = SCHOOL.esPlan(st, idx, R.rng);
-    R.msg = `Etapa ${R.stage + 1} · probando ${eps.length * 2} variaciones${SCH.pool.length ? ` en ${SCH.pool.length} hilo${SCH.pool.length > 1 ? 's' : ''}` : ''}`;
+    const st0 = SCHOOL.STAGES[R.stage], st = (R.refine || 1) < 1 ? Object.assign({}, st0, { sigma: st0.sigma * R.refine, lr: st0.lr * R.refine }) : st0, idx = SCHOOL.maskIdx(R.T, st.mask), eps = SCHOOL.esPlan(st, idx, R.rng);
+    R.msg = `${R.pass > 1 ? R.pass + '.ª pasada · ' : ''}Etapa ${R.stage + 1} · probando ${eps.length * 2} variaciones${SCH.pool.length ? ` en ${SCH.pool.length} hilo${SCH.pool.length > 1 ? 's' : ''}` : ''}`;
     if (schoolOpen()) renderSchool(true);
     const jobs = [];
     for (let p = 0; p < eps.length; p++) { const sd = R.seedN++; for (const sg of [1, -1]) { const th = R.S.th.slice(); idx.forEach((i, k) => (th[i] += sg * st.sigma * eps[p][k])); jobs.push(schoolJob(schJob(R, st.id, th, sd))); } }
@@ -14783,7 +14821,7 @@ async function schoolLoop(R) {
         R.msg = 'Prueba en carrera: 6 carreras con y sin lo aprendido'; if (schoolOpen()) renderSchool(true);
         const pr = await schRaceTest(R); if (SCH.run !== R) return;
         k.prueba = { posW: +pr.posW.toFixed(2), posZ: +pr.posZ.toFixed(2), ctW: +pr.ctW.toFixed(2), ctZ: +pr.ctZ.toFixed(2), offW: +pr.offW.toFixed(2), offZ: +pr.offZ.toFixed(2), n: pr.n };
-        k.raceOff = pr.posW > pr.posZ + 0.4; k.feat = SCHOOL.cornerFeat(R.T); knSave(R);
+        k.raceOff = pr.posW > pr.posZ + 0.4; k.feat = SCHOOL.cornerFeat(R.T); k.pass = Math.max(k.pass || 0, R.pass || 1); k.geo = SCH_GEO; knSave(R);
         R.on = false; SCH.run = null; k.school = false;
         if (R.queue) R.queue.done = (R.queue.done || 0) + 1;
         if (R.queue && R.queue.length) { const nx = R.queue.shift(); flash(`🏫 ${R.T.name.toUpperCase()} APRENDIDO · AHORA: ${(trackDef(nx) || {}).name || nx}`.toUpperCase(), 1800); if (R.gen) S.schTrk = nx; schoolStart(R.gen ? null : R.d, nx, 0, R.queue); return; }
@@ -14894,11 +14932,11 @@ function renderSchool(light) {
   const status = mine ? `<div class="sc-status"><i class="dot live"></i><span id="scStatus">${esc(R.msg || '')}</span>${R.queue && R.queue.length ? `<span class="muted"> · quedan ${R.queue.length} circuitos</span>` : ''}</div>`
     : R ? `<div class="note">Entrenando ${R.gen ? 'al piloto de pruebas' : 'a ' + esc(R.d.name)} en ${esc(trackDef(R.tid).name)}. Solo se entrena uno a la vez.</div>` : '';
   const tracks = schTrackList(), M = mgrTeam();
-  const row = (t, x) => `<tr data-sctrk="${t}"><td>${esc(trackDef(t).name)}</td><td>${x && x.st ? `${x.st}/${SCHOOL.STAGES.length}${x.prueba ? ' 🏁' : ''}` : x && x.watched ? '👀' : '—'}</td><td>${x && x.lapM && x.lapB ? dS(x.lapB - x.lapM) : x && x.watched ? 'visto en carrera' : ''}</td></tr>`;
+  const row = (t, x) => `<tr data-sctrk="${t}"><td>${esc(trackDef(t).name)}</td><td>${x && x.st ? `${x.st}/${SCHOOL.STAGES.length}${x.prueba ? ' 🏁' : ''}${schPass(x) > 1 ? ' ×' + schPass(x) : ''}${schStale(x) ? ' ↔' : ''}` : x && x.watched ? '👀' : '—'}</td><td>${x && x.lapM && x.lapB ? dS(x.lapB - x.lapM) : x && x.watched ? 'visto en carrera' : ''}</td></tr>`;
   const table = gen ? tracks.filter((t) => D.tracks[t] || schCalendar().includes(t)).map((t) => row(t, D.tracks[t])).join('') : Object.entries(d.kn || {}).filter(([t, x]) => trackDef(t) && x && x.th).map(([t, x]) => row(t, x)).join('');
-  const undone = (t) => !(D.tracks[t] && (D.tracks[t].st || 0) >= SCHOOL.STAGES.length && D.tracks[t].prueba);
+  const passQ = (list) => { if (!list.length) return { list, m: 0 }; const pz = (t) => (schStale(D.tracks[t]) ? 0.5 : schPass(D.tracks[t])), m = Math.min(...list.map(pz)); return { list: list.filter((t) => pz(t) === m), m }; };
   const cats = [['cal', '🏁 Calendario', schCalendar()], ['actuales', '🏁 Actuales', tracks.filter((t) => trackBlock(trackDef(t)) === 'actuales')], ['clasicos', '🕰 Clásicos', tracks.filter((t) => trackBlock(trackDef(t)) === 'clasicos')], ['otros', '🌍 Inventados y tuyos', tracks.filter((t) => ['inventados', 'mios'].includes(trackBlock(trackDef(t))))]]
-    .map(([k2, l, list]) => [k2, l, list.filter(undone)]).filter(([k2, , list]) => list.length > (k2 === 'cal' ? 1 : 0));
+    .map(([k2, l, list]) => { const q = passQ(list); return [k2, q.m >= 1 ? `${l} · ${Math.floor(q.m) + 1}.ª pasada` : q.m > 0 ? `${l} · repaso` : l, q.list]; }).filter(([k2, , list]) => list.length > (k2 === 'cal' ? 1 : 0));
   const trf = gen && !(k && k.st) ? knTransfer(tid, T) : null;
   const intro = gen ? `El piloto de pruebas aprende cada circuito desde cero, por etapas y del tirón, y <b>lo usan ${D.who === 'equipo' ? (M ? 'solo los pilotos de tu equipo' : 'solo tú') : 'todos los pilotos'}</b>, también los autogenerados y los de la cantera; cada uno lo aprovecha según sus stats y con su propio estilo. Si un piloto tiene entrenamiento propio en un circuito, usa el suyo.${trf ? ` <b>${esc(T.name)} aún no está aprendido:</b> mientras, se usa lo aprendido en las curvas más parecidas de otros circuitos (da algo menos que entrenarlo).` : ''}`
     : k ? '' : G && knOk(G, n) ? `${esc(d.name)} parte de lo que sabe el piloto de pruebas de ${esc(T.name)} y lo afina a su manera.` : `${esc(d.name)} empieza con la trazada de manual y lo afina a su manera (ya sabe conducir: lo que le diferencia son sus stats).`;
@@ -14908,6 +14946,7 @@ function renderSchool(light) {
       <div class="sc-pick">${gen ? '' : `<select class="sel" id="scDrv">${drivers.map((x) => `<option value="${x.id}" ${x === d ? 'selected' : ''}>${esc(x.name)}${x.team ? '' : ' (cantera)'}</option>`).join('')}</select>`}
         <select class="sel" id="scTrk">${schTrackOpts(tid)}</select></div>
       <div class="sc-intro muted">${intro}</div>
+      ${k && schStale(k) ? '<div class="note">↔ Las pistas ahora son más anchas: lo aprendido sigue valiendo, pero con otra pasada lo aprovecharán mejor.</div>' : k && schDone(k) ? `<div class="note">✓ Aprendido${schPass(k) > 1 ? ` (${schPass(k)} pasadas)` : ''}. Puedes darle otra pasada: parte de lo que ya sabe y prueba cambios más finos, así que suele arañar algo más (cada vez menos).</div>` : ''}
       ${gen ? `<div class="pw-chips sc-who"><span class="muted">Quién lo usa:</span><button class="pw-chip ${D.who !== 'equipo' ? 'on' : ''}" data-scwho="todos">Todos</button><button class="pw-chip ${D.who === 'equipo' ? 'on' : ''}" data-scwho="equipo">${M ? 'Solo mi equipo' : 'Solo yo'}</button></div>` : ''}
       <div class="sc-stages">${stages}</div>
       ${status}
@@ -14916,7 +14955,7 @@ function renderSchool(light) {
       <div class="sc-leg muted"><span class="l1"></span>trazada de manual <span class="l2"></span>la ${gen ? 'aprendida' : 'suya'}</div>
       ${gen ? '' : `<div class="sc-apt"><b>Lo que aprovecha de lo aprendido</b> (sus stats): curvas rápidas ${pc(apt.fast)} · curvas lentas ${pc(apt.slow)} · frenada ${pc(apt.brake)} · trazada ${pc(apt.line)} · batería ${pc(0.5 + 0.5 * apt.energy)}</div>`}
       <div class="ac-row sc-act">
-        ${mine ? '<button class="btn big" id="scStop">⏸ Parar</button>' : `<button class="btn big" id="scGo">▶ ${k && k.g ? 'Seguir entrenando' : 'Empezar'}</button>`}
+        ${mine ? '<button class="btn big" id="scStop">⏸ Parar</button>' : `<button class="btn big" id="scGo">▶ ${schDone(k) ? `Otra pasada (${schPass(k) + 1}.ª): afina más` : k && k.g ? 'Seguir entrenando' : 'Empezar'}</button>`}
         ${gen && !mine ? cats.map(([k2, l, list]) => `<button class="btn ghost" data-scq="${k2}" title="Uno detrás de otro (unos minutos por circuito)">▶▶ ${l} (${list.length})</button>`).join('') : ''}
         ${k ? `<button class="btn ghost" id="scReset" title="Olvidar lo aprendido en este circuito y volver a empezar como un novato">↺ Desde cero</button>` : ''}
         <button class="btn ghost" id="scCores" title="Hilos del procesador para entrenar (más, más rápido, pero gasta más batería)">🧵 ${S.settings.schoolCores || 'auto'}</button>
@@ -16001,7 +16040,7 @@ function pendingList() {
   const ss = S.champ.season, M = ss && seasonOn() && ss.manager; if (!M) return [];
   const out = [], mine = DATA.DRIVERS.filter((d) => d.team === M), races = S.champ.races.length;
   if (!ss.sponsor) out.push(['patro', '💼', 'Elige patrocinador para la temporada']);
-  for (const o of ss.offers || []) { const d = DATA.DRIVERS.find((x) => x.id === o.driver), t = teamById(o.team); if (d && t && !o.counter) out.push(['mercado', '📨', `${t.name} ofrece ${money(o.amount)} por ${d.short}`]); }
+  for (const o of ss.offers || []) { const d = myOfferDrv(o.driver, ss.manager), t = teamById(o.team); if (d && t && !o.counter) out.push(['mercado', '📨', `${t.name} ofrece ${money(o.amount)} por ${d.short}`]); }
   for (const d of mine) if (d.askRaise) out.push(['raise:' + d.id, '💬', `${d.short} pide una subida`]);
   for (const d of mine) if (d.outNext && d.outNext.race === races) out.push(['cantera', d.outNext.why === 'enfermo' ? '🤒' : '🟥', `${d.short} no corre la próxima carrera`]);
   if (races >= Math.ceil(ss.n * 0.6)) for (const d of mine) if ((d.contract ?? 1) <= 1 && !d.me) out.push(['pilotos', '📄', `Se acaba el contrato de ${d.short}`]);
@@ -16261,8 +16300,28 @@ function chalCheck(r, M, x, end) {
 function chalHTML(r, M) {
   const ev = seasonOn() && S.raceMode === 'temporada' && !S.sprintNow ? spEventFor(S.champ.races.length) : null, x = r.chal && r.chal.list.find((q) => q.on);
   const a = x ? `<div class="or-chal">🎯 <b>${esc(x.brand)}</b>: ${esc(x.txt)}${chalProg(r, M, x).p ? ` · ${chalProg(r, M, x).p}` : ''} · <b>+${money(x.money)}</b></div>` : '';
-  const b = ev && !ev.done ? `<div class="or-chal sp">🎨 <b>${esc(ev.brand)}</b>: ${esc(ev.txt)} · <b>+${money(ev.reward)}</b></div>` : '';
+  // v1.29: el reto del GP especial solo se ve al principio y en las últimas vueltas (con cómo va); si ya no puede salir, desaparece
+  let b = '';
+  if (ev && !ev.done && !r.finished) {
+    const lv = spEvLive(r, M, ev), lap = r.order[0] ? r.order[0].lapsDone + 1 : 1, L = r.o.laps;
+    if (lv === 'fail') { if (!r.spEvFail) { r.spEvFail = true; const c0 = r.cars.find((c) => c.team.id === M); if (c0) r.ev({ type: 'radio', car: c0.id, txt: `🎨 Reto de ${ev.brand} (${ev.txt}): ya no puede salir` }); } }
+    else if (lap <= 2 || lap > L - 3) b = `<div class="or-chal sp">🎨 <b>${esc(ev.brand)}</b>: ${esc(ev.txt)}${lap > 2 ? (lv === 'ok' ? ' · ✓ de momento' : ' · ✗ de momento') : ''} · <b>+${money(ev.reward)}</b></div>`;
+  }
   return a + b;
+}
+// cómo va el reto del GP especial ahora mismo: 'ok' (se cumpliría), 'no' (no, pero aún puede) o 'fail' (ya imposible)
+function spEvLive(r, M, ev) {
+  const mine = r.cars.filter((c) => c.team.id === M), fin = mine.filter((c) => !c.dnf), pos = (c) => r.order.indexOf(c) + 1;
+  if (!fin.length) return 'fail';
+  if ((ev.type === 'fin2' || ev.type === 'pts2') && fin.length < 2) return 'fail';
+  let ok = false;
+  if (ev.type === 'fin2') ok = true;
+  else if (ev.type === 'pts2') ok = fin.every((c) => pos(c) <= 10);
+  else if (ev.type === 'top') ok = fin.some((c) => pos(c) <= ev.k);
+  else if (ev.type === 'win') ok = fin.some((c) => pos(c) === 1);
+  else if (ev.type === 'gain') ok = fin.reduce((a, c) => a + ((c.gridPos ?? pos(c)) - pos(c)), 0) >= 6;
+  else if (ev.type === 'beat') { const th = r.cars.filter((c) => c.team.id === ev.team && !c.dnf); ok = th.every((t) => fin.some((c) => pos(c) < pos(t))); }
+  return ok ? 'ok' : 'no';
 }
 // ---------------- v1.25 · Tus pilotos: renegociar, banquillo (reserva) y vender a otro equipo ----------------
 // pasar un titular a reserva (sigue en el equipo, cobrando) y subir a otro de la cantera
@@ -16302,8 +16361,8 @@ function showSell(d) {
   const ss = S.champ.season, tm = teamById(ss.manager); if (!tm || !d) return;
   const races = S.champ.races.length;
   if (!d.sellOffers || d.sellOffers.at !== races) d.sellOffers = { at: races, list: sellOffers(d, tm) };
-  const L = d.sellOffers.list, SB = S.sellPick || (S.sellPick = {});
-  const subs = acad().filter((q) => q.benched || slOf(q) >= SL_NEED).map((q) => ({ id: 'a:' + q.id, name: q.name, txt: q.benched ? 'tu reserva (titular apartado)' : `de tu cantera · superlicencia ${slOf(q)}`, fee: 0 }))
+  const L = d.sellOffers.list, SB = S.sellPick || (S.sellPick = {}), isRes = acad().includes(d);
+  const subs = isRes ? [{ id: 'none', name: '', txt: '', fee: 0 }] : acad().filter((q) => q.benched || slOf(q) >= SL_NEED).map((q) => ({ id: 'a:' + q.id, name: q.name, txt: q.benched ? 'tu reserva (titular apartado)' : `de tu cantera · superlicencia ${slOf(q)}`, fee: 0 }))
     .concat(ss.pool.filter((q) => !q.legend).sort((a, c) => DATA.overall(c.stats) - DATA.overall(a.stats)).slice(0, 4).map((q) => ({ id: 'p:' + q.id, name: q.name, txt: `libre · media ${DATA.overall(q.stats)}`, fee: Math.round(feeOf(q) * 0.6 * 10) / 10 })));
   if (!SB.o || !L.some((o) => o.team === SB.o)) SB.o = L[0] ? L[0].team : null;
   if (!SB.s || !subs.some((q) => q.id === SB.s)) SB.s = subs[0] ? subs[0].id : null;
@@ -16313,8 +16372,8 @@ function showSell(d) {
       <div class="note">Lo que pagan depende de lo que vale, de cómo está rindiendo (nota media ${String(ratingAvg(d.id) ?? '—').replace('.', ',')}), de su ánimo (${moralTxt(d.moral)}), la edad y los años de contrato. El equipo que lo compra deja libre a su piloto más flojo. Las ofertas se renuevan tras cada carrera.</div>
       <h3>Ofertas</h3>${L.length ? `<div class="pw-chips">${L.map((x) => { const t = teamById(x.team), dr = drvById(x.drop); return `<button class="pw-chip ${SB.o === x.team ? 'on' : ''}" data-slo="${x.team}">${esc(t.name)} · ${money(x.amount)}<small style="display:block;opacity:.75">${esc(x.why)}${dr ? ` · deja libre a ${esc(dr.short)}` : ''}</small></button>`; }).join('')}</div>` : '<div class="muted">Ahora mismo ningún equipo tiene interés o dinero para ficharlo. Ponlo en venta y te irán llegando ofertas.</div>'}
       <div class="of-act"><button class="btn ghost ${d.forSale ? 'on' : ''}" id="slList">${d.forSale ? '📢 En venta: te llegan ofertas tras cada carrera · quitar' : '📢 Ponerlo en venta (te llegarán ofertas)'}</button></div>
-      <h3>Quién ocupa su asiento</h3>${subs.length ? `<div class="pw-chips">${subs.map((q) => `<button class="pw-chip ${SB.s === q.id ? 'on' : ''}" data-sls="${q.id}">${esc(q.name)} · ${q.txt}${q.fee ? ' · ' + money(q.fee) : ''}</button>`).join('')}</div>` : '<div class="muted">No tienes a nadie para el asiento (ni reserva ni libres).</div>'}
-      ${o && sb ? `<div class="note">Recibes <b>${money(o.amount)}</b>${sb.fee ? ` y pagas ${money(sb.fee)} por ${esc(sb.name)}` : ''}: <b>${net >= 0 ? '+' : ''}${money(net)}</b>. ${esc(sb.name)} corre con vosotros hasta final de temporada.</div>` : ''}
+      ${isRes ? `<div class="note">Es tu ${d.benched ? 'reserva' : 'piloto de cantera'}: no deja ningún asiento libre en tu equipo.${ss.reserve === d.id ? ' Te quedarás sin reserva (si uno de los tuyos no puede correr, entra el mejor piloto libre).' : ''}</div>` : `<h3>Quién ocupa su asiento</h3>${subs.length ? `<div class="pw-chips">${subs.map((q) => `<button class="pw-chip ${SB.s === q.id ? 'on' : ''}" data-sls="${q.id}">${esc(q.name)} · ${q.txt}${q.fee ? ' · ' + money(q.fee) : ''}</button>`).join('')}</div>` : '<div class="muted">No tienes a nadie para el asiento (ni reserva ni libres).</div>'}`}
+      ${o && isRes ? `<div class="note">Recibes <b>+${money(o.amount)}</b>.</div>` : ''}${o && sb && !isRes ? `<div class="note">Recibes <b>${money(o.amount)}</b>${sb.fee ? ` y pagas ${money(sb.fee)} por ${esc(sb.name)}` : ''}: <b>${net >= 0 ? '+' : ''}${money(net)}</b>. ${esc(sb.name)} corre con vosotros hasta final de temporada.</div>` : ''}
       <div class="of-act"><button class="btn big" id="slGo" ${o && sb ? '' : 'disabled'}>Vender</button></div>
     </div>`);
   $('#mbox').classList.add('pw-screen');
@@ -16323,6 +16382,7 @@ function showSell(d) {
   $('#slList').onclick = async () => { d.forSale = !d.forSale; flash(d.forSale ? `${d.short} EN VENTA` : `${d.short} YA NO ESTÁ EN VENTA`, 1200); await saveRoster(); showSell(d); };
   $$('#mbox [data-sls]').forEach((x) => (x.onclick = () => { SB.s = x.dataset.sls; showSell(d); }));
   if ($('#slGo')) $('#slGo').onclick = async () => {
+    if (isRes) { const t = teamById(o.team); if (!t) return; const w = resSold(d, t, o.amount); flash(`${d.name.toUpperCase()} VENDIDO A ${t.name.toUpperCase()}${w ? ' · ' + w.short + ' QUEDA LIBRE' : ''}`, 2200); S.sellPick = null; await saveRoster(); await saveAll(); afterTeamsChange(); showOffice(); return; }
     const t = teamById(o.team), drop = drvById(o.drop), kOut = DATA.DRIVERS.indexOf(d); if (!t || kOut < 0) return;
     // el comprador: paga, el nuevo ocupa el asiento del que deja libre
     ss.budgets[t.id] = (ss.budgets[t.id] ?? 0) - o.amount; ss.budgets[tm.id] = (ss.budgets[tm.id] ?? 0) + o.amount - sb.fee;
@@ -16828,11 +16888,11 @@ function liveMarket(rec, news) {
   const ss = S.champ.season, M = ss.manager, races = S.champ.races.length;
   // v1.23: respuesta a tus contraofertas: suben lo que ofrecen o se retiran
   for (const o of ss.offers || []) if (o.counter && o.counterAt < races) {
-    const t = teamById(o.team), d = DATA.DRIVERS.find((x) => x.id === o.driver); o.counter = false;
+    const t = teamById(o.team), d = myOfferDrv(o.driver, M); o.counter = false;
     if (t && d && Math.random() < 0.55 && (ss.budgets[t.id] ?? 0) > o.ask * 1.1) { o.amount = o.ask; o.until = races + 2; news.push(`📨 ${t.name} acepta pagar ${money(o.amount)} por ${d.name}: decides tú`); pendAdd({ type: 'offer', driver: d.id }); }
     else { o.until = 0; if (t && d) news.push(`📨 ${t.name} se retira: no paga ${money(o.ask)} por ${d.name}`); }
   }
-  ss.offers = (ss.offers || []).filter((o) => o.until > races && DATA.DRIVERS.some((d) => d.id === o.driver && d.team === M));
+  ss.offers = (ss.offers || []).filter((o) => o.until > races && myOfferDrv(o.driver, M));
   // v1.23: cláusula de salida: si un equipo rico la paga y tu piloto quiere irse (está a disgusto), se va
   if (M && Math.random() < 0.06) {
     const d = DATA.DRIVERS.filter((x) => x.team === M && x.clause && (x.moral ?? 70) < 50 && !x.legend && !x.me)[0];
@@ -16903,7 +16963,7 @@ function liveMarket(rec, news) {
     } else if (d.team && d.team !== M && (d.contract ?? 1) <= 1 && !(ss.pre || []).some((q) => q.id === d.id)) { d.contract = (d.contract ?? 1) + 2; news.push(`✍ ${d.name} renueva con ${teamById(d.team) ? teamById(d.team).name : 'su equipo'}: no esperó a tu oferta`); }
   }
   // v1.26: tus pilotos «en venta»: tras cada carrera puede llegar una oferta (la mejor del momento)
-  if (M) for (const d of DATA.DRIVERS.filter((x) => x.team === M && x.forSale)) {
+  if (M) for (const d of DATA.DRIVERS.filter((x) => x.team === M && x.forSale).concat(acad().filter((x) => x.forSale && sellableRes(x)))) {
     if ((ss.offers || []).some((o) => o.driver === d.id) || Math.random() > 0.65) continue;
     const L = sellOffers(d, teamById(M)); if (!L.length) continue;
     const o = L[Math.floor(Math.random() * Math.min(2, L.length))], t = teamById(o.team);
@@ -16926,8 +16986,23 @@ function liveMarket(rec, news) {
     }
   }
 }
+// el reserva se va a otro equipo: ocupa el asiento de su piloto más flojo (que queda libre)
+function resSold(d, t, amount) {
+  const ss = S.champ.season, M = ss.manager;
+  ss.academy = acad().filter((q) => q !== d); if (ss.reserve === d.id) ss.reserve = null; if (ss.fp1 === d.id) ss.fp1 = null;
+  ss.budgets[t.id] = (ss.budgets[t.id] ?? 0) - amount; ss.budgets[M] = (ss.budgets[M] ?? 0) + amount;
+  const val = (x) => DATA.overall(x.stats) + 3 * ((ratingAvg(x.id) ?? 6.5) - 6.5);
+  const worst = DATA.DRIVERS.filter((x) => x.team === t.id && !x.legend && !x.me).sort((a, c) => val(a) - val(c))[0];
+  d.benched = false; d.fromAcad = false; d.team = t.id; d.sal = 0; d.bonus = 0; d.contract = Math.max(2, d.contract ?? 1); d.moral = clampN((d.moral ?? 70) + 10, 15, 100); d.forSale = false; d.sellOffers = null;
+  if (worst) { const k = DATA.DRIVERS.indexOf(worst); d.num = worst.num; DATA.DRIVERS[k] = d; worst.team = null; worst.sal = 0; ss.pool.push(worst); }
+  else { d.num = d.num || freeNum(); DATA.DRIVERS.push(d); }
+  uniqShort(d);
+  return worst;
+}
 function acceptOffer(o) {
   const ss = S.champ.season, M = ss.manager, d = DATA.DRIVERS.find((x) => x.id === o.driver), t = teamById(o.team);
+  const rd = !d && acad().find((x) => x.id === o.driver);
+  if (rd && t) { resSold(rd, t, o.amount); ss.offers = (ss.offers || []).filter((x) => x !== o); return null; } // v1.29: vendes al reserva
   if (!d || !t) return null;
   // el otro equipo te manda a su peor piloto para el asiento libre
   const theirs = DATA.DRIVERS.filter((x) => x.team === t.id).sort((a, c) => DATA.overall(a.stats) - DATA.overall(c.stats))[0];
@@ -16943,6 +17018,9 @@ function acceptOffer(o) {
 // ---- cantera: jóvenes que fichas barato; mejoran cada carrera y mucho más si ruedan en los libres ----
 const ACAD_MAX = 3;
 function acad() { const ss = S.champ.season; ss.academy = ss.academy || []; return ss.academy; }
+// v1.29: también se puede vender al reserva (o a uno de la cantera con superlicencia)
+const sellableRes = (d) => !!d && acad().includes(d) && (d.benched || slOf(d) >= SL_NEED);
+const myOfferDrv = (id, M) => DATA.DRIVERS.find((d) => d.id === id && d.team === M) || acad().find((d) => d.id === id && sellableRes(d));
 const acadFee = (d) => Math.round(Math.max(1, feeOf(d) * 0.3) * 10) / 10;
 function acadCandidates() {
   const ss = S.champ.season, M = ss.manager && teamById(ss.manager);
@@ -18016,9 +18094,14 @@ function starPower(M) {
   const F = S.champ.fama && S.champ.fama.drivers, ds = DATA.DRIVERS.filter((d) => d.team === M);
   if (!ds.length) return 1;
   const v = ds.map((d) => { const e = F && F[famaKey(d)], rt = ratingAvg(d.id); return Math.max(0, (DATA.overall(d.stats) - 80) / 10) + Math.min(1, ((e && e.titles) || 0) * 0.25 + ((e && e.wins) || 0) * 0.02) + (rt !== null ? (rt - 6.5) * 0.12 : 0) + (d.rasgos && d.rasgos.includes('mediatico') ? 0.35 : 0) + (d.legend ? 0.4 : 0); });
-  return Math.round(clampN(1 + 0.22 * v.reduce((a, b) => a + b, 0), 0.9, 1.6) * 100) / 100;
+  // v1.29: el reserva también cuenta (menos): un excampeón o un mediático en el banquillo sigue atrayendo marcas
+  const ss = S.champ.season, R = ss && ss.manager === M && ss.reserve ? acad().find((q) => q.id === ss.reserve) : null;
+  let rv = 0; if (R) { const e = F && F[famaKey(R)]; rv = 0.4 * (Math.min(1, ((e && e.titles) || 0) * 0.25 + ((e && e.wins) || 0) * 0.02) + (R.rasgos && R.rasgos.includes('mediatico') ? 0.35 : 0)); }
+  return Math.round(clampN(1 + 0.22 * (v.reduce((a, b) => a + b, 0) + rv), 0.9, 1.6) * 100) / 100;
 }
-const mediaK = (M) => 1 + 0.12 * DATA.DRIVERS.filter((d) => d.team === M && d.rasgos && d.rasgos.includes('mediatico')).length;
+// v1.29: un reserva mediático también atrae patrocinio (como Tsunoda o Zhou cuando pasaron a reservas)
+const mediaK = (M) => { const ss = S.champ.season, R = ss && ss.manager === M && ss.reserve ? acad().find((q) => q.id === ss.reserve) : null;
+  return 1 + 0.12 * DATA.DRIVERS.filter((d) => d.team === M && d.rasgos && d.rasgos.includes('mediatico')).length + (R && R.rasgos && R.rasgos.includes('mediatico') ? 0.07 : 0); };
 function sponsorOffers() {
   const ss = S.champ.season, M = ss.manager; if (!M) return [];
   if (ss.sponsorOffers) return ss.sponsorOffers;
@@ -18380,7 +18463,7 @@ function showOffice() {
     <div class="traits">${traitChips(d, true)}${d.pay ? `<span class="trait" title="Sus patrocinadores pagan por cada carrera que corre">💰 Trae ${money(d.pay)}/carrera</span>` : ''}${d.tech ? '<span class="trait" title="Ayuda a los ingenieros: mejoras más baratas y reglaje más fino">🧠 Buen técnico</span>' : ''}</div>${statsDetails(d)}${extra || ''}</div>`; };
   const jefeCard = (j, extra) => `<div class="of-card"><div class="of-ch"><span class="fl">🎧</span><div>${jefeBadge(j)}<small>sueldo ${money(jefeSalary(j))}/carrera</small></div><span class="of-ov">${DATA.stratOverall(j)}</span></div>${jefeBars(j)}${extra || ''}</div>`;
   const inc = ss.income[tm.id], goal = ss.goals && ss.goals[tm.id], pos = standings().teams.findIndex((x) => x.id === tm.id) + 1;
-  const offers = (ss.offers || []).filter((o) => DATA.DRIVERS.some((d) => d.id === o.driver && d.team === tm.id));
+  const offers = (ss.offers || []).filter((o) => myOfferDrv(o.driver, tm.id));
   // v1.23: cuatro apartados (antes ocho pestañas sueltas) y dentro, sus pestañas
   const groups = [
     ['coche', '🔧 Coche', [['coche', 'Desarrollo'], ['motor', '🔩 Motor'], ['fac', '🏭 Instalaciones']]],
@@ -18439,7 +18522,7 @@ function showOffice() {
     const A = acad(), cands = acadCandidates();
     const jrTxt = (d) => { const j = jrOf(d), rk = jrRank(j), sl = slOf(d); return `<div class="of-cm">🏎 <b>${j.cat}</b>${j.res.length ? ` · ${j.res.length} carreras · ${j.pts} pts · ~${rk}.º del campeonato · últimas: ${j.res.slice(-5).map((p) => p + '.º').join(', ')}` : ' · aún no ha corrido'} · superlicencia <b style="color:${sl >= SL_NEED ? 'var(--go)' : 'var(--gold)'}">${sl}/${SL_NEED}</b>${ss.reserve === d.id ? ' · 🦺 <b>tu reserva</b>' : ''}</div>`; };
     sec = `<div class="note">Jóvenes que fichas barato (hasta ${ACAD_MAX}). Corren en F3 o F2 cada fin de semana (no se ven, solo los resultados): ya saben conducir, pero sus stats son peores y van progresando, más si ganan o ruedan en los libres. Para subir a la F1 necesitan ${SL_NEED} puntos de superlicencia (se ganan acabando arriba en F2 o F3). Uno puede ser tu piloto reserva: si uno de los tuyos se pone enfermo o le sancionan una carrera, corre él.</div>
-      ${A.length ? `<div class="of-list">${A.map((d) => drvCard(d, `${jrTxt(d)}<div class="of-bar ac-pot"><i style="width:${Math.round((DATA.overall(d.stats) / Math.max(1, d.pot || 90)) * 100)}%"></i></div><div class="of-act"><button class="btn ghost ${ss.fp1 === d.id ? 'on' : ''}" data-acfp="${d.id}">${ss.fp1 === d.id ? '✓ Rueda en los libres' : 'Rodar en los libres'}</button><button class="btn ghost ${ss.reserve === d.id ? 'on' : ''}" data-acres="${d.id}" title="Corre si uno de los tuyos no puede (con la superlicencia)">${ss.reserve === d.id ? '✓ Reserva' : '🦺 Hacer reserva'}</button>${d.benched || slOf(d) >= SL_NEED ? mine.map((m) => `<button class="btn ghost" data-acbench="${d.id}" data-out="${m.id}" title="${esc(m.name)} pasa a reserva (sigue en el equipo)">Subir · ${esc(m.short)} a reserva</button><button class="btn ghost" data-acup="${d.id}" data-out="${m.id}" title="${esc(m.name)} queda libre">Subir · despedir a ${esc(m.short)}</button>`).join('') : `<span class="muted">Le faltan ${SL_NEED - slOf(d)} puntos de superlicencia para la F1</span>`}<button class="btn ghost" data-acrel="${d.id}">Dejar ir</button></div>`)).join('')}</div>` : '<div class="muted">Tu cantera está vacía.</div>'}
+      ${A.length ? `<div class="of-list">${A.map((d) => drvCard(d, `${jrTxt(d)}<div class="of-bar ac-pot"><i style="width:${Math.round((DATA.overall(d.stats) / Math.max(1, d.pot || 90)) * 100)}%"></i></div><div class="of-act"><button class="btn ghost ${ss.fp1 === d.id ? 'on' : ''}" data-acfp="${d.id}">${ss.fp1 === d.id ? '✓ Rueda en los libres' : 'Rodar en los libres'}</button><button class="btn ghost ${ss.reserve === d.id ? 'on' : ''}" data-acres="${d.id}" title="Corre si uno de los tuyos no puede (con la superlicencia)">${ss.reserve === d.id ? '✓ Reserva' : '🦺 Hacer reserva'}</button>${d.benched || slOf(d) >= SL_NEED ? mine.map((m) => `<button class="btn ghost" data-acbench="${d.id}" data-out="${m.id}" title="${esc(m.name)} pasa a reserva (sigue en el equipo)">Subir · ${esc(m.short)} a reserva</button><button class="btn ghost" data-acup="${d.id}" data-out="${m.id}" title="${esc(m.name)} queda libre">Subir · despedir a ${esc(m.short)}</button>`).join('') : `<span class="muted">Le faltan ${SL_NEED - slOf(d)} puntos de superlicencia para la F1</span>`}${sellableRes(d) ? `<button class="btn ghost" data-sell="${d.id}">💰 Vender${d.forSale ? ' · 📢' : ''}</button>` : ''}<button class="btn ghost" data-acrel="${d.id}">Dejar ir</button></div>`)).join('')}</div>` : '<div class="muted">Tu cantera está vacía.</div>'}
       ${A.length && !A.some((d) => d.id === ss.reserve) ? '<div class="note">Sin reserva: si uno de los tuyos no puede correr, entra el mejor piloto libre.</div>' : ''}
       <h3>Jóvenes en el mercado</h3>
       <div class="of-list">${cands.map((d) => drvCard(d, `<div class="of-act"><button class="btn ghost" data-acsign="${d.id}" ${A.length >= ACAD_MAX || acadFee(d) > b ? 'disabled' : ''}>A la cantera · ${money(acadFee(d))}</button></div>`)).join('') || '<div class="muted">No hay jóvenes libres ahora mismo.</div>'}</div>`;
@@ -18450,7 +18533,7 @@ function showOffice() {
   else if (tab === 'muro') sec = `<h3>Tu jefe de estrategia</h3><div class="of-list">${tm.jefe ? jefeCard(tm.jefe) : '<div class="muted">Sin jefe de estrategia.</div>'}</div>
     <h3>Estrategas libres</h3><div class="of-list">${(ss.staffPool || []).map((j, i) => jefeCard(j, `<div class="of-act"><button class="btn ghost" data-jefe="${i}" ${jefeFee(j) > b ? 'disabled' : ''}>Fichar · ${money(jefeFee(j))}</button></div>`)).join('') || '<div class="muted">No hay estrategas libres ahora mismo.</div>'}</div>
     <div class="note">Los estrategas legendarios (Brawn, Newey…) están en la pestaña Leyendas.</div>`;
-  else if (tab === 'mercado') sec = `${offers.map((o) => { const d = DATA.DRIVERS.find((x) => x.id === o.driver), t = teamById(o.team); return d && t ? `<div class="of-card offer"><b>📨 ${esc(t.name)} ofrece ${money(o.amount)} por ${esc(d.name)}</b><div class="muted" style="font-size:12px">Si aceptas, ${esc(t.name)} te manda a su peor piloto para el asiento. La oferta caduca en ${Math.max(1, o.until - S.champ.races.length)} carrera(s).</div><div class="of-act">${o.counter ? `<span class="muted">Les has pedido ${money(o.ask)}: contestan tras la próxima carrera</span>` : `<button class="btn ghost" data-offer="${o.driver}|1">Aceptar</button><button class="btn ghost" data-offer="${o.driver}|2" title="Pedir un 25 % más: pueden aceptar o retirarse">Pedir ${money(Math.round(o.amount * 1.25 * 10) / 10)}</button><button class="btn ghost" data-offer="${o.driver}|0">Rechazar</button>`}</div></div>` : ''; }).join('')}
+  else if (tab === 'mercado') sec = `${offers.map((o) => { const d = myOfferDrv(o.driver, tm.id), t = teamById(o.team); return d && t ? `<div class="of-card offer"><b>📨 ${esc(t.name)} ofrece ${money(o.amount)} por ${esc(d.name)}</b><div class="muted" style="font-size:12px">Si aceptas, ${esc(t.name)} te manda a su peor piloto para el asiento. La oferta caduca en ${Math.max(1, o.until - S.champ.races.length)} carrera(s).</div><div class="of-act">${o.counter ? `<span class="muted">Les has pedido ${money(o.ask)}: contestan tras la próxima carrera</span>` : `<button class="btn ghost" data-offer="${o.driver}|1">Aceptar</button><button class="btn ghost" data-offer="${o.driver}|2" title="Pedir un 25 % más: pueden aceptar o retirarse">Pedir ${money(Math.round(o.amount * 1.25 * 10) / 10)}</button><button class="btn ghost" data-offer="${o.driver}|0">Rechazar</button>`}</div></div>` : ''; }).join('')}
     <div class="note">Ordenados por media. Los buenos piden más para venir a un equipo flojo y algunas estrellas ni se lo plantean. El nuevo ocupa el asiento del piloto que elijas y el otro pasa al mercado.</div>
     <div class="of-list">${ss.pool.map((d, i) => [d, i]).sort((a, c) => DATA.overall(c[0].stats) - DATA.overall(a[0].stats)).map(([d, i]) => { const dm = demand(d, tm); return drvCard(d, dm.refuse ? '<div class="of-act"><span class="muted">🙅 No quiere venir a un equipo de la mitad baja</span></div>' : `<div class="of-act">${mine.map((m) => `<button class="btn ghost" data-sign="${i}" data-out="${m.id}" ${dm.fee > b ? 'disabled' : ''}>Por ${esc(m.short)} · ${money(dm.fee)}</button>`).join('')}${dm.k > 1.05 ? '<span class="muted" style="font-size:11px">pide más por venir a un equipo flojo</span>' : ''}</div>`); }).join('')}</div>`;
   else if (tab === 'rivales') sec = rivalHTML(tm, b, mine, drvCard); // v1.24
@@ -18488,7 +18571,7 @@ function showOffice() {
     pendDrop('offer', id);
     if (yes === '2') { o.counter = true; o.ask = Math.round(o.amount * 1.25 * 10) / 10; o.counterAt = S.champ.races.length; o.until = Math.max(o.until, S.champ.races.length + 2); S.ofNote = `Les pides ${money(o.ask)}: contestarán tras la próxima carrera`; await saveAll(); showOffice(); return; }
     if (yes === '1') { const rep = acceptOffer(o); S.ofNote = `💰 Vendido por ${money(o.amount)}${rep ? '. ' + rep.name + ' ocupa su asiento' : ''}`; }
-    else { ss.offers = ss.offers.filter((q) => q !== o); const d = DATA.DRIVERS.find((q) => q.id === id); if (d) d.moral = clampN((d.moral ?? 70) - 4, 15, 100); }
+    else { ss.offers = ss.offers.filter((q) => q !== o); const d = drvById(id); if (d) d.moral = clampN((d.moral ?? 70) - 4, 15, 100); }
     await saveRoster(); await saveAll(); afterTeamsChange(); showOffice();
   }));
   $$('#mbox [data-acsign]').forEach((x) => (x.onclick = async () => { const d = ss.pool.find((q) => q.id === x.dataset.acsign); if (!d || acad().length >= ACAD_MAX || acadFee(d) > ss.budgets[tm.id]) return; ss.budgets[tm.id] -= acadFee(d); ss.pool = ss.pool.filter((q) => q !== d); d.team = null; acad().push(d); flash(`${d.name.toUpperCase()} A LA CANTERA`, 1200); await saveAll(); showOffice(); }));
@@ -18499,7 +18582,7 @@ function showOffice() {
   $$('#mbox [data-engneg]').forEach((x) => (x.onclick = () => { S.engNeg = null; showEngNeg(x.dataset.engneg); }));
   $$('#mbox [data-engown]').forEach((x) => (x.onclick = async () => { const e = engOf(tm.id); if (!e || e.works || ENG_OWN.cost > ss.budgets[tm.id]) return; if (!confirm(`¿Empezar tu propio motor? Cuesta ${money(ENG_OWN.cost)} ahora y lo usarás desde ${ss.year + 1} durante al menos ${ENG_OWN.minYrs} temporadas.`)) return; ss.budgets[tm.id] -= ENG_OWN.cost; e.next = { sup: 'propio', fee: 0, until: ss.year + ENG_OWN.minYrs }; flash('PROGRAMA DE MOTOR PROPIO EN MARCHA', 1600); await saveAll(); showOffice(); }));
   $$('#mbox [data-reneg]').forEach((x) => (x.onclick = () => { const d = DATA.DRIVERS.find((y) => y.id === x.dataset.reneg); if (d) { S.neg = null; showNegotiate(d, 'reneg'); } }));
-  $$('#mbox [data-sell]').forEach((x) => (x.onclick = () => { const d = DATA.DRIVERS.find((y) => y.id === x.dataset.sell); if (d) { S.sellPick = null; showSell(d); } }));
+  $$('#mbox [data-sell]').forEach((x) => (x.onclick = () => { const d = DATA.DRIVERS.find((y) => y.id === x.dataset.sell) || acad().find((y) => y.id === x.dataset.sell); if (d) { S.sellPick = null; showSell(d); } }));
   $$('#mbox [data-bench]').forEach((x) => (x.onclick = async () => { const st = DATA.DRIVERS.find((y) => y.id === x.dataset.bench), R = acad().find((q) => q.id === ss.reserve); if (!st || !R) return; if (benchSwap(tm, st, R)) { flash(`${st.short} PASA A RESERVA · SUBE ${(R.short || R.name).toUpperCase()}`, 1800); await saveRoster(); await saveAll(); afterTeamsChange(); showOffice(); } }));
   $$('#mbox [data-acbench]').forEach((x) => (x.onclick = async () => { const R = acad().find((q) => q.id === x.dataset.acbench), st = DATA.DRIVERS.find((y) => y.id === x.dataset.out); if (!st || !R) return; if (benchSwap(tm, st, R)) { flash(`${st.short} PASA A RESERVA · SUBE ${(R.short || R.name).toUpperCase()}`, 1800); await saveRoster(); await saveAll(); afterTeamsChange(); showOffice(); } }));
   $$('#mbox [data-acup]').forEach((x) => (x.onclick = async () => {
