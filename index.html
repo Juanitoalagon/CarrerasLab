@@ -1430,12 +1430,23 @@ body.focus #hudBtns #hHlQ.on,body.focus #hudBtns #hMine.on{background:#2a3a55;co
 .sg-card blockquote{margin:8px 0 12px;padding:8px 12px;border-left:3px solid var(--tc);color:#dfe6ec;font-style:italic;background:#ffffff08;border-radius:0 8px 8px 0}
 .ng-row .pw-chips{flex-wrap:wrap;overflow:visible;white-space:normal;gap:6px} .ng-row .pw-chip{flex:0 0 auto}
 .ng-acts .btn:not(.ghost){background:var(--go);color:#0E2316;border-color:var(--go);font-weight:700}
+/* v1.28: mensajes de carrera arriba a la derecha (entre la barra de vueltas y la lista), más pequeños; avisos más discretos */
+body.focus #view #msgs{top:calc(52px + var(--sat,0px) + var(--topx,0px))!important;bottom:auto!important;left:var(--rcL,8px)!important;right:8px!important;max-width:none!important;align-items:flex-start;z-index:5}
+body.focus #view.rc-on #msgs{top:calc(96px + var(--sat,0px) + var(--topx,0px))!important}
+body.focus #view #msgs div{font-size:10.5px;padding:2px 7px;max-width:100%;white-space:normal;line-height:1.3}
+body.focus #flash{font-size:15px!important;top:calc(56px + var(--sat,0px))!important;padding:4px 18px!important;max-width:80%;text-align:center}
+#flash{font-size:20px}
+
+/* v1.28: ajuste fino con − y + */
+.su-rw{display:flex;align-items:center;gap:8px}.su-rw input{flex:1;min-width:0}
+.su-st{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,#444);background:rgba(255,255,255,.06);color:inherit;font:700 18px/1 var(--num,system-ui);cursor:pointer;touch-action:manipulation}
+.su-st:active{background:rgba(255,255,255,.18)}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.27 · FASE 27</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.28 · FASE 28</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -2810,7 +2821,8 @@ class Race {
     c.secT0 = t; c.secBad = false;
     if (!(st > 1)) return;
     c.secCol = c.secCol || ['', '', '']; c.secTime = c.secTime || [0, 0, 0]; c.secPB = c.secPB || [Infinity, Infinity, Infinity]; this.secBest = this.secBest || [Infinity, Infinity, Infinity];
-    if (k === 0) { c.secCol = ['', '', '']; } // empieza vuelta nueva de sectores
+    if (k === 0) { c.secCol = ['', '', '']; c.secClearAt = null; } // empieza vuelta nueva de sectores
+    if (k === 2) c.secClearAt = t + 1.5; // (v1.28: al pasar por meta se borran enseguida)
     c.secTime[k] = st;
     if (bad) { c.secCol[k] = 'x'; return; }
     const pb = st < c.secPB[k]; if (pb) c.secPB[k] = st;
@@ -3207,7 +3219,7 @@ class Race {
       const pushing = b.mode === 'attack' && b.target === a.id;
       const faster = lapK > 0.25 || tyreK > 0.6 || (pushing && (lapK > 0 || tyreK > 0.2));
       b.mateStuckT = faster ? (b.mateStuckT || 0) + 1 : Math.max(0, (b.mateStuckT || 0) - 2);
-      if (b.mateStuckT < (par ? 8 : 18)) continue;
+      if (b.mateStuckT < (par || a.p.tr.has('equipo') ? 8 : 18)) continue; // (v1.28: el jugador de equipo deja pasar antes)
       if (this.o.mgrTeam === tid && !par) { b.fasterThanMate = true; continue; }
       a.letPass = true; a.swapT = b.swapT = t; b.mateStuckT = 0; a.mateHoldUntil = t + (par ? 40 : 90);
       a.teamOrders = (a.teamOrders || 0) + 1;
@@ -3223,7 +3235,7 @@ class Race {
       if (q.kind === 'fuera') {
         // echar a otro de la pista: sanción si le ha costado la posición o se ha ido a la grava; si no, advertencia
         if (v.pos > q.pos || v.spin || v.recover || v.dnf) this.penalize(b, 2, 'echar a otro coche fuera de la pista', v);
-        else { b.warns = (b.warns || 0) + 1; if (b.warns >= 2) { b.warns = 0; this.penalize(b, 2, 'conducción peligrosa (segunda advertencia)', v); } else this.ev({ type: 'advertencia', car: b.id, victim: v.id }); }
+        else { b.warns = (b.warns || 0) + (b.p.tr.has('polemico') ? 2 : 1); if (b.warns >= 2) { b.warns = 0; this.penalize(b, 2, 'conducción peligrosa (segunda advertencia)', v); } else this.ev({ type: 'advertencia', car: b.id, victim: v.id }); }
         return false;
       }
       const out = !!v.dnf && v.dnf.reason !== 'avería de motor';
@@ -3232,7 +3244,7 @@ class Race {
       else if (hurt) this.penalize(b, 5, 'provocar una colisión', v); // (antes 2 s)
       else if (q.sev > 0.25) {
         // toque sin consecuencias: advertencia (bandera blanca y negra); a la segunda, sanción
-        b.warns = (b.warns || 0) + 1;
+        b.warns = (b.warns || 0) + (b.p.tr.has('polemico') ? 2 : 1); // (v1.28: al polémico no le pasan una)
         if (b.warns >= 2) { b.warns = 0; this.penalize(b, 2, 'conducción peligrosa (segunda advertencia)', v); }
         else this.ev({ type: 'advertencia', car: b.id, victim: v.id });
       } else this.ev({ type: 'sin_sancion', car: b.id, victim: v.id });
@@ -3702,7 +3714,12 @@ class Race {
         }
         c.dLane = best;
       }
-      if (c.mode === 'start' && sinceLaunch > (KN ? 4.2 + 1.4 * KN.glob.st1 : 4.2) + (c.id % 3) * 0.4) { c.mode = 'normal'; c.wT = 1; }
+      // v1.28: en paralelo (cada uno en su hueco) hasta la frenada de la primera curva; ahí se ordenan. Antes, a los ~4 s
+      // todos volvían a la trazada y se ponían en fila aunque quedara media recta
+      if (c.mode === 'start' && sinceLaunch > (KN ? 4.2 + 1.4 * KN.glob.st1 : 4.2) + (c.id % 3) * 0.4) {
+        const cr1 = T.corners[T.nextCorner[idx]], tb1 = cr1 ? mod(cr1.brake - idx, N) * ds : 0;
+        if (!cr1 || tb1 < Math.max(140, c.v * 3.2) || tb1 > N * ds * 0.6 || sinceLaunch > 16 || c.lapsDone > 0) { c.mode = 'normal'; c.wT = 1; }
+      }
       if (c.mode !== 'normal' && c.mode !== 'start' && c.modeCorner >= 0) {
         const cr = T.corners[c.modeCorner];
         const past = mod(idx - cr.apex, N);
@@ -3897,6 +3914,7 @@ class Race {
       if (p.tr.size) {
         if (p.tr.has('clasif') && (this.o.flying || (this.quali && c.qState === 'fly'))) g *= 1.012;
         if (p.tr.has('final') && !this.quali && c.lapsDone + 2 >= this.o.laps) g *= 1.008;
+        if (p.tr.has('vr') && !this.quali && !this.o.flying && c.wear < 0.4 && c.lapsDone >= this.o.laps * 0.5 && !this.sc && !this.vsc) g *= 1.007; // v1.28: a por la vuelta rápida
         if (p.tr.has('reinicio') && this.greenT !== undefined && t - this.greenT < 25) g *= 1.012;
         if (p.tr.has('frenada')) b *= 1.03;
       }
@@ -4460,6 +4478,7 @@ class Race {
         if (c.kn && c.kn.sC[idx] && !(this.quali || (this.o.flying && !this.o.raceLike))) wr *= 1 - 0.45 * c.kn.sC[idx]; // v1.21: cuidándolas en esta curva
         if (!cpd.dry) wr *= 1 + 6 * Math.max(0, 0.3 - wet);
         if (c.tT > 1.08) wr *= 1 + 1.6 * (c.tT - 1.08);
+        if (p.tr.has('gomas')) wr *= 0.9; // v1.28: gestor de gomas
         if (c.flat > 0.05) { wr *= 1 + 1.8 * c.flat; if (c.flat > 0.4) c.flat = Math.min(1, c.flat + dist * 0.00004); } // v1.26: el plano se come la goma y va a peor
         c.wear = Math.min(1.1, c.wear + dist * wr);
         { const s3 = Math.floor((3 * mod(c.sTot, T.L)) / T.L); if (s3 !== c.sec3) { this.sectorDone(c, s3, t); c.sec3 = s3; c.wearLine = c.wear; } } // v1.16: el desgaste que se ve se actualiza cada tercio de vuelta
@@ -6155,7 +6174,17 @@ const TRAITS = {
   frenada: { name: 'Frenada tardía', icon: '🛑', good: true, desc: 'Frena más tarde que nadie, aunque a veces se pasa.' },
   kamikaze: { name: 'Kamikaze', icon: '💥', good: false, desc: 'Ataca siempre y se toca mucho con los demás.' },
   trafico: { name: 'Odia el tráfico', icon: '🌫', good: false, desc: 'Pierde más en el aire sucio de otro coche.' },
+  // v1.28
+  vr: { name: 'Cazador de vueltas rápidas', icon: '🟣', good: true, desc: 'En la segunda mitad de la carrera, con gomas en buen estado, aprieta a por la vuelta rápida.' },
+  equipo: { name: 'Jugador de equipo', icon: '🤝', good: true, desc: 'Deja pasar al compañero antes y sin enfadarse.' },
+  mediatico: { name: 'Imán de patrocinadores', icon: '💼', good: true, desc: 'Atrae patrocinio: el equipo cobra más de sus patrocinadores.' },
+  gomas: { name: 'Gestor de gomas', icon: '🛞', good: true, desc: 'Gasta un 10 % menos los neumáticos.' },
+  mentor: { name: 'Mentor', icon: '🧑‍🏫', good: true, desc: 'Su compañero joven y la cantera del equipo mejoran más deprisa.' },
+  temperamental: { name: 'Temperamental', icon: '😤', good: false, desc: 'Su ánimo sube y baja mucho más con los resultados.' },
+  polemico: { name: 'Polémico', icon: '⚠', good: false, desc: 'Los comisarios no le pasan una: más sanciones.' },
 };
+// v1.28: rasgos extra de algunas leyendas (por lo que fueron)
+const LEGEND_EXTRA = { lg_senna: ['mediatico'], lg_schumacher: ['vr'], lg_prost: ['gomas'], lg_lauda: ['gomas'], lg_hamilton20: ['vr', 'gomas'], lg_alonso06: ['mentor'], lg_button: ['gomas'], lg_raikkonen: ['vr'], lg_hunt: ['mediatico', 'temperamental'], lg_mansell: ['mediatico'], lg_fittipaldi: ['mentor'], lg_jvilleneuve: ['polemico'], lg_piquet: ['polemico'], lg_vettel: ['equipo'], lg_dhill: ['equipo'], lg_brabham: ['mentor'], lg_fangio: ['mentor'], lg_stewart: ['mediatico'], lg_verstappen23: ['vr'], lg_hakkinen: ['equipo'], lg_rosberg: ['gomas'], lg_gvilleneuve: ['mediatico'] };
 // ---------------- Rareza según las stats ----------------
 const RARITY = [
   { id: 'comun', name: 'Común', col: '#9aa0a8' },
@@ -6182,6 +6211,14 @@ function fixDriver(d) {
   if (st.lluvia === undefined) st.lluvia = tr.includes('lluvia') ? cl(90 + hash01(key, 1) * 8, 88, 99) : cl(0.45 * st.consistencia + 0.3 * st.frenada + 0.25 * st.ritmo + (hash01(key, 2) - 0.5) * 22 - 6, 40, 95);
   if (st.presion === undefined) st.presion = tr.includes('frio') ? cl(91 + hash01(key, 3) * 7, 90, 99) : tr.includes('nervioso') ? cl(40 + hash01(key, 3) * 10, 35, 55) : cl(0.55 * st.consistencia + 22 + ((d.age || 25) - 26) * 0.9 + (hash01(key, 4) - 0.5) * 16, 40, 95);
   if (tr.some((t) => OLD_TRAITS.includes(t))) d.rasgos = tr.filter((t) => !OLD_TRAITS.includes(t));
+  // v1.28: los pilotos que ya existían también pueden tener alguno de los rasgos nuevos (según su perfil, una sola vez)
+  if (!d.tr128 && !d.legend) {
+    d.tr128 = 1; const rs = d.rasgos;
+    if (rs.length < 2 && hash01(key, 28) < 0.3) {
+      const o = (st.ritmo ?? 70) >= 88 && (st.consistencia ?? 70) >= 85 ? 'gomas' : (d.age || 25) >= 32 && (st.companerismo ?? 50) >= 70 ? 'mentor' : (st.companerismo ?? 50) >= 75 ? 'equipo' : (st.agresividad ?? 60) >= 85 ? (hash01(key, 29) < 0.5 ? 'polemico' : 'temperamental') : (st.rapidas ?? 70) >= 90 ? 'vr' : hash01(key, 30) < 0.25 ? 'mediatico' : null;
+      if (o && !rs.includes(o)) rs.push(o);
+    }
+  }
   // v1.5: el ritmo se reparte en curvas rápidas y lentas (la media sigue siendo su ritmo; frenar bien ayuda en las lentas)
   if (st.rapidas === undefined || st.lentas === undefined) {
     const r0 = st.ritmo ?? 80;
@@ -6274,7 +6311,7 @@ function makeDriver(opts) {
   stats.sucio = Math.max(8, Math.min(95, Math.round(0.5 * stats.agresividad - 0.3 * (stats.companerismo - 50) + 18 + (r() - 0.5) * 36)));
   syncStats({ stats });
   // rasgos: las leyendas casi siempre tienen uno bueno; los comunes a veces uno malo
-  const goods = Object.keys(TRAITS).filter((k) => TRAITS[k].good), bads = Object.keys(TRAITS).filter((k) => !TRAITS[k].good);
+  const RARE = ['mentor', 'mediatico'], goods = Object.keys(TRAITS).filter((k) => TRAITS[k].good && (!RARE.includes(k) || tier >= 2)), bads = Object.keys(TRAITS).filter((k) => !TRAITS[k].good);
   const rasgos = [];
   const nGood = tier === 3 ? 1 + (r() < 0.5 ? 1 : 0) : tier === 2 ? (r() < 0.75 ? 1 : 0) : tier === 1 ? (r() < 0.4 ? 1 : 0) : (r() < 0.15 ? 1 : 0);
   for (let k = 0; k < nGood; k++) { const t = pick(goods); if (!rasgos.includes(t)) rasgos.push(t); }
@@ -6369,7 +6406,7 @@ const LEGEND_ROWS = [
   ['hamilton20', 'Lewis Hamilton (2020)', 'HAM', 44, 'GB', 35, '2020 · Mercedes', '20', ['clasif'], [98, 97, 96, 97, 70, 96, 94, 98, 97, 72, 96, 35, 93], [7, 105, 104], 'Siete títulos y récords de todo', 'hamilton'],
   ['verstappen23', 'Max Verstappen (2023)', 'VER', 1, 'NL', 26, '2023 · Red Bull', '20', ['remontador', 'final'], [98, 98, 97, 97, 85, 97, 96, 98, 98, 45, 96, 65, 94], [4, 71, 48], 'Dominio absoluto', 'verstappen'],
 ];
-const LEGENDS = LEGEND_ROWS.map(([id, name, short, num, nat, age, prime, era, rasgos, st, rec, perfil, unlock]) => ({ id: 'lg_' + id, name, short, num, nat, age, prime, era, rasgos, stats: mkStats(st), real: { titles: rec[0], wins: rec[1], poles: rec[2] }, perfil, unlock, legend: true }));
+const LEGENDS = LEGEND_ROWS.map(([id, name, short, num, nat, age, prime, era, rasgos, st, rec, perfil, unlock]) => ({ id: 'lg_' + id, name, short, num, nat, age, prime, era, rasgos: rasgos.concat((LEGEND_EXTRA['lg_' + id] || []).filter((t) => !rasgos.includes(t))), stats: mkStats(st), real: { titles: rec[0], wins: rec[1], poles: rec[2] }, perfil, unlock, legend: true }));
 // versión leyenda de los que siguen en activo: cuando corre la leyenda, no corre la actual
 const LEGEND_OF = { lg_alonso06: 'f1_alonso', lg_hamilton20: 'f1_hamilton', lg_verstappen23: 'f1_verstappen' };
 // reservas, promesas y recién retirados (no campeones): siempre en el mercado de la temporada
@@ -8467,7 +8504,8 @@ const MAINCTX = ctx;
 let VW = 800, VH = 600, DPR = 1;
 function resize() {
   const r = cv.getBoundingClientRect();
-  DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1) * (typeof PERF !== 'undefined' ? PERF.scale : 1));
+  const qMax = S && S.settings && S.settings.quality === 'alta' ? 3 : S && S.settings && S.settings.quality === 'ahorro' ? 1.25 : 2; // v1.28: calidad
+  DPR = Math.max(1, Math.min(qMax, window.devicePixelRatio || 1) * (typeof PERF !== 'undefined' ? PERF.scale : 1));
   VW = r.width; VH = r.height;
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
   if (typeof GLR !== 'undefined' && GLR.cv) { GLR.cv.width = cv.width; GLR.cv.height = cv.height; }
@@ -8540,10 +8578,14 @@ function camStep(dt) {
   if (c.mode === 'seguir' && S.race && S.sel !== null && S.race.cars[S.sel]) {
     const car = S.race.cars[S.sel];
     const p = carPose(car);
-    const lead = Math.min(40, 120 / c.z), lk = car.v * 0.25 * Math.min(1, lead / 10);
-    const lx = Math.cos(p.a) * lk, ly = Math.sin(p.a) * lk;
+    // v1.28: el «mirar hacia delante» usa un rumbo y una velocidad suavizados (en las curvas ya no da tirones)
+    const ex = (k) => 1 - Math.exp(-dt * k);
+    if (c.lockId !== S.sel || c.hA === undefined || !isFinite(c.hA)) { c.hA = p.a; c.vS = car.v; }
+    c.hA += SIM.wrapA(p.a - c.hA) * ex(2.4); c.vS += (car.v - c.vS) * ex(1.8);
+    const lead = Math.min(40, 120 / c.z), lk = c.vS * 0.25 * Math.min(1, lead / 10);
+    const lx = Math.cos(c.hA) * lk, ly = Math.sin(c.hA) * lk;
     if (c.lockId !== S.sel || c.offX === undefined || !isFinite(c.offX)) { c.lockId = S.sel; c.offX = c.x - p.x; c.offY = c.y - p.y; }
-    const kk = Math.min(1, dt * (Math.hypot(c.offX - lx, c.offY - ly) > 60 ? 3.5 : 2.2));
+    const kk = ex(Math.hypot(c.offX - lx, c.offY - ly) > 60 ? 3.5 : 2.0);
     c.offX += (lx - c.offX) * kk; c.offY += (ly - c.offY) * kk;
     c.tx = p.x + lx; c.ty = p.y + ly;
     c.x = p.x + c.offX; c.y = p.y + c.offY; locked = true;
@@ -8554,9 +8596,9 @@ function camStep(dt) {
     else { const p = SIM.poseAt(S.T, sc.sTot, sc.d || 0); c.tx = p.x; c.ty = p.y; }
   }
   if (c.mode !== 'libre') {
-    const k = Math.min(1, dt * 5);
+    const k = 1 - Math.exp(-dt * 5);
     if (!locked) { c.x += (c.tx - c.x) * k; c.y += (c.ty - c.y) * k; }
-    c.z += (c.tz - c.z) * Math.min(1, dt * 4);
+    if (!(c.z > 0) || !(c.tz > 0)) c.z = c.tz > 0 ? c.tz : 1; else c.z *= Math.exp(Math.log(c.tz / c.z) * (1 - Math.exp(-dt * 4))); // (v1.28: zoom suave en escala logarítmica)
   }
   if (c.trot !== undefined && c.rot !== c.trot) {
     const dr = c.trot - (c.rot || 0);
@@ -8685,7 +8727,8 @@ function orInfo(r, c, ia) {
   const f = (x) => x.toFixed(1).replace('.', ',');
   const last = c.last ? fmtLap(c.last) : '–:––.–––';
   // v1.25: línea corta y siempre del mismo tamaño: vuelta · sectores · dónde saldría si para · aviso
-  const sc = (c.secCol || ['', '', '']).map((k, i) => `<i class="sc-${k || 'n'}" title="Sector ${i + 1}${c.secTime && c.secTime[i] ? ': ' + f(c.secTime[i]) + ' s' : ''}"></i>`).join('');
+  const cols = c.secClearAt && r.t > c.secClearAt ? ['', '', ''] : c.secCol || ['', '', '']; // v1.28: al pasar por meta se borran
+  const sc = cols.map((k, i) => `<i class="sc-${k || 'n'}" title="Sector ${i + 1}${c.secTime && c.secTime[i] ? ': ' + f(c.secTime[i]) + ' s' : ''}"></i>`).join('');
   const pv = r.pitPreview(c), left = r.o.laps - c.lapsDone - 1;
   let pit = '', tip = '';
   if (left >= 1) {
@@ -9642,6 +9685,9 @@ function glInit() {
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('enlace');
     GLR.gl = gl; GLR.cv = c; GLR.prog = pr; GLR.buf = gl.createBuffer();
+    // v1.28: el lienzo de WebGL va debajo del normal (que es transparente): antes se copiaba entero en cada fotograma,
+    // y esa copia era lo que más tiempo se llevaba al dibujar
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none'; if (cv.parentNode) cv.parentNode.insertBefore(c, cv);
     GLR.loc = { p: gl.getAttribLocation(pr, 'p'), t: gl.getAttribLocation(pr, 't'), m0: gl.getUniformLocation(pr, 'm0'), m1: gl.getUniformLocation(pr, 'm1'), sz: gl.getUniformLocation(pr, 'sz') };
     GLR.v2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
     c.width = cv.width; c.height = cv.height;
@@ -9776,8 +9822,8 @@ function draw() {
   const vb0 = viewBox(), rot0 = camRot();
   const gl = glDraw(sc, z, vx0, vx1, vy0, vy1, vb0, rot0);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (gl) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(GLR.cv, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
-  else { ctx.fillStyle = sc.env.ground; ctx.fillRect(0, 0, VW, VH); }
+  if (gl) { if (!GLR.shown) { GLR.cv.style.display = 'block'; GLR.shown = true; } ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  else { if (GLR.shown && ctx === MAINCTX) { GLR.cv.style.display = 'none'; GLR.shown = false; } ctx.fillStyle = sc.env.ground; ctx.fillRect(0, 0, VW, VH); }
   {
     const co = Math.cos(rot0) * DPR * z, si = Math.sin(rot0) * DPR * z;
     ctx.setTransform(co, si, -si, co, DPR * vb0.cx - co * S.cam.x + si * S.cam.y, DPR * vb0.cy - si * S.cam.x - co * S.cam.y);
@@ -11083,7 +11129,9 @@ const RC_TYPES = new Set(['amarilla', 'sc', 'vsc', 'vsc_fin', 'verde', 'roja', '
 function renderRc() {
   const el = $('#rcMsg'); if (!el) return;
   const rc = S.rc, life = 5500 / Math.max(1, Math.sqrt(S.speed || 1));
-  if (!rc || performance.now() - rc.t > life) { el.className = ''; el.textContent = ''; return; }
+  const on = !!(rc && performance.now() - rc.t <= life);
+  const V = $('#view'); if (V && V._rcOn !== on) { V._rcOn = on; V.classList.toggle('rc-on', on); } // v1.28: los mensajes van debajo
+  if (!on) { el.className = ''; el.textContent = ''; return; }
   el.className = 'on ' + (rc.cls || ''); el.textContent = rc.txt;
 }
 function renderMsgs() {
@@ -11288,6 +11336,7 @@ function showPreRace() {
       <div class="row"><span class="k">Celebración en el podio al acabar</span><div class="seg"><button class="btn ${st.celebrate !== false ? 'on' : ''}" data-celeb="1">🍾 Sí</button><button class="btn ${st.celebrate === false ? 'on' : ''}" data-celeb="0">No</button></div></div>
       <div class="row"><span class="k">Repeticiones de lo importante (con la cámara 🎬 cerrada)</span><div class="seg"><button class="btn ${st.autoRep !== false ? 'on' : ''}" data-autorep="1">Saltan solas</button><button class="btn ${st.autoRep === false ? 'on' : ''}" data-autorep="0">No</button></div></div>
       <div class="row"><span class="k">Pantalla</span><div class="seg"><button class="btn ${st.gl ? '' : 'on'}" data-gl="0">Normal</button><button class="btn ${st.gl ? 'on' : ''}" data-gl="1">🎮 WebGL (recomendado)</button></div><button class="btn ghost ${st.perfBox ? 'on' : ''}" id="mPerf">📊 Contador</button></div>
+      <div class="row"><span class="k">Calidad</span><div class="seg">${[['alta', '✨ Alta'], ['normal', 'Normal'], ['ahorro', '🔋 Ahorro (30 fps)']].map(([k, l]) => `<button class="btn ${(st.quality || 'normal') === k ? 'on' : ''}" data-qual="${k}">${l}</button>`).join('')}</div></div>
       <div class="note">${GLR.failed ? 'Este aparato no tiene WebGL: se usa el dibujo normal.' : 'WebGL dibuja con la tarjeta gráfica: más fluido. Si ves algo raro, vuelve a «Normal».'}</div>
       <div class="row"><span class="k">Guardado</span><div id="mStore" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px"></div></div>
       <div class="row"><span class="k">Pasar a otro aparato</span><button class="btn ghost" id="mCloud">☁ Partidas en la nube</button><button class="btn ghost" id="mExport">📦 Exportar todo</button><button class="btn ghost" id="mImport">📥 Importar</button></div>`)}
@@ -11303,12 +11352,16 @@ function showPreRace() {
   }));
   if (suT) {
     const sid = PT.id || S.trackId, sl = sprintNext() ? sprintLaps() : st.laps;
-    const upd = () => { $('#suFeel').innerHTML = setupFeelHTML(PT, sid, sl); const t = setupTileTxt(PT, sid, sl); $('#suTileB').textContent = t.b; $('#suTileE').textContent = t.em; $('#suAv').textContent = Math.round(S.setup.a); $('#suUv').textContent = Math.round(S.setup.u); };
+    const upd = () => { $('#suFeel').innerHTML = setupFeelHTML(PT, sid, sl); const t = setupTileTxt(PT, sid, sl); $('#suTileB').textContent = t.b; $('#suTileE').textContent = t.em; $('#suAv').textContent = suFmt(S.setup.a); $('#suUv').textContent = suFmt(S.setup.u); };
     const setP = (p) => { Object.assign(S.setup, { preset: p.id, a: p.a, u: p.u }); $('#suA').value = p.a; $('#suU').value = p.u; $$('#mbox [data-supre]').forEach((x) => x.classList.toggle('on', x.dataset.supre === p.id)); upd(); };
     $$('#mbox [data-supre]').forEach((b) => (b.onclick = () => setP(SETUP_PRESETS.find((p) => p.id === b.dataset.supre))));
     $('#suA').oninput = (e) => { S.setup.a = +e.target.value; S.setup.preset = null; $$('#mbox [data-supre]').forEach((x) => x.classList.remove('on')); upd(); };
     $('#suU').oninput = (e) => { S.setup.u = +e.target.value; S.setup.preset = null; $$('#mbox [data-supre]').forEach((x) => x.classList.remove('on')); upd(); };
     $('#suReset').onclick = () => setP(S.setup.best);
+    $$('#mbox [data-sust]').forEach((b) => (b.onclick = () => {
+      const [k, d] = b.dataset.sust.split('|'), inp = $(k === 'a' ? '#suA' : '#suU'), v = Math.max(0, Math.min(100, Math.round((+inp.value + +d) * 2) / 2));
+      S.setup.a = +$('#suA').value; S.setup.u = +$('#suU').value; S.setup[k] = v; S.setup.preset = null; inp.value = v; $$('#mbox [data-supre]').forEach((x) => x.classList.remove('on')); upd();
+    }));
     upd();
   }
   shade.onclick = () => closeSheets(true);
@@ -11365,6 +11418,7 @@ function showPreRace() {
   $$('#mbox [data-mk]').forEach((b) => (b.onclick = () => { S.settings.marker = b.dataset.mk; $$('#mbox [data-mk]').forEach((x) => x.classList.toggle('on', x === b)); saveAll(); }));
   $$('#mbox [data-celeb]').forEach((b) => (b.onclick = () => { S.settings.celebrate = b.dataset.celeb === '1'; $$('#mbox [data-celeb]').forEach((x) => x.classList.toggle('on', x === b)); saveAll(); }));
   $$('#mbox [data-autorep]').forEach((b) => (b.onclick = () => { S.settings.autoRep = b.dataset.autorep === '1'; $$('#mbox [data-autorep]').forEach((x) => x.classList.toggle('on', x === b)); saveAll(); }));
+  $$('#mbox [data-qual]').forEach((b) => (b.onclick = () => { S.settings.quality = b.dataset.qual; saveAll(); resize(); $$('#mbox [data-qual]').forEach((x) => x.classList.toggle('on', x === b)); flash(b.textContent.toUpperCase(), 900); }));
   $$('#mbox [data-gl]').forEach((b) => (b.onclick = () => { S.settings.gl = b.dataset.gl === '1'; S.settings.glV = 3; glSet(S.settings.gl); $$('#mbox [data-gl]').forEach((x) => x.classList.toggle('on', x === b)); saveAll(); }));
   if ($('#mPerf')) $('#mPerf').onclick = () => { S.settings.perfBox = !S.settings.perfBox; $('#mPerf').classList.toggle('on', S.settings.perfBox); saveAll(); perfBox(); };
   $$('#mbox [data-eq]').forEach((b) => (b.onclick = () => { S.settings.equalCars = b.dataset.eq === '1'; $$('#mbox [data-eq]').forEach((x) => x.classList.toggle('on', x === b)); }));
@@ -12929,6 +12983,19 @@ function renderHud() {
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.28', items: [
+    '🏆 Las leyendas enseñan sus stats completas y tienen rasgos (también nuevos)',
+    '🧬 Rasgos nuevos: 🟣 vuelta rápida, 🤝 jugador de equipo, 💼 mediático, 🛞 cuida gomas, 🧑‍🏫 mentor, 😤 temperamental y ⚠ polémico. También salen en pilotos nuevos y en algunos actuales',
+    '🤝 Los equipos ya no echan tan fácil a pilotos buenos: miran la nota media de varias carreras y protegen a los cracks y campeones',
+    '💰 Tener pilotos buenos (y mediáticos) sube lo que pagan los patrocinadores',
+    '⏱ Los sectores de colores se borran al pasar por meta',
+    '💬 Los mensajes de carrera, más pequeños y a la derecha de la torre (debajo de la barra de vueltas). El aviso grande, más discreto',
+    '🎯 Fuera los retos en directo durante la carrera; se quedan los eventos de cada GP',
+    '🏁 Salidas: los coches van en paralelo hasta la primera curva, sin más toques',
+    '🎮 Más fluido: con WebGL el fondo ya no se copia en cada fotograma. Cámara más suave en curvas y al hacer zoom',
+    '✨ Ajuste nuevo de Calidad: Alta (más nítido), Normal o 🔋 Ahorro (30 fps, gasta menos batería)',
+    '🔧 Reglajes: botones − y + para afinar de medio en medio punto',
+  ] },
   { v: '1.27', items: [
     '🐛 Arreglado: al renovar, aunque le ofrecieras lo que pedía, a veces seguía pidiendo más (su ánimo se contaba dos veces y había azar). Ahora, si le das lo que pide, firma',
     '💬 Negociar es una conversación: él (o su representante, si es una estrella) contesta con su carácter y te explica lo que pide; tú respondes con una oferta completa o con «Aceptar su propuesta», «Partir la diferencia», «Insistir» o «Levantarse»',
@@ -13832,6 +13899,8 @@ function showLegends(back) {
     const on = legOn(l.unlock), du = (S.leg.duel || {})[l.id], pg = legProgress(l.unlock);
     return `<div class="lg-card ${on ? 'on' : ''}"><div class="lg-h"><span class="fl">${DATA.flagOf(l.nat)}</span><div><b>${esc(l.name)}</b><small>${esc(l.prime)} · media ${DATA.overall(l.stats)}</small></div><span class="lg-st">${on ? '✓' : '🔒'}</span></div>
       <div class="lg-p">${esc(l.perfil)}</div>
+      ${l.rasgos && l.rasgos.length ? `<div class="traits">${traitChips(l, true)}</div>` : ''}
+      ${statsDetails(l)}
       <div class="lg-r"><span><b>${l.real.titles}</b> ${l.real.titles === 1 ? 'título' : 'títulos'}</span><span><b>${l.real.wins}</b> victorias</span><span><b>${l.real.poles}</b> poles</span></div>
       <div class="lg-u ${on ? 'ok' : ''}">${on ? 'Desbloqueada' : 'Logro'}: ${esc(DATA.UNLOCKS[l.unlock])}${!on && pg ? ` <em>(${pg})</em>` : ''}</div>
       ${du && du.races ? `<div class="lg-d">Duelos de eras: ${du.races} carreras · ${du.wins} victorias · ${du.pods} podios</div>` : ''}</div>`;
@@ -14286,7 +14355,7 @@ function perfAdapt(dtMs, now) {
   PERF.limited = 0;
 }
 function frame(now) {
-  if (now - lastT < 12) { requestAnimationFrame(frame); return; }
+  if (now - lastT < (S.settings && S.settings.quality === 'ahorro' ? 30 : 12)) { requestAnimationFrame(frame); return; } // (v1.28: «ahorro», a 30 fps)
   perfAdapt(now - lastT, now);
   const rdt = Math.min(0.1, (now - lastT) / 1000);
   lastT = now;
@@ -15865,7 +15934,9 @@ function updateMoral(rec, news) {
     if (exp > 0) dm += clampN((exp - x.pos) * 0.5, -3, 4);
     if (x.points >= 15) dm += 2;
     if (x.dnf) dm -= 3;
-    if (x.teamOrders) dm -= 6 * x.teamOrders; // le han mandado dejar pasar al compañero
+    const trs = d.rasgos || [];
+    if (x.teamOrders) dm -= (trs.includes('equipo') ? 0 : 6) * x.teamOrders; // le han mandado dejar pasar al compañero (al jugador de equipo no le importa)
+    if (trs.includes('temperamental')) dm *= 1.7; // v1.28
     d.moral = clampN(Math.round(m0 + dm + (70 - m0) * 0.08), 15, 100);
     if (ss.manager && d.team === ss.manager) {
       if (m0 >= 40 && d.moral < 40) news.push(`😠 ${d.name} está descontento en el equipo`);
@@ -16587,7 +16658,8 @@ function afterSeasonRace(rec) {
     if (!d || d.legend) continue;
     const ov = DATA.overall(d.stats);
     if (d.pot === undefined) d.pot = Math.min(99, ov + (d.age < 24 ? 8 : d.age < 27 ? 3 : 0));
-    if (d.age < 26 && ov < d.pot && Math.random() < 0.35 * (0.75 + 0.5 * staffK(teamById(d.team), 'ingeniero')) * (1 + 0.08 * facLvl(d.team, 'sim'))) {
+    const mentor = DATA.DRIVERS.some((y) => y !== d && y.team === d.team && y.rasgos && y.rasgos.includes('mentor')); // v1.28
+    if (d.age < 26 && ov < d.pot && Math.random() < 0.35 * (0.75 + 0.5 * staffK(teamById(d.team), 'ingeniero')) * (1 + 0.08 * facLvl(d.team, 'sim')) * (mentor ? 1.35 : 1)) {
       const k = rpick(['rapidas', 'lentas', 'frenada', 'consistencia', 'adelantar', 'defender', 'lluvia', 'presion', 'energia', 'salidas', 'rapidas', 'lentas', 'consistencia', 'ritmo']);
       if (d.stats[k] < 99) { d.stats[k]++; DATA.syncStats(d); news.push(`📈 ${d.name} mejora su ${STATLBL[k]} (${d.stats[k]})`); }
     }
@@ -16797,12 +16869,16 @@ function liveMarket(rec, news) {
     if (cand && t) { (ss.rumors = ss.rumors || []).push({ driver: cand.id, team: t.id }); news.push(`🗞 Rumor: ${cand.name} podría fichar por ${t.name}`); }
   }
   // v1.12: despidos por rendimiento: muy por detrás de su compañero o hundido de moral
-  if (S.champ.races.length >= 4 && Math.random() < 0.14) {
-    const st = standings(), ptsOf = (d) => (st.drivers.find((x) => x.id === d.id) || { pts: 0 }).pts;
+  // v1.28: más raro y más justo: se mira la nota media de varias carreras (no los puntos, que dependen mucho de la suerte),
+  // los muy buenos o con títulos no se despiden por una mala racha y el que queda con contrato cuesta dinero
+  if (S.champ.races.length >= 5 && Math.random() < 0.08) {
+    const st = standings(), ptsOf = (d) => (st.drivers.find((x) => x.id === d.id) || { pts: 0 }).pts, Fm = S.champ.fama && S.champ.fama.drivers;
+    const nR = (d) => (S.champ.races || []).filter((r) => r.resultados.some((x) => x.driver === d.id && typeof x.rating === 'number')).length;
+    const safe = (d) => DATA.overall(d.stats) >= 86 || ((Fm && Fm[famaKey(d)] && Fm[famaKey(d)].titles) || 0) > 0;
     const cands = [];
     for (const t of DATA.TEAMS.filter((x) => x.id !== M && raceTeams().includes(x))) {
       const ds = DATA.DRIVERS.filter((d) => d.team === t.id); if (ds.length < 2) continue;
-      for (const d of ds) { if (d.legend || d.me) continue; const mate = ds.find((x) => x !== d), gap = ptsOf(mate) - ptsOf(d); if (gap >= 18 + 3 * S.champ.races.length || (d.moral ?? 70) < 28) cands.push({ d, t, why: (d.moral ?? 70) < 28 ? 'mal ambiente con el equipo' : `${gap} puntos por detrás de ${mate.name}` }); }
+      for (const d of ds) { if (d.legend || d.me || safe(d) || nR(d) < 4) continue; const mate = ds.find((x) => x !== d), rd = ratingAvg(d.id) ?? 6.5, rm = ratingAvg(mate.id) ?? 6.5, gap = ptsOf(mate) - ptsOf(d); if ((rd < 5.5 && rm - rd >= 1.2) || (d.moral ?? 70) < 25) cands.push({ d, t, why: (d.moral ?? 70) < 25 ? 'mal ambiente con el equipo' : `nota media ${String(rd).replace('.', ',')} frente a ${String(rm).replace('.', ',')} de ${mate.name}${gap > 0 ? `, ${gap} puntos menos` : ''}` }); }
     }
     const c = cands.length ? rpick(cands) : null;
     const b = c ? ss.budgets[c.t.id] ?? 0 : 0, rep2 = c && ss.pool.filter((d) => !d.legend && feeOf(d) <= Math.max(4, b * 0.5)).sort((a, x) => DATA.overall(x.stats) - DATA.overall(a.stats))[0];
@@ -16810,6 +16886,7 @@ function liveMarket(rec, news) {
       const k = DATA.DRIVERS.indexOf(c.d);
       ss.pool = ss.pool.filter((x) => x !== rep2); ss.budgets[c.t.id] = b - feeOf(rep2);
       Object.assign(rep2, { team: c.t.id, num: c.d.num, contract: 1, moral: 80 }); DATA.DRIVERS[k] = rep2; uniqShort(rep2);
+      ss.budgets[c.t.id] = (ss.budgets[c.t.id] ?? 0) - Math.round(feeOf(c.d) * 0.25 * Math.max(0, (c.d.contract ?? 1) - 1) * 10) / 10; // indemnización si le quedaba contrato
       c.d.team = null; c.d.moral = 40; ss.pool.push(c.d);
       news.push(`🪓 ${c.t.name} despide a ${c.d.name} (${c.why}) y ficha a ${rep2.name}`);
     }
@@ -16834,8 +16911,8 @@ function liveMarket(rec, news) {
     news.push(`📨 ${t.name} ofrece ${money(o.amount)} por ${d.name} (${o.why})`);
   }
   // v1.25: con más ganas si alguno no está rindiendo (nota media baja tras unas carreras), y se mira la nota, no solo la media
-  const bad = races >= 3 ? DATA.DRIVERS.filter((d) => d.team && d.team !== M && !d.legend && !d.me && raceTeams().some((t) => t.id === d.team) && (ratingAvg(d.id) ?? 6.5) < 5.6) : [];
-  if (Math.random() < 0.06 + (bad.length ? 0.1 : 0)) {
+  const bad = races >= 5 ? DATA.DRIVERS.filter((d) => d.team && d.team !== M && !d.legend && !d.me && DATA.overall(d.stats) < 86 && raceTeams().some((t) => t.id === d.team) && (ratingAvg(d.id) ?? 6.5) < 5.3) : []; // (v1.28: sin tocar a los muy buenos)
+  if (Math.random() < 0.04 + (bad.length ? 0.05 : 0)) {
     const t = bad.length ? teamById(rpick(bad).team) : rpick(DATA.TEAMS.filter((x) => x.id !== M && raceTeams().includes(x)));
     const val = (d) => DATA.overall(d.stats) + 3 * ((ratingAvg(d.id) ?? 6.5) - 6.5);
     const seats = DATA.DRIVERS.filter((d) => d.team === t.id && !d.legend && !d.me), worst = seats.sort((a, c) => val(a) - val(c))[0];
@@ -16958,7 +17035,7 @@ function acadProgress(news) {
   try { juniorRace(news); } catch (e) { console.warn('cantera', e); }
   for (const d of acad()) {
     if (d.pot === undefined) d.pot = Math.min(99, DATA.overall(d.stats) + 8);
-    const rolls = d.id === fp ? 3 : 1;
+    const rolls = (d.id === fp ? 3 : 1) + (DATA.DRIVERS.some((y) => y.team === ss.manager && y.rasgos && y.rasgos.includes('mentor')) && Math.random() < 0.35 ? 1 : 0); // v1.28: con un mentor en el equipo
     for (let r = 0; r < rolls; r++) {
       if (DATA.overall(d.stats) >= d.pot || Math.random() > 0.55) continue;
       const k = rpick(['rapidas', 'lentas', 'frenada', 'consistencia', 'adelantar', 'defender', 'lluvia', 'presion', 'energia', 'salidas']);
@@ -17390,6 +17467,8 @@ function setupsFor(entries, T, id, laps) {
     return (cache[tm.id] = Object.assign(setupFor(a, u, T), { boxD: 0.12 * (staffK(tm, 'mecanicos') - 0.45) }));
   });
 }
+// v1.28: el ajuste fino va de medio en medio punto (con los botones − y +)
+const suFmt = (v, raw) => { const r = Math.round(v * 2) / 2; return raw ? r : (r % 1 ? r.toFixed(1).replace('.', ',') : String(r)); };
 function setupSheetHTML(T, id, laps) {
   const ms = mySetup(T, id, laps); if (!ms) return '';
   const tm = teamById(setupTeam()), m = setupMix(ms.e, ms.w);
@@ -17398,8 +17477,8 @@ function setupSheetHTML(T, id, laps) {
   return `<div class="note">🎧 Tu ingeniero${tm && tm.jefe ? ` (${esc(tm.jefe.name)}, nivel ${ms.e.ov})` : ''} recomienda <b>${ms.best.name}</b>: ${why}.${rain}${ms.e.ov < 75 ? ' Ojo: no es el más fino del paddock, puede equivocarse un poco.' : ''}</div>
     <div class="su-pre">${SETUP_PRESETS.map((p) => { const l = setupLoss(p.a, p.u, m.a, m.u); return `<button class="su-p ${ms.preset === p.id ? 'on' : ''}" data-supre="${p.id}"><b>${p.id === ms.best.id ? '⭐ ' : ''}${p.name}</b><small>${p.txt}</small><em>${p.id === ms.best.id ? 'el mejor' : '−' + setupSec(T, l).toFixed(2).replace('.', ',') + ' s'}</em></button>`; }).join('')}</div>
     <div class="row"><span class="k">Ajuste fino a mano</span></div>
-    <div class="su-sl"><label>Carga aerodinámica <span id="suAv">${Math.round(ms.a)}</span></label><input type="range" min="0" max="100" value="${Math.round(ms.a)}" id="suA"><div class="su-ends"><span>más punta en recta</span><span>más agarre en curva</span></div></div>
-    <div class="su-sl"><label>Suspensión <span id="suUv">${Math.round(ms.u)}</span></label><input type="range" min="0" max="100" value="${Math.round(ms.u)}" id="suU"><div class="su-ends"><span>blanda: baches, pianos y lluvia</span><span>dura: precisa, gasta algo más</span></div></div>
+    <div class="su-sl"><label>Carga aerodinámica <span id="suAv">${suFmt(ms.a)}</span></label><div class="su-rw"><button class="su-st" data-sust="a|-0.5" aria-label="menos">−</button><input type="range" min="0" max="100" step="0.5" value="${suFmt(ms.a, true)}" id="suA"><button class="su-st" data-sust="a|0.5" aria-label="más">+</button></div><div class="su-ends"><span>más punta en recta</span><span>más agarre en curva</span></div></div>
+    <div class="su-sl"><label>Suspensión <span id="suUv">${suFmt(ms.u)}</span></label><div class="su-rw"><button class="su-st" data-sust="u|-0.5" aria-label="menos">−</button><input type="range" min="0" max="100" step="0.5" value="${suFmt(ms.u, true)}" id="suU"><button class="su-st" data-sust="u|0.5" aria-label="más">+</button></div><div class="su-ends"><span>blanda: baches, pianos y lluvia</span><span>dura: precisa, gasta algo más</span></div></div>
     <div class="su-feel" id="suFeel"></div>
     <div class="row"><button class="btn ghost" id="suReset">Volver al recomendado (${ms.best.name})</button></div>`;
 }
@@ -17715,7 +17794,7 @@ function radioStep() {
     }
     if (on !== !!r.scSaveMsg) { r.scSaveMsg = on; const c0 = r.cars.find((x) => x.team.id === M && !x.dnf && !x.finished); if (c0) r.ev({ type: 'radio', car: c0.id, txt: on ? 'Muro: coche de seguridad, cuidamos gomas' : 'Muro: bandera verde, volvemos al ritmo de antes' }); renderOrders(true); }
   }
-  try { chalStep(r, M); } catch (e) { console.warn('retos', e); } // v1.26
+  // (v1.28: sin retos en directo; solo los GP especiales de patrocinador)
   // pregunta sin contestar: pasada una vuelta, decide el muro
   if (S.radioQ) {
     const q = S.radioQ, c = r.cars[q.car];
@@ -17932,12 +18011,20 @@ const SPONSORS = [
   ['Petronas', 'fijo'], ['Shell', 'podios'], ['Santander', 'victorias'], ['Aramco', 'firma'], ['DHL', 'puntos'], ['Heineken', 'fijo'], ['Oracle', 'objetivo'], ['Rolex', 'podios'],
   ['Mastercard', 'puntos'], ['Castrol', 'fijo'], ['Mobil 1', 'objetivo'], ['Hewlett Packard', 'firma'], ['Monster Energy', 'victorias'], ['Crypto.com', 'firma'], ['AWS', 'puntos'], ['Qatar Airways', 'objetivo'],
 ];
+// v1.28: lo que atraen tus pilotos a los patrocinadores: media, fama (títulos y victorias), nota y el rasgo 💼
+function starPower(M) {
+  const F = S.champ.fama && S.champ.fama.drivers, ds = DATA.DRIVERS.filter((d) => d.team === M);
+  if (!ds.length) return 1;
+  const v = ds.map((d) => { const e = F && F[famaKey(d)], rt = ratingAvg(d.id); return Math.max(0, (DATA.overall(d.stats) - 80) / 10) + Math.min(1, ((e && e.titles) || 0) * 0.25 + ((e && e.wins) || 0) * 0.02) + (rt !== null ? (rt - 6.5) * 0.12 : 0) + (d.rasgos && d.rasgos.includes('mediatico') ? 0.35 : 0) + (d.legend ? 0.4 : 0); });
+  return Math.round(clampN(1 + 0.22 * v.reduce((a, b) => a + b, 0), 0.9, 1.6) * 100) / 100;
+}
+const mediaK = (M) => 1 + 0.12 * DATA.DRIVERS.filter((d) => d.team === M && d.rasgos && d.rasgos.includes('mediatico')).length;
 function sponsorOffers() {
   const ss = S.champ.season, M = ss.manager; if (!M) return [];
   if (ss.sponsorOffers) return ss.sponsorOffers;
   // cuanto mejor es tu equipo, mejores ofertas
   const ts = raceTeams(), me = teamById(M), rk = me ? 1 + ts.filter((t) => t !== me && teamStrength(t) > teamStrength(me)).length : ts.length;
-  const q = 1.35 - 0.7 * ((rk - 1) / Math.max(1, ts.length - 1)); // 1,35 el mejor … 0,65 el peor
+  const q = (1.35 - 0.7 * ((rk - 1) / Math.max(1, ts.length - 1))) * starPower(M); // 1,35 el mejor … 0,65 el peor (v1.28: y según tus pilotos)
   const pick = SPONSORS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
   const goal = Math.max(1, Math.min(ts.length, rk - 1));
   ss.sponsorOffers = pick.map(([name, kind]) => {
@@ -17969,7 +18056,7 @@ function sponsor2Offers() {
   const ss = S.champ.season; if (!ss.manager) return [];
   if (ss.sponsor2Offers) return ss.sponsor2Offers;
   const ts = raceTeams(), me = teamById(ss.manager), rk = me ? 1 + ts.filter((t) => t !== me && teamStrength(t) > teamStrength(me)).length : ts.length;
-  const q = 1.2 - 0.5 * ((rk - 1) / Math.max(1, ts.length - 1));
+  const q = (1.2 - 0.5 * ((rk - 1) / Math.max(1, ts.length - 1))) * starPower(ss.manager);
   ss.sponsor2Offers = SPONSORS2.slice().sort(() => Math.random() - 0.5).slice(0, 4).map((name, i) => {
     const r = (a) => Math.round(a * q * (0.85 + Math.random() * 0.3) * 100) / 100;
     return i % 2 ? { name, perPt: r(0.05) } : { name, perRace: r(0.6) };
@@ -17989,7 +18076,7 @@ function sponsorRace(rec, news) {
   const ss = S.champ.season, o = ss.sponsor, M = ss.manager; if (!o || !M) return 0;
   const mine = rec.resultados.filter((x) => x.team === M);
   const pts = mine.reduce((a, x) => a + (x.points || 0), 0), pods = mine.filter((x) => !x.dnf && x.pos <= 3).length, wins = mine.filter((x) => !x.dnf && x.pos === 1).length;
-  const amt = (o.perRace || 0) + (o.perPt || 0) * pts + (o.perPod || 0) * pods + (o.perWin || 0) * wins;
+  const amt = ((o.perRace || 0) + (o.perPt || 0) * pts + (o.perPod || 0) * pods + (o.perWin || 0) * wins) * mediaK(M); // v1.28: imán de patrocinadores
   ss.budgets[M] = (ss.budgets[M] ?? 0) + amt;
   if ((o.perPod && pods) || (o.perWin && wins)) news.push(`💼 ${o.name} paga ${money(amt)} por el resultado`);
   return amt;
