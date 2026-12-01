@@ -1452,7 +1452,7 @@ body.focus #flash{font-size:15px!important;top:calc(56px + var(--sat,0px))!impor
 <body>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.30 · FASE 30</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.31 · FASE 31</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -2373,6 +2373,7 @@ function carParams(car) {
 // =====================================================================
 //  ESTRATEGAS: cada escudería tiene su forma de decidir las paradas
 // =====================================================================
+const UC_COLD = +(typeof process !== 'undefined' && process.env && process.env.UC_COLD || 1.6); // lo que cuesta la vuelta de salida con gomas frías (s)
 const STRAT_KEYS = ['wetIn', 'dryOut', 'anticip', 'scWear', 'wornAt', 'undercut', 'softBias', 'stopBias', 'overcut', 'cover'];
 const STRAT_RANGE = { wetIn: [0.12, 0.5], dryOut: [0.1, 0.3], anticip: [0, 1], scWear: [0.05, 0.6], wornAt: [0.62, 0.96], undercut: [0, 2.4], softBias: [-1, 1], stopBias: [-1, 1], overcut: [0, 3], cover: [0, 3] };
 const STRAT_DEFAULT_Z = [0.37, 0.38, 0.3, 0.45, 0.5, 0.25, 0.5, 0.5, 0.35, 0.35];
@@ -2493,7 +2494,10 @@ class Race {
       return c;
     });
     // garajes: uno por escudería, en el orden en que aparecen
+    // v1.31: como en la F1, por el campeonato de escuderías del año anterior: el campeón, el primero desde la entrada
     this.teamIdx = {};
+    const ids = new Set(this.cars.map((c) => c.team.id));
+    for (const id of this.o.boxOrder || []) if (ids.has(id) && this.teamIdx[id] === undefined) this.teamIdx[id] = Object.keys(this.teamIdx).length;
     for (const c of this.cars) if (this.teamIdx[c.team.id] === undefined) this.teamIdx[c.team.id] = Object.keys(this.teamIdx).length;
     this.boxes = pitBoxes(T, Object.keys(this.teamIdx).length);
     if (this.quali) {
@@ -2722,7 +2726,7 @@ class Race {
       // v1.24: si queda una parada prevista y las gomas llegan a esa vuelta, se espera a la del plan (antes «no llegan al final»
       // se adelantaba casi siempre 1-3 vueltas y la parada que se veía en pantalla no se cumplía)
       else if (radio && c.wear > st.wornAt * 0.82 && left >= 2 && !(hasNext && reachPlan)) reason = 'el piloto dice que las gomas no dan más';
-      else if (c.wear + wpl * (left + 1) > 1.02 && left >= 1 && c.wear > 0.45 && !hasNext) reason = 'no llegan al final';
+      else if (c.wear + wpl * (left + 1) > (left <= 2 ? 1.1 : 1.02) && left >= 1 && c.wear > 0.45 && !hasNext) reason = 'no llegan al final'; // (v1.31: a 1-2 vueltas del final, parar cuesta más que apurarlas)
       else if (this.sc && left >= 2 && (c.wear > st.scWear || (this.need2(c) && c.wear > st.scWear * 0.5) || (quick && c.plan && c.plan.idx + 1 < c.plan.seq.length && c.plan.nextStop - lapNow <= Math.max(2, 0.45 * left)))) reason = 'aprovechar el safety car';
       else if (this.vsc && left >= 2 && (c.wear > st.scWear * 1.4 || (this.need2(c) && c.wear > st.scWear * 0.8) || (quick && c.plan && c.plan.idx + 1 < c.plan.seq.length && c.plan.nextStop - lapNow <= Math.max(1, 0.3 * left)))) reason = 'aprovechar el VSC';
       // v1.18: el que lleva gomas que ya no aguantan hasta el final con la parada que le queda: no esperar a la vuelta del plan
@@ -2800,15 +2804,27 @@ class Race {
     return { loss, pos, ahead: ahead ? { car: ahead.car, gap: loss - ahead.g } : null, behind: behind ? { car: behind.car, gap: behind.g - loss } : null };
   }
   // ¿compensa el undercut? lo que gana con gomas nuevas en las vueltas hasta que pare el de delante, menos la vuelta de salida fría
+  // v1.31: el undercut, con más realismo (medido: el que se proponía solo salía 4 de cada 12 veces, peor que no hacer nada):
+  // se gana solo hasta que para el otro (si le toca la vuelta siguiente, apenas una vuelta), la vuelta de salida con gomas
+  // frías cuesta más, y salir en tráfico lo arruina
   undercutGain(c, a, gapM) {
     const left = this.o.laps - c.lapsDone - 1;
     if (left < 2 || !COMPOUNDS[a.tyre].dry) return -1;
-    const comp = this.chooseDry(c, left);
-    const wA = this.wearPerLap(a, a.tyre);
+    const comp = this.chooseDry(c, left), lapNow = c.lapsDone + 1;
+    // si el de delante ya no tiene que parar (acaba de hacerlo o llega al final), no hay undercut posible: solo gomas más rápidas
+    const aLeft = this.o.laps - a.lapsDone - 1, aStop = (a.plan && a.plan.idx + 1 < a.plan.seq.length) || this.need2(a) || a.wear + this.wearPerLap(a, a.tyre) * (aLeft + 1) > 1.02;
+    if (!aStop) return -1;
+    const wA = Math.max(this.wearPerLap(a, a.tyre), a.stint >= 2 ? a.wear / a.stint : 0), wC = this.wearPerLap(c, comp) * (c.wObsK || 1);
+    const aNext = a.plan && a.plan.idx + 1 < a.plan.seq.length ? a.plan.nextStop - lapNow : a.wear > 0.62 ? 1 : 9;
+    // solo es undercut si el otro va a parar en 1 o 2 vueltas: si para en esta misma no da tiempo a ganar nada, y si para mucho
+    // después, él tendrá luego gomas más frescas que tú al final (eso ya no es un undercut)
+    if (aNext <= 0 || aNext > 2) return -1;
+    const n = clamp(aNext, 1, Math.min(3, left));
     let gain = 0;
-    for (let k = 1; k <= 2; k++) gain += degCost(Math.min(1.2, a.wear + wA * k)) + COMPOUNDS[a.tyre].delta - (degCost(this.wearPerLap(c, comp) * k) + COMPOUNDS[comp].delta);
+    for (let k = 1; k <= n; k++) gain += degCost(Math.min(1.2, a.wear + wA * k)) + COMPOUNDS[a.tyre].delta - (degCost(wC * k) + COMPOUNDS[comp].delta);
     const gapS = (gapM + P.carLen) / Math.max(30, c.v);
-    return gain - 1.0 - gapS - 0.3;
+    const pv = this.pitPreview(c), traffic = pv && pv.ahead && pv.ahead.car !== a && pv.ahead.gap < 1.6 ? 1.6 - pv.ahead.gap + 0.4 : 0;
+    return gain - UC_COLD - gapS - traffic - 0.5;
   }
   // ---------------- coche de seguridad virtual (VSC): todos levantan el pie a la vez y se mantienen las distancias ----------------
   deployVSC(reason) {
@@ -2926,7 +2942,9 @@ class Race {
     for (let j = 1; j < 40; j++) { const q = (i + j) % T.N; const vq = Math.min(52, T.vRL[q] * 0.66 * (1 - 0.25 * this.wx.wet)); lim = Math.min(lim, Math.sqrt(vq * vq + 2 * 9 * j * T.ds)); }
     sc.v = sc.v < lim ? Math.min(lim, sc.v + 6 * dt) : Math.max(lim, sc.v - 12 * dt);
     sc.sTot += sc.v * dt;
-    if (sc.phase === 'out' && !sc.catchUp && this.t > sc.clearAt && this.cars.every((c) => !c.dnf || c.hidden) && !this.cars.some((c) => c.spin || c.recover)) {
+    // v1.31: como en la tele, no se retira hasta que se ha formado la fila (o como mucho 40 s después de despejar la pista)
+    const bunched = () => { const cs = this.order.filter((c) => !c.dnf && !c.finished && !c.pit && !c.hidden); for (let k = 1; k < cs.length; k++) if (cs[k - 1].sTot - cs[k].sTot > 140) return false; return true; };
+    if (sc.phase === 'out' && !sc.catchUp && this.t > sc.clearAt && (this.t > sc.clearAt + 40 || bunched()) && this.cars.every((c) => !c.dnf || c.hidden) && !this.cars.some((c) => c.spin || c.recover)) {
       sc.phase = 'in';
       sc.endS = (Math.floor((sc.sTot + 200) / T.L) + 1) * T.L;
       this.ev({ type: 'sc_in' });
@@ -3917,7 +3935,7 @@ class Race {
       if (attackAlong) {
         // el que sabe adelantar apura más la frenada al lado del otro; el que sabe defender (y está defendiendo) se lo pone más difícil
         const tp = cars[c.target].p;
-        const vsMuro = cars[c.target].mode === 'defend' ? clamp(1.45 - tp.dfn, 0.5, 1) * (tp.tr.has('muro') ? 0.7 : 1) : 1;
+        const vsMuro = cars[c.target].mode === 'defend' ? clamp(1.36 - tp.dfn, 0.42, 1) /* v1.31: defensa algo más fuerte (pistas más anchas) */ * (tp.tr.has('muro') ? 0.7 : 1) : 1;
         g *= 1 + (0.004 * p.aggr + 0.014 * Math.max(0, p.atk - 0.3) + (p.tr.has('remontador') ? 0.006 : 0)) * vsMuro;
         b *= 1 + (0.012 + 0.012 * p.aggr + 0.07 * Math.max(0, p.atk - 0.3) + (p.tr.has('remontador') ? 0.02 : 0)) * vsMuro; // v1.8.1: menos «tirarse» imposibles
       }
@@ -4118,9 +4136,11 @@ class Race {
         } else if (k > 0) {
           const ah = runOrder[k - 1];
           const gap = ah.sTot - c.sTot - P.carLen;
-          if (this.sc) vAllow = Math.min(vAllow, this.scLimit(idx, this.sc.phase === 'wait' ? scWaitK : 0.82));
+          // v1.31: el que aún no ha llegado a la fila va más rápido (tiempo delta) hasta pegarse; los de la fila, a ritmo de safety car
+          const catchK = this.sc && this.sc.phase !== 'wait' && gap > 40 ? Math.min(0.97, 0.82 + (gap - 40) / 350) : 0.82;
+          if (this.sc) vAllow = Math.min(vAllow, this.scLimit(idx, this.sc.phase === 'wait' ? scWaitK : catchK));
           // v1.18: en la fila del safety car, más hueco con el de delante (antes ~1 toque por safety car, casi siempre al frenar todos a la vez)
-          const gTgt = this.sc ? 20 : 12;
+          const gTgt = this.sc ? 15 : 12; // (v1.31: fila más compacta: 20 → 15 m)
           if (this.sc && gap < P.carLen * 0.6) vAllow = Math.min(vAllow, Math.max(0, ah.v - 4)); // encima del de delante: frenar, no ponerse al lado
           if (gap < 45 + (this.sc ? 15 : 0)) vAllow = Math.min(vAllow, Math.max(0, ah.v + (gap - gTgt) * 0.7));
           // v1.6.6: y que pueda frenar a tiempo si el de delante frena fuerte (en la fila del coche de seguridad se comían al de delante)
@@ -8732,7 +8752,13 @@ function boxLife(r, c, k) {
   const wet = r.wx ? r.wx.wet : 0, cp = SIM.COMPOUNDS[k]; if (cp.dry ? wet > 0.3 : wet < 0.15) return '';
   const life = Math.max(1, Math.floor(0.88 / Math.max(0.01, r.wearPerLap(c, k)))), left = r.o.laps - c.lapsDone - 1;
   const star = cp.dry && left >= 1 && bestDry(r, c, left) === k ? ' ★' : '';
-  return ` · ~${life} v${left > 0 ? (life >= left ? ' ✓ al final' : ` (faltan ${left - life})`) : ''}${star}`;
+  // v1.31: lo que tardaría hasta el final con cada goma, frente a la mejor (la cuenta del estratega: ritmo de cada compuesto y su caída)
+  let dt = '';
+  if (cp.dry && left >= 1 && r.stintCost && !star) {
+    const cost = (x) => r.stintCost(c, x, left), best = Math.min(cost('S'), cost('M'), cost('H')), d = cost(k) - best;
+    if (d > 0.05 && d < 25) dt = ` · +${(Math.round(d * 2) / 2).toFixed(1).replace('.', ',')} s`;
+  }
+  return ` · ~${life} v${left > 0 ? (life >= left ? ' ✓ al final' : ` (faltan ${left - life})`) : ''}${star}${dt}`;
 }
 // v1.18: segunda línea de cada piloto: última vuelta, dónde saldría si para ahora y si hay undercut
 const COMP_DRY = (c) => !!(SIM.COMPOUNDS[c.tyre] && SIM.COMPOUNDS[c.tyre].dry);
@@ -8750,7 +8776,7 @@ function orInfo(r, c, ia) {
     const A = r.order[ia - 1];
     // v1.19: el undercut y el «cúbrete» solo tienen sentido si te toca parar pronto (con gomas recién puestas no)
     const stopSoon = COMP_DRY(c) && (c.wear > 0.42 || (c.plan && c.plan.idx + 1 < c.plan.seq.length && c.plan.nextStop - (c.lapsDone + 1) <= 3));
-    if (stopSoon && A && !A.dnf && !A.pit && c.ahead && c.ahead.car === A && c.ahead.gap < 45 && r.undercutGain) { const ug = r.undercutGain(c, A, c.ahead.gap); if (ug > 0) tip = `<b class="oi-uc" title="Si paras ahora le haces el undercut a ${esc(A.drv.short)} (+${f(ug)} s)">⚡${esc(A.drv.short)}</b>`; }
+    if (stopSoon && A && !A.dnf && !A.pit && c.ahead && c.ahead.car === A && c.ahead.gap < 45 && r.undercutGain) { const ug = r.undercutGain(c, A, c.ahead.gap); if (ug > 0.6) tip = `<b class="oi-uc" title="Si paras ahora le haces el undercut a ${esc(A.drv.short)} (+${f(ug)} s)">⚡${esc(A.drv.short)}</b>`; }
     if (!tip && stopSoon && c.chaserPitted && c.chaserPitted.lap >= c.lapsDone - 1 && r.cars[c.chaserPitted.id]) tip = `<b class="oi-cv" title="${esc(r.cars[c.chaserPitted.id].drv.short)} ha parado: cúbrete o haz el overcut">⚠${esc(r.cars[c.chaserPitted.id].drv.short)}</b>`;
   }
   return `<div class="or-info"><span class="oi-l">⏱ ${last}</span><span class="oi-s">${sc}</span><span class="oi-p">${pit}</span><span class="oi-t">${tip}</span></div>`;
@@ -11560,7 +11586,8 @@ function showRedTyres() {
 function startTyreHTML(grid) {
   const ds = stratDrivers(); if (!ds.length || S.exhibition) return '';
   const P = stratPick(S.trackId), wet = S.wxNow && S.wxNow.weather === 'lluvia';
-  const pos = (id) => { const k = grid.findIndex((x) => S.entries[x.idx] && S.entries[x.idx].driver.id === id); return k >= 0 ? 'P' + (k + 1) : ''; };
+  const pk = (id) => grid.findIndex((x) => S.entries[x.idx] && S.entries[x.idx].driver.id === id), pos = (id) => { const k = pk(id); return k >= 0 ? 'P' + (k + 1) : ''; };
+  ds.sort((a, b) => (pk(a.id) < 0 ? 99 : pk(a.id)) - (pk(b.id) < 0 ? 99 : pk(b.id))); // v1.31: en el orden de la parrilla
   const so = (v, cur, l) => `<option value="${v}" ${String(v) === String(cur ?? '') ? 'selected' : ''}>${l}</option>`;
   return `<h3 style="margin:12px 0 4px">🛞 Goma de salida</h3>${wet ? '<div class="note">Si al salir llueve, se sale con gomas de lluvia (la elección vale si la pista está seca).</div>' : ''}
     ${ds.map((d) => { const q = P.d[d.id] || {}; return `<div class="row st-row"><span class="k"><b>${pos(d.id)} ${esc(d.name)}</b></span><select class="sel" data-qt="${d.id}">${so('', q.start, '🤖 La que diga el estratega')}${so('S', q.start, '🔴 Blandos')}${so('M', q.start, '🟡 Medios')}${so('H', q.start, '⚪ Duros')}</select></div>`; }).join('')}`;
@@ -11741,6 +11768,7 @@ function startRace(ex, pre) {
     for (const tm of raceTeams()) { opts.strat[tm.id] = NEURAL.applyJefe(S.stratUsed.z[tm.id], tm.jefe); opts.jefes[tm.id] = NEURAL.jefeSim(tm.jefe); }
   }
   if (mgrTeam() && !eras) opts.mgrTeam = mgrTeam();
+  opts.boxOrder = boxOrder(); // v1.31: garajes por el campeonato de escuderías anterior
   opts.kn = knFor(S.entries, S.trackId, S.T); // v1.19: lo que sabe cada uno de este circuito (escuela de pilotaje)
   schoolPause('carrera');
   S.race = new SIM.Race(S.T, S.entries, opts);
@@ -13000,6 +13028,18 @@ function renderHud() {
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.31', items: [
+    '🚨 Safety car: los que aún no han llegado a la fila van más rápido hasta pegarse, la fila va más junta y el safety car no se retira hasta que se ha formado el pelotón (o 40 s después de despejar la pista)',
+    '🛞 Goma de salida: tus pilotos salen en el orden de la parrilla',
+    '🧬 Los pilotos ganan rasgos con su carrera (nunca los pierden): remontador, rey de la vuelta rápida, cazador de vueltas rápidas, imán de patrocinadores, jugador de equipo, experiencia, mentor o mimo con el coche, según lo que hagan en la temporada',
+    '💸 Límite de gasto: algo más alto y, al revisarlo a mitad de temporada, ya no baja (antes, si tu coche mejoraba, te quedabas sin poder gastar). En partidas empezadas, +6 M€',
+    '⚡ Undercut: el muro ya hace la cuenta de verdad (antes bastaba con ir cerca): solo lo propone si el de delante tiene que parar en 1-2 vueltas y sale a cuenta con la vuelta de salida fría y el tráfico. Te dice cuánto ganarías',
+    '🅿 En el desplegable de Box, lo que perderías hasta el final con cada goma frente a la mejor (★)',
+    '🏁 Garajes en el orden del campeonato de escuderías del año anterior: el campeón, el primero desde la entrada',
+    '🌱 Novato del año: solo pilotos en su primera temporada en la F1',
+    '🛡 Defensa algo más fuerte para compensar las pistas anchas (adelantamientos: +18 % → +8 % frente a las pistas estrechas)',
+    '🛞 A 1-2 vueltas del final ya no paran por gomas gastadas si les llega (parar costaba más)',
+  ] },
   { v: '1.30', items: [
     '🛣 Pistas un 18 % más anchas: más sitio para ir rueda con rueda. En las pruebas, más adelantamientos (+18 %), menos toques (−12 %, en la salida −25 %) y menos salidas de pista',
     '🏫 La escuela se puede repetir: «Otra pasada» parte de lo aprendido y prueba cambios más finos, así que afina algo más cada vez (cada vez menos). También en lote: «▶▶ Calendario · 2.ª pasada»',
@@ -14102,7 +14142,7 @@ function showErasResults(r, res) {
 }
 
 window.__legDbg = { legAfterRace, legSeasonEnd, carRank, legProgress }; // para las pruebas
-window.__setupTrue = (T) => setupTrue(T); window.__examDone = () => examDone(); window.__saveNow = () => { saveAll(); saveBrains(); }; window.__t = { showSeasonSetup: () => showSeasonSetup(), showPreRace: () => showPreRace(), devLeft: (id) => devLeft(id), cap: () => DEV_CAP, effSpeed: (r) => effSpeed(r), showOffice: () => showOffice(), showSchool: () => showSchool(), sch: () => SCH, schStart: (tid, stage) => schoolStart(null, tid, stage), openAcademy: () => openAcademy() }; window.__celebrate = (i) => celebrate(i); Object.defineProperty(window, '__celebTrad', { get: () => CELEB_TRAD }); // para las pruebas
+window.__setupTrue = (T) => setupTrue(T); window.__examDone = () => examDone(); window.__saveNow = () => { saveAll(); saveBrains(); }; window.__t = { careerTraits: (n) => careerTraits(n), galaAwards: () => galaAwards(), isRookie: (d, y) => isRookie(d, y), boxOrder: () => boxOrder(),  showSeasonSetup: () => showSeasonSetup(), showPreRace: () => showPreRace(), devLeft: (id) => devLeft(id), cap: () => DEV_CAP, effSpeed: (r) => effSpeed(r), showOffice: () => showOffice(), showSchool: () => showSchool(), sch: () => SCH, schStart: (tid, stage) => schoolStart(null, tid, stage), openAcademy: () => openAcademy() }; window.__celebrate = (i) => celebrate(i); Object.defineProperty(window, '__celebTrad', { get: () => CELEB_TRAD }); // para las pruebas
 
 // ---- salón de la fama: las leyendas con sus récords reales, más lo que hagan en el juego ----
 function famaLegends(F) {
@@ -16761,10 +16801,12 @@ const DEV_CAP = 45; // (antiguo: igual para todos) · v1.17: ahora depende de lo
 function devCapCalc(id) {
   const ts = raceTeams(), me = ts.find((t) => t.id === id); if (!me) return 30;
   const best = Math.max(...ts.map(carPace)), gapS = Math.max(0, best - carPace(me)) * 0.05;
-  return Math.round(30 + 75 * Math.min(1.4, gapS));
+  return Math.round(36 + 80 * Math.min(1.4, gapS)); // v1.31: algo más alto (antes 30 + 75)
 }
-function devCapOf(id) { const ss = S.champ.season; if (!ss) return devCapCalc(id); ss.devCap = ss.devCap || {}; if (ss.devCap[id] === undefined) ss.devCap[id] = devCapCalc(id); return ss.devCap[id]; }
-function devCapsUpdate() { const ss = S.champ.season; if (!ss) return; ss.devCap = {}; for (const t of raceTeams()) ss.devCap[t.id] = devCapCalc(t.id); }
+function devCapOf(id) { const ss = S.champ.season; if (!ss) return devCapCalc(id); ss.devCap = ss.devCap || {}; if (ss.devCapV !== 131) { ss.devCapV = 131; for (const k in ss.devCap) ss.devCap[k] = Math.max(ss.devCap[k] + 6, devCapCalc(k)); } // (v1.31: partidas empezadas, también un poco más)
+  if (ss.devCap[id] === undefined) ss.devCap[id] = devCapCalc(id); return ss.devCap[id]; }
+// v1.31: a mitad de temporada el límite solo puede subir (antes, si tu coche mejoraba, bajaba y te quedabas sin poder gastar)
+function devCapsUpdate() { const ss = S.champ.season; if (!ss) return; const old = ss.devCap || {}; ss.devCap = {}; for (const t of raceTeams()) ss.devCap[t.id] = Math.max(old[t.id] || 0, devCapCalc(t.id)); }
 function devState() {
   const ss = S.champ.season;
   ss.dev = ss.dev || { spent: {}, next: {}, hist: [] };
@@ -17898,7 +17940,10 @@ function radioStep() {
     const ia = r.order.indexOf(c), A = r.order[ia - 1];
     if (A && !A.dnf && !A.pit && A.team.id !== M && cp.dry && wet < 0.2 && c.wear > 0.42 && left >= 4) {
       const g = r.gapBetween(c, A);
-      if (g !== null && g < 1.4 && A.wear > c.wear - 0.1) { const k = radioBest(c); if (ask('under', `Muro: si ${c.drv.short} para ahora puede hacerle el undercut a ${A.drv.short}. ¿Paramos? (${SIM.COMPOUNDS[k].name.toLowerCase()})`, false, () => doPit(c, k))) return; }
+      // v1.31: antes bastaba con ir cerca y con gomas parecidas (casi nunca salía); ahora el muro hace la cuenta de verdad:
+      // que el de delante tenga que parar en 1-2 vueltas, lo que ganas con gomas nuevas, la vuelta de salida fría y el tráfico
+      const ug = g !== null && g < 1.4 && c.ahead && c.ahead.car === A ? r.undercutGain(c, A, c.ahead.gap) : -1;
+      if (ug > 0.6) { const k = radioBest(c); if (ask('under', `Muro: si ${c.drv.short} para ahora puede hacerle el undercut a ${A.drv.short} (ganaría ~${ug.toFixed(1).replace('.', ',')} s). ¿Paramos? (${SIM.COMPOUNDS[k].name.toLowerCase()})`, false, () => doPit(c, k))) return; }
     }
     // lluvia en camino
     const next = r.wx.showers.find((sh) => sh.t0 > r.t && sh.t0 - r.t < lapT * 1.3 && sh.peak > 0.35);
@@ -18172,13 +18217,66 @@ function sponsorSeasonEnd(news) {
 }
 
 // fin de temporada: edad, evolución, retiradas, novatos, fichajes y nuevos coches
+// v1.31: los pilotos ganan rasgos con lo que hacen en la temporada (nunca los pierden): como mucho uno por temporada y hasta 4
+function careerTraits(news) {
+  const ss = S.champ.season, R = (S.champ.races || []).filter((r) => !r.suelta && !r.sprint), n = R.length; if (n < 4) return;
+  const M = ss.manager, per = {};
+  for (const rec of R) {
+    const fin = rec.resultados.filter((x) => !x.dnf && typeof x.best === 'number' && x.best > 0), fl = fin.length ? fin.reduce((a, x) => (x.best < a.best ? x : a)) : null;
+    for (const x of rec.resultados) {
+      const e = per[x.driver] || (per[x.driver] = { st: 0, fin: 0, gain: 0, poles: 0, fl: 0, ord: 0, wins: 0, pods: 0, rat: [] });
+      e.st++; if (x.grid === 1) e.poles++; if (fl === x) e.fl++; e.ord += x.teamOrders || 0; if (typeof x.rating === 'number') e.rat.push(x.rating);
+      if (!x.dnf) { e.fin++; e.gain += x.grid - x.pos; if (x.pos === 1) e.wins++; if (x.pos <= 3) e.pods++; }
+    }
+  }
+  const F = S.champ.fama && S.champ.fama.drivers;
+  for (const [id, e] of Object.entries(per)) {
+    const d = DATA.DRIVERS.find((x) => x.id === id && x.team); if (!d || d.legend || e.st < Math.max(4, n * 0.5)) continue;
+    d.rasgos = d.rasgos || []; if (d.rasgos.length >= 4) continue;
+    const has = (t) => d.rasgos.includes(t), fe = F && F[famaKey(d)], ra = e.rat.length ? e.rat.reduce((a, b) => a + b, 0) / e.rat.length : 6;
+    const opts = [];
+    if (!has('remontador') && e.fin >= 4 && e.gain / e.fin >= 2.5) opts.push(['remontador', `remontó ${e.gain} puestos en la temporada`]);
+    if (!has('clasif') && e.poles >= Math.max(3, n * 0.2)) opts.push(['clasif', `${e.poles} poles`]);
+    if (!has('vr') && e.fl >= Math.max(3, n * 0.18)) opts.push(['vr', `${e.fl} vueltas rápidas`]);
+    if (!has('mediatico') && (e.wins >= Math.max(4, n * 0.2) || ((fe && fe.titles) || 0) >= 2)) opts.push(['mediatico', `${e.wins} victorias: las marcas le buscan`]);
+    if (!has('equipo') && e.ord >= 3) opts.push(['equipo', `cumplió ${e.ord} órdenes de equipo`]);
+    if (!has('veterano') && (d.age || 0) >= 31 && ra >= 6.3) opts.push(['veterano', 'los años le dan oficio']);
+    if (!has('mentor') && (d.age || 0) >= 33) opts.push(['mentor', 'ayuda a los jóvenes del equipo']);
+    if (!has('mecanico') && e.fin === e.st && e.st >= 10) opts.push(['mecanico', `acabó las ${e.st} carreras`]);
+    if (!opts.length || Math.random() > 0.55) continue;
+    const [t, why] = opts[Math.floor(Math.random() * opts.length)];
+    d.rasgos.push(t); const T = DATA.TRAITS[t];
+    if (d.team === M || Math.random() < 0.35) news.push(`🧬 ${d.name} gana un rasgo: ${T ? T.icon + ' ' + T.name : t} (${why})`);
+  }
+}
+// v1.31: novato del año = primera temporada en la F1 (antes valía cualquiera de 23 años o menos)
+const NEVER_F1 = new Set(['f1_lindblad', 'f1_camara', 'fa_vesti', 'fa_fornaroli', 'fa_oward', 'fa_browning', 'fa_crawford', 'fa_hirakawa', 'fa_aron', 'fa_iwasa']);
+function isRookie(d, year) {
+  if (!d || d.legend) return false;
+  if (/^(f1|fa)_/.test(d.id) && !NEVER_F1.has(d.id)) return false; // pilotos reales que ya habían corrido en la F1
+  const F = S.champ.fama && S.champ.fama.drivers, e = F && F[famaKey(d)];
+  // primera temporada de la partida con pilotos inventados: no hay historial de nadie, así que vale la edad (como antes)
+  const anyPast = F && Object.values(F).some((x) => x && x.seasons && Object.entries(x.seasons).some(([y, q]) => +y < year && (q.races || 0) > 0));
+  if (!anyPast && !/^(f1|fa)_/.test(d.id)) return (d.age || 30) <= 23;
+  return !(e && e.seasons && Object.entries(e.seasons).some(([y, x]) => +y < year && (x.races || 0) > 0));
+}
+// orden de los garajes: el del campeonato de escuderías del año anterior (en la primera temporada, el real de 2025)
+const BOX_2025 = ['mclaren', 'mercedes', 'redbull', 'ferrari', 'williams', 'racingbulls', 'aston', 'haas', 'audi', 'alpine', 'cadillac'];
+function boxOrder() {
+  const ss = S.champ && S.champ.season;
+  if (ss && ss.boxOrder) return ss.boxOrder;
+  if (S.champ && S.champ.boxOrder) return S.champ.boxOrder;
+  return BOX_2025.concat(raceTeams().slice().sort((a, b) => carPace(b) - carPace(a)).map((t) => t.id));
+}
 function runOffSeason() {
   const ss = S.champ.season, news = [];
   sponsorSeasonEnd(news);
   staffOffSeason(news);
   try { facOffSeason(news); } catch (e) { /* sin instalaciones */ }
   try { juniorSeasonEnd(news); } catch (e) { console.warn('cantera', e); }
+  try { careerTraits(news); } catch (e) { console.warn('rasgos', e); }
   const st = standings();
+  S.champ.boxOrder = st.teams.map((x) => x.id); // v1.31: los garajes del año que viene
   // v1.11: premio de la F1 según la posición en escuderías (bastante repartido, para que los de atrás puedan remontar)
   st.teams.forEach((x, i) => { const p = ecoPrize(i + 1, st.teams.length, ss.n); ss.budgets[x.id] = (ss.budgets[x.id] ?? 0) + p; if (x.id === ss.manager) news.push(`💰 Premio de la F1 por acabar ${i + 1}.º en escuderías: ${money(p)}`); });
   const cd = st.drivers[0] && drvById(st.drivers[0].id), ct = st.teams[0] && teamById(st.teams[0].id);
@@ -18329,7 +18427,7 @@ function galaAwards() {
   const py = best((id) => avg(per[id])); if (py) out.push({ k: '🏅 Piloto del año', id: py, team: per[py].team, txt: `nota media ${avg(per[py]).toFixed(1).replace('.', ',')}` });
   const ad = best((id) => per[id].ov); if (ad && per[ad].ov) out.push({ k: '⚔ Más adelantamientos', id: ad, team: per[ad].team, txt: `${per[ad].ov} adelantamientos` });
   if (rem && rem.g >= 5) out.push({ k: '🚀 Remontada del año', id: rem.id, team: per[rem.id] && per[rem.id].team, txt: `de P${rem.from} a P${rem.to} en ${rem.where}` });
-  const rk = best((id) => { const d = drvById(id); return d && (d.age || 30) <= 23 ? avg(per[id]) : -1; }); if (rk && (drvById(rk).age || 30) <= 23) out.push({ k: '🌱 Novato del año', id: rk, team: per[rk].team, txt: `${drvById(rk).age} años · nota ${avg(per[rk]).toFixed(1).replace('.', ',')}` });
+  const rk = best((id) => { const d = drvById(id); return isRookie(d, ss.year) ? avg(per[id]) : -1; }); if (rk && isRookie(drvById(rk), ss.year)) out.push({ k: '🌱 Novato del año', id: rk, team: per[rk].team, txt: `${drvById(rk).age} años · nota ${avg(per[rk]).toFixed(1).replace('.', ',')}` });
   const dd = best((id) => per[id].dotd); if (dd && per[dd].dotd) out.push({ k: '⭐ Favorito de la afición', id: dd, team: per[dd].team, txt: `${per[dd].dotd} ${per[dd].dotd === 1 ? 'vez' : 'veces'} piloto del día` });
   if (ss.goals) { const st = standings().teams; let bt = null; st.forEach((x, i) => { const g = ss.goals[x.id]; if (g && g - (i + 1) > (bt ? bt.d : 0)) bt = { id: x.id, d: g - (i + 1), pos: i + 1, g }; }); if (bt) out.push({ k: '💫 Equipo revelación', team: bt.id, txt: `acaba ${bt.pos}.º (objetivo: ${bt.g}.º)` }); }
   // premios para los tuyos (una sola vez)
