@@ -1443,19 +1443,22 @@ body.focus #flash{font-size:15px!important;top:calc(56px + var(--sat,0px))!impor
 .su-st:active{background:rgba(255,255,255,.18)}
 
 /* v1.29: coche dañado en la torre (como el aviso de sanción, pero abajo) */
-#hudList .hdmg{position:absolute;left:calc(100% - 5px);bottom:-3px;width:11px;height:11px;border-radius:3px;background:#3a4150;font:normal 7px/11px system-ui;text-align:center;font-style:normal;box-shadow:0 0 0 1px #0b0d11}
+#hudList .hdmg{position:absolute;left:calc(100% - 5px);bottom:-3px;width:11px;height:11px;border-radius:3px;background:#3a4150;font:normal 6.5px/10px system-ui;text-align:center;font-style:normal;box-shadow:0 0 0 1px #0b0d11}
 #hudList .hdmg.bad{background:#c8323a}
 /* v1.29: en pantallas completas, las noticias ocupan todo (sin cajita con su propio scroll) */
 #mbox.pw-screen .news{max-height:none;overflow:visible;font-size:14px;gap:6px;padding:10px 12px}
 
 /* v1.32: vuelta de formación */
 #fmSkip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--ordH,120px) + 70px + var(--sab,0px));z-index:7;font-size:13px;padding:8px 14px;border-radius:20px;background:#0b0d11e6;border:1px solid var(--line,#444)}
+
+/* v1.33: vuelta rápida en la torre */
+#hudList .hfl{position:absolute;left:calc(100% + 1px);top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:#8a3dff;font:normal 6.5px/10px system-ui;text-align:center;font-style:normal;box-shadow:0 0 0 1px #0b0d11}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.32 · FASE 32</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.34 · FASE 34</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -2430,7 +2433,7 @@ class Race {
     this.events = [];
     this.pending = []; this.inquiries = []; this.debris = []; this.accT = [];
     this.tpStep = 40;
-    this.sc = null; this.scEnding = null; this.scCount = 0; this.vsc = null; this.vscCount = 0;
+    this.restart = null; this.sc = null; this.scEnding = null; this.scCount = 0; this.vsc = null; this.vscCount = 0;
     this.drsFrom = this.o.drsFrom ?? 1; this.drsState = false; // DRS: a partir de la 2.ª vuelta (y una vuelta después de cada safety car)
     this.wearBase = 0.75 / (7 * T.L); // un medio llega al 75 % en ~7 vueltas
     this.wearMul = this.o.wear * (T.abr || 1); // v1.6.8: cada circuito gasta las gomas a su manera
@@ -2537,6 +2540,22 @@ class Race {
     }
   }
 
+  // ---------------- v1.33 · relanzada tras el safety car ----------------
+  // el líder decide dónde acelera: casi siempre a la salida de la última curva (como en la tele), a veces antes por sorpresa.
+  // Los demás reaccionan en cadena (cada uno al de delante, según sus reflejos) y nadie adelanta hasta la línea
+  restartBegin(lead, lineS, lateS, midS) {
+    const p = lead.p, rng = this.rng, cold = (lead.tT || 0.7) < 0.78;
+    const minS = lead.sTot + 60, maxS = lineS - 70, ok = (x) => x !== null && x > minS && x < maxS;
+    const r = rng(), surprise = 0.16 + (p.tr.has('cohete') ? 0.14 : 0) - (cold ? 0.08 : 0);
+    let goS, how;
+    if (r < surprise) { goS = minS + 20; how = 'por sorpresa, nada más irse el safety car'; }
+    else if (r < surprise + 0.22 && ok(midS)) { goS = midS; how = 'antes de la última curva'; }
+    else if (ok(lateS)) { goS = lateS; how = 'a la salida de la última curva'; }
+    else { goS = (minS + maxS) / 2; how = 'en la recta'; }
+    this.restart = { lead, lineS, goS: clamp(goS, minS, maxS), go: null, how };
+  }
+  restartPace(idx) { return this.scLimit(idx, 0.56); }
+
   // ---------------- v1.32 · vuelta de formación ----------------
   formationStep(dt) {
     const T = this.T, L = T.L, ord = this.order, t = this.t;
@@ -2553,9 +2572,11 @@ class Race {
       c.v += clamp(vA - c.v, -12 * dt, 4.5 * dt); if (c.v < 0) c.v = 0;
       c.sTot += c.v * dt; if (c.sTot >= sT) { c.sTot = sT; c.v = 0; }
       // por la trazada (algo hacia el centro), y al llegar a la parrilla, a su lado
-      const dT = rem < 260 ? c.gD : 0.6 * T.dRL[idx], dd = clamp(dT - c.d, -1.6 * dt, 1.6 * dt);
+      // v1.33: haciendo eses en las rectas para calentar gomas (los blandos se calientan antes que los duros)
+      const weave = rem > 320 && c.v > 14 && Math.abs(T.kc[idx]) < 1 / 250 ? 2.4 * Math.sin(t * 2.3 + k * 0.9) : 0;
+      const dT = rem < 260 ? c.gD : 0.6 * T.dRL[idx] + weave, dd = clamp(dT - c.d, -(weave ? 4 : 1.6) * dt, (weave ? 4 : 1.6) * dt);
       c.d += dd; c.dd = dt > 0 ? dd / dt : 0;
-      c.tT = Math.min(0.78, (c.tT || 0.5) + dt * 0.0035); // calentando gomas
+      c.tT = Math.min(fmCap(c.tyre), (c.tT || 0.5) + dt * (weave ? 0.006 : 0.0035)); // calentando gomas
       if (c.v < 0.05 && rem < 0.5) still++;
     }
     if (still >= ord.length || t > 600) this.endFormation();
@@ -2568,7 +2589,7 @@ class Race {
     this.ev({ type: 'formacion_fin' });
   }
   // saltarla: cada uno a su hueco y a por el semáforo
-  skipFormation() { if (this.phase === 'formation') { for (const c of this.cars) c.tT = Math.max(c.tT || 0.5, 0.72); this.endFormation(); this.lightsStart -= 1.5; this.lightsOutAt -= 1.5; } }
+  skipFormation() { if (this.phase === 'formation') { for (const c of this.cars) c.tT = Math.max(c.tT || 0.5, fmCap(c.tyre) * 0.97); this.endFormation(); this.lightsStart -= 1.5; this.lightsOutAt -= 1.5; } }
 
   ev(e) { e.t = e.t ?? this.t; this.events.push(e); if (e.type === 'aborta' && this.cars) { const c = this.cars[e.car]; if (c) { c.abortT = e.t; c.abortOn = e.on; } } }
 
@@ -2997,7 +3018,14 @@ class Race {
     else sc.d += (dT - sc.d) * Math.min(1, dt * 0.9);
     const i = Math.floor(mod(sc.sTot, T.L) / T.ds) % T.N;
     if (sc.catchUp) { const ld = this.order.find((x) => !x.dnf && !x.finished && !x.pit); if (!ld || sc.sTot - ld.sTot < 260) sc.catchUp = false; }
-    const target = Math.min(52, T.vRL[i] * (sc.catchUp ? 0.42 : 0.66) * (1 - 0.25 * this.wx.wet));
+    // v1.33: en su última vuelta, al llegar al último tramo, el safety car se va hacia boxes y el líder pasa a marcar el ritmo
+    if (sc.phase === 'in' && sc.endS !== null && !this.restart && !this.o.noRestart) {
+      const lead = this.order.find((x) => !x.dnf && !x.finished && !x.pit && !x.hidden);
+      const cs = T.corners, lc = cs.length ? cs[cs.length - 1] : null, base = sc.endS - L;
+      const ctrlS = sc.endS - Math.max(450, lc ? L - lc.brake * T.ds + 260 : 450);
+      if (lead && sc.sTot >= ctrlS) this.restartBegin(lead, sc.endS, lc ? base + lc.exit * T.ds + 15 : null, lc ? base + lc.brake * T.ds - 140 : null);
+    }
+    const target = this.restart ? Math.min(70, T.vRL[i] * 0.85) : Math.min(52, T.vRL[i] * (sc.catchUp ? 0.42 : 0.66) * (1 - 0.25 * this.wx.wet));
     // mirar hacia delante para frenar a tiempo
     let lim = target;
     for (let j = 1; j < 40; j++) { const q = (i + j) % T.N; const vq = Math.min(52, T.vRL[q] * 0.66 * (1 - 0.25 * this.wx.wet)); lim = Math.min(lim, Math.sqrt(vq * vq + 2 * 9 * j * T.ds)); }
@@ -3547,7 +3575,7 @@ class Race {
     let runOrder = null;
     // (un coche parado en la pista —calado, atascado, tocado— o renqueando no forma parte de la fila: los demás lo rodean; si no, se quedaban todos parados detrás hasta el final del safety car)
     for (const x of cars) x.slowT = !x.pit && !x.dnf && started && x.v < 5 ? (x.slowT || 0) + dt : 0;
-    if (this.sc || this.scEnding) runOrder = cars.filter((x) => !x.dnf && !x.finished && !x.pit && !x.spin && !x.recover && !x.lame && !(x.slowT > 4)).sort((a, b) => b.sTot - a.sTot);
+    if (this.sc || this.scEnding || this.restart) runOrder = cars.filter((x) => !x.dnf && !x.finished && !x.pit && !x.spin && !x.recover && !x.lame && !(x.slowT > 4)).sort((a, b) => b.sTot - a.sTot);
 
     for (let i = 0; i < n; i++) {
       const c = cars[i], p = c.p;
@@ -3575,7 +3603,7 @@ class Race {
         c.stallNow = false; c.stall = null; c.launchT += st.extra;
       }
       const sinceLaunch = t - (this.startT + c.launchT);
-      const launchMul = sinceLaunch < 2.5 && !this.o.flying ? c.launchF : 1;
+      const launchMul = sinceLaunch < 2.5 && !this.o.flying ? c.launchF * (0.94 + 0.06 * Math.min(1, (c.tT || 0.55) / 0.82)) : 1; // (v1.33: con gomas frías patina más)
 
       // ---- coche retirado: se aparta y se para ----
       if (c.dnf) {
@@ -3677,11 +3705,14 @@ class Race {
         const brain = c.brain;
         const dec = sinceLaunch > 1.5 && !c.pit && !this.quali ? brain.decide(ob, p) : null;
         // v1.13: táctica del muro: atacar al de delante o defenderse del de detrás (y gastar batería en ello)
-        if (dec && c.tactic === 'atacar') dec.attack = 1;
+        // v1.33: «Atacar» con cabeza: solo fuerza el ataque con alguien a tiro al que se le está ganando (antes lo forzaba siempre,
+        // también en sitios imposibles o contra uno más rápido, y llevarlo toda la carrera hacía perder ~1 puesto por carrera)
+        const atkOn = c.tactic === 'atacar' && c.ahead && c.ahead.gap < 30 && (c.closeEMA || 0) > -0.6 && !c.ahead.car.pit;
+        if (dec && atkOn) dec.attack = 1;
         if (dec && c.tactic === 'defender') dec.defend = 1;
         // v1.25: «Atacar» y «Defender» también hacen más agresivo al piloto en la pelea (antes solo le hacían intentarlo siempre):
         // atacando se abre antes, se cruza más y aprieta; defendiendo tapa el interior y cierra la puerta más a menudo
-        if (dec && c.tactic === 'atacar') { dec.squeeze = Math.min(0.9, (dec.squeeze ?? 0.3) + 0.25); dec.wide = Math.min(0.9, (dec.wide ?? 0.3) + 0.2); dec.cross = Math.max(dec.cross ?? 0, 0.65); dec.risk = Math.min(1, (dec.risk ?? 0.5) + 0.12); }
+        if (dec && atkOn) { dec.squeeze = Math.min(0.9, (dec.squeeze ?? 0.3) + 0.25); dec.wide = Math.min(0.9, (dec.wide ?? 0.3) + 0.2); dec.cross = Math.max(dec.cross ?? 0, 0.65); dec.risk = Math.min(1, (dec.risk ?? 0.5) + 0.12); }
         if (dec && c.tactic === 'defender') { dec.squeeze = Math.min(0.9, (dec.squeeze ?? 0.3) + 0.3); dec.defLine = Math.min(1, (dec.defLine ?? 0.5) + 0.25); dec.risk = Math.min(1, (dec.risk ?? 0.5) + 0.08); }
         // v1.21: lo aprendido en la escuela (etapa «Pelea»): en qué curvas atacar, por qué lado, si cruzarse y si tapar el interior
         if (dec && KN && ob.corner && !this.quali && !c.tactic) {
@@ -3720,7 +3751,7 @@ class Race {
           if (ob.canDefend && c.defOppCorner !== ob.corner.idx + 100 * c.lapsDone) { c.defOppCorner = ob.corner.idx + 100 * c.lapsDone; c.defOpp++; }
           if (brain.gated && !ob.canAttack) dec.attack = 0;
           if (brain.gated && !ob.canDefend) dec.defend = 0;
-          if (this.sc || this.scEnding || this.vsc || c.yellow || this.red) { dec.attack = 0; dec.defend = 0; }
+          if (this.sc || this.scEnding || this.restart || this.vsc || c.yellow || this.red) { dec.attack = 0; dec.defend = 0; }
           if (c.blue) dec.defend = 0;
           if (c.ahead && c.ahead.car.lapsDone > c.lapsDone) dec.attack = 0; // no se ataca al que te está doblando
           // orden de equipo «mantener posiciones»: no se pelea con el compañero
@@ -4187,7 +4218,22 @@ class Race {
         }
       }
       // safety car: nadie adelanta y todos van detrás en fila
-      if (runOrder && !c.pit && !c.finished) {
+      if (runOrder && !c.pit && !c.finished && this.restart && runOrder.indexOf(c) >= 0) {
+        // v1.33: relanzada: hasta que le toca (cuando el de delante arranca y reacciona), a ritmo lento y en fila
+        const R = this.restart, k = runOrder.indexOf(c);
+        if (!R.go && k === 0 && c.sTot >= R.goS) {
+          R.go = t; let at = t;
+          for (let q = 0; q < runOrder.length; q++) { const x = runOrder[q]; if (q > 0) at += 0.16 + 0.42 * (1 - (x.p.start ?? x.p.cons)) * (0.6 + 0.8 * this.rng()); x.goAt = at; }
+          this.ev({ type: 'relanzada', car: c.id, how: R.how });
+        }
+        if (!R.go || t < (c.goAt ?? 1e9)) vAllow = Math.min(vAllow, this.restartPace(idx));
+        if (k > 0) {
+          const ah = runOrder[k - 1], gap = ah.sTot - c.sTot - P.carLen;
+          if (!R.go) { if (gap < 60) vAllow = Math.min(vAllow, Math.max(0, ah.v + (gap - 12) * 0.7)); }
+          else if (gap < 120) vAllow = Math.min(vAllow, brakeReach(Math.max(0, ah.v + Math.min(0, ah.acc || 0) * 0.35), Math.max(0, gap - 6), b * 0.8));
+          if (gap < P.carLen * 0.6) vAllow = Math.min(vAllow, Math.max(0, ah.v - 3));
+        }
+      } else if (runOrder && !c.pit && !c.finished) {
         const k = runOrder.indexOf(c);
         const scWaitK = this.sc && this.sc.phase === 'wait' ? 0.64 + 0.36 * Math.max(0, 1 - (t - this.sc.t0) / 5) : 0.64;
         if (this.sc && k === 0) {
@@ -4468,7 +4514,7 @@ class Race {
       }
       // v1.6.6: detrás del coche de seguridad (o con VSC), con las gomas frías, zigzag para calentarlas (solo con sitio alrededor)
       c.weaving = false;
-      if ((this.sc || this.vsc || this.scEnding) && started && c.mode === 'normal' && !c.pit && !c.avoid && !c.spin && !c.recover && c.tT < 0.88 && !c.side.length && Math.abs(T.kc[idx]) < 1 / 300
+      if ((this.sc || this.vsc || this.scEnding || (this.restart && !this.restart.go)) && started && c.mode === 'normal' && !c.pit && !c.avoid && !c.spin && !c.recover && c.tT < 0.88 && !c.side.length && Math.abs(T.kc[idx]) < 1 / 300
         && !(c.aheadSame && c.aheadSame.gap < 9) && !(c.behind && c.behind.gap < 7) && c.v > 15) {
         c.weaving = true;
         dDes = T.dRL[iL] + Math.min(2.4, hw - 2) * Math.sin(t * 2.2 + c.id * 1.7);
@@ -4614,6 +4660,9 @@ class Race {
         if (b.pit && (b.pit.phase === 'stop' || b.pit.phase === 'ready')) continue;
         const dsw = mod(mod(b.sTot, L) - mod(a.sTot, L) + L / 2, L) - L / 2;
         const dl = b.d - a.d;
+        // v1.34: el tamaño real según hacia dónde mira cada coche: uno cruzado (tras un trompo) ocupa casi todo su largo de lado
+        const ext = (x) => { const y = x.yaw || 0, cy = Math.abs(Math.cos(y)), sy = Math.abs(Math.sin(y)); return [cy * P.carLen / 2 + sy * P.carWid / 2, sy * P.carLen / 2 + cy * P.carWid / 2]; };
+        const eA = ext(a), eB = ext(b), effL = eA[0] + eB[0], effW = eA[1] + eB[1];
         // rueda con rueda en curva: a veces se tocan (más si son agresivos o van deslizando)
         let forced = false;
         if (started && !this.quali && Math.abs(dsw) < P.carLen * 0.7 && Math.abs(dl) < P.carWid + 1.3 && a.contactCD <= 0 && b.contactCD <= 0 && !a.pit && !b.pit && a.v > 15) {
@@ -4627,19 +4676,21 @@ class Race {
             if (!(this.sc || this.vsc || this.scEnding) && rng() < dt * 0.038 * ag * clean * calm * (1 + kam) * (1 + ((a.sliding || b.sliding) ? 2 : 0) + wet)) forced = true; // v1.18: con safety car o VSC nadie va rueda con rueda
           }
         }
-        if (forced || (Math.abs(dsw) < P.carLen * 0.95 && Math.abs(dl) < P.carWid * 0.95)) {
+        if (forced || (Math.abs(dsw) < effL * 0.95 && Math.abs(dl) < effW * 0.95)) {
           const front = dsw > 0 ? b : a, rear = dsw > 0 ? a : b;
           const fresh = a.contactCD <= 0 || b.contactCD <= 0;
           const sg = dl >= 0 ? 1 : -1; // b está hacia +d respecto a a
           const early = this.startT !== null && t - this.startT < 20; // primera curva: algo más de cuidado
           let sev = 0, blame = null, kind, victim = null;
-          if (forced || Math.abs(dsw) < P.carLen * 0.6) {
+          // v1.34: golpe contra un coche cruzado (en T): mucho más fuerte, y los dos salen peor parados
+          const sideA = Math.abs(Math.sin(a.yaw || 0)) > 0.6, sideB = Math.abs(Math.sin(b.yaw || 0)) > 0.6, tbone = !forced && (sideA !== sideB) && Math.abs(dsw) > effL * 0.35;
+          if (forced || Math.abs(dsw) < effL * 0.6) {
             // ---- lado a lado: se empujan y el que se ha echado encima tiene la culpa ----
             kind = 'lateral';
             const closing = forced ? 0.6 + 1.6 * rng() : Math.max(0, sg * (a.dd - b.dd)); // velocidad lateral de aproximación (v1.8.1: rueda con rueda suele ser un roce)
             sev = clamp((0.07 + 0.2 * closing) * ((a.v + b.v) / 90), 0, 1) * (0.55 + 0.8 * rng()) * (early ? 0.6 : 1);
             const towardA = sg * a.dd, towardB = -sg * b.dd; // >0: se mueve hacia el otro
-            const push = (P.carWid - Math.abs(dl)) / 2 + 0.05;
+            const push = (effW - Math.abs(dl)) / 2 + 0.05;
             b.d += sg * push; a.d -= sg * push;
             const bounce = 0.8 + 0.6 * closing;
             // el que empuja apenas se mueve; el empujado sale despedido hacia fuera
@@ -4655,11 +4706,11 @@ class Race {
               if (sev > 0.2 && !incidents.length && Math.abs(towardA - towardB) > 0.6) { blame = aHits ? a : b; victim = blame === a ? b : a; }
               else victim = aHits ? b : a;
             }
-          } else if (Math.abs(dl) > P.carWid * 0.42) {
+          } else if (Math.abs(dl) > effW * 0.42 && !tbone) {
             // ---- rueda contra rueda: el alerón o la rueda delantera del de atrás pisa la trasera del de delante ----
             kind = 'rueda';
             const rel = Math.max(0, rear.v - front.v);
-            const ov = P.carLen * 0.95 - Math.abs(dsw);
+            const ov = effL * 0.95 - Math.abs(dsw);
             rear.sTot -= ov * 0.7;
             sev = clamp((rel + 1.5) / 11, 0, 1) * (0.6 + 0.8 * rng()) * (early ? 0.65 : 1);
             const sgF = front === b ? sg : -sg; // hacia dónde queda el de delante respecto al de atrás
@@ -4673,17 +4724,21 @@ class Race {
             }
           } else {
             // ---- por detrás, de lleno ----
-            kind = 'alcance';
+            kind = tbone ? 'lateral_t' : 'alcance';
             const rel = Math.max(0, rear.v - front.v);
-            const ov = P.carLen * 0.95 - Math.abs(dsw);
+            const ov = effL * 0.95 - Math.abs(dsw);
             rear.sTot -= ov;
-            sev = clamp((rel - 2) / 12, 0, 1) * (0.6 + 0.8 * rng()) * (early ? 0.65 : 1);
+            sev = clamp((rel - 2) / 12, 0, 1) * (0.6 + 0.8 * rng()) * (early ? 0.65 : 1) * (tbone ? 1.3 : 1);
             if (fresh) {
               // reparto del golpe: el de delante sale empujado, el de atrás se frena en seco
+              // v1.34: como dos coches del mismo peso: casi toda la velocidad que trae el de atrás pasa al de delante (golpe poco elástico)
               const fv = front.v;
-              front.v = fv + rel * 0.35;
-              rear.v = Math.max(0, fv + rel * 0.05) * 0.95;
-              front.yawV += (rng() < 0.5 ? -1 : 1) * (0.4 + 3 * sev);
+              front.v = fv + rel * (tbone ? 0.5 : 0.42);
+              rear.v = Math.max(0, fv + rel * (tbone ? 0.12 : 0.08)) * 0.95;
+              // gira hacia el lado contrario de donde le dan (si le dan descentrado, gira más)
+              const offC = clamp((front.d - rear.d) / (P.carWid * 0.5), -1, 1);
+              front.yawV += (Math.abs(offC) > 0.15 ? Math.sign(offC) : (rng() < 0.5 ? -1 : 1)) * (0.4 + 3 * sev) * (0.6 + 0.8 * Math.abs(offC));
+              if (tbone) front.dd += Math.sign(front.d - rear.d || 1) * (1 + 3 * sev);
               if (rel > 4 && sev > 0.2 && !front.spin && !front.dnf && front.off < 0.6 && front.acc > -18 && !incidents.length) blame = rear;
               victim = front;
             } else rear.v = Math.min(rear.v, front.v);
@@ -4696,7 +4751,12 @@ class Race {
             this.ev({ type: 'contacto', a: a.id, b: b.id, kind, sev, mates, rear: rear.id, front: front.id, s: (a.sTot + b.sTot) / 2, d: (a.d + b.d) / 2 });
             // v1.6.4: un roce leve (sev < 0,12) no rompe nada; los golpes de verdad sí, algo menos que antes
             if (!this.o.flying && sev > (kind === 'alcance' ? 0.12 : 0.18)) { // v1.18: un roce rueda con rueda flojo ya no rompe el alerón (había ~12 paradas a reparar por carrera)
-              if (kind === 'alcance') {
+              if (kind === 'lateral_t') { // en T: suspensión y pontón del cruzado, morro del que llega
+                this.damage(rear, 'fw', Math.min(1, sev * 1.3));
+                this.damage(front, 'su', sev * 0.9); this.damage(front, 'sp', sev * 0.5);
+                if (sev > 0.5 && rng() < 0.5 * sev) this.damage(rear, 'su', sev * 0.6);
+                if (rng() < 0.4 * sev) this.puncture(front, 'golpe en T');
+              } else if (kind === 'alcance') {
                 this.damage(rear, 'fw', sev * 1.1);
                 this.damage(front, 'rw', sev * 0.75);
                 if (rng() < 0.3 * sev) this.puncture(front, 'toque');
@@ -4717,6 +4777,8 @@ class Race {
                 }
                 if (victim && sev > 0.45 && rng() < 0.35) this.startSpin(victim, 'toque');
               }
+              // v1.34: un golpe fuerte deja trozos en la pista (los demás pueden pisarlos y pinchar)
+              if (sev > 0.5 && rng() < 0.4 * sev) this.dropDebris(rng() < 0.5 ? a : b, 1 + (sev > 0.7 ? 1 : 0));
               // comisarios: se abre investigación y se decide unos segundos después, viendo en qué ha quedado el otro
               if (blame && !blame.dnf) {
                 const vic = blame === a ? b : a;
@@ -4745,7 +4807,7 @@ class Race {
     // reanudación tras el safety car: se puede adelantar al cruzar la meta el líder
     if (this.scEnding) {
       const lead = cars.filter((x) => !x.dnf).sort((x, y) => y.sTot - x.sTot)[0];
-      if (!lead || lead.sTot >= this.scEnding.lineS) { this.scEnding = null; this.greenT = this.t; this.ev({ type: 'verde' }); if (lead) this.drsFrom = Math.max(this.drsFrom, lead.lapsDone + 1); }
+      if (!lead || lead.sTot >= this.scEnding.lineS) { this.scEnding = null; this.restart = null; for (const x of cars) x.goAt = undefined; this.greenT = this.t; this.ev({ type: 'verde' }); if (lead) this.drsFrom = Math.max(this.drsFrom, lead.lapsDone + 1); }
     }
 
     this.updateOrder();
@@ -4961,6 +5023,8 @@ class Race {
 }
 // posición (s respecto a meta) del garaje de cada escudería: los huecos centrales de la calle
 // v1.32: ¿grava en ese punto? (con escapatoria de asfalto no; en las mixtas, solo pasada la franja de asfalto)
+// v1.33: hasta dónde se calientan las gomas en la vuelta de formación (los duros cuestan más) y su efecto en la salida
+const fmCap = (tyre) => (tyre === 'S' ? 0.86 : tyre === 'H' ? 0.7 : tyre === 'M' ? 0.79 : 0.75);
 function gravelAt(T, idx, d) {
   if (T.gravel[idx] === 0 || Math.sign(d) !== T.gravel[idx]) return false;
   if (T.roType === 'tarmac') return false;
@@ -8479,7 +8543,7 @@ function buildScene(T) {
     const cnt = Math.min(CHN, N - i0), j1 = mod(i0 + cnt + 1, N);
     const ch = Object.assign(bbOf(i0, cnt + 1, hw + Math.max(RO, 6) + 14), {
       asph: bandPath(T, i0, j1, hw, -hw), verge: bandPath(T, i0, j1, hw + 2.6, -(hw + 2.6)),
-      edges: new Path2D(), rubber: new Path2D(), kerbR: new Path2D(), kerbW: new Path2D(), walls: null,
+      edges: new Path2D(), rubber: new Path2D(), kerbR: new Path2D(), kerbW: new Path2D(), walls: null, i0, cnt,
     });
     ch.edges.addPath(linePath(T, hw - 0.35, i0, j1)); ch.edges.addPath(linePath(T, -(hw - 0.35), i0, j1));
     for (let k = 0; k <= cnt + 1; k++) { const q = mod(i0 + k, N); k ? ch.rubber.lineTo(T.rlx[q], T.rly[q]) : ch.rubber.moveTo(T.rlx[q], T.rly[q]); }
@@ -8821,7 +8885,8 @@ function ordBarHTML() {
     const hi = S.ordersHi && S.ordersHi.id === c.id && performance.now() - S.ordersHi.t < 1500;
     // pelea: la diferencia más pequeña (si es de menos de 0,7 s): azul con el de delante, roja con el de detrás
     const ia = r.order.indexOf(c), A = r.order[ia - 1], B = r.order[ia + 1];
-    const ga = A && !A.dnf ? r.gapBetween(c, A) : null, gb = B && !B.dnf && !B.finished ? r.gapBetween(B, c) : null;
+    const ga0 = A && !A.dnf ? r.gapBetween(c, A) : null, gb0 = B && !B.dnf && !B.finished ? r.gapBetween(B, c) : null;
+    const ga = ga0 === null ? null : Math.max(0, ga0), gb = gb0 === null ? null : Math.max(0, gb0); // (v1.34: nunca «+-0,2» mientras se cruzan)
     let fight = '';
     if (ga !== null && ga < 0.7 && (gb === null || ga <= gb)) fight = `<em class="fa">+${ga.toFixed(1).replace('.', ',')}</em>`;
     else if (gb !== null && gb < 0.7) fight = `<em class="fd">−${gb.toFixed(1).replace('.', ',')}</em>`;
@@ -9722,6 +9787,9 @@ function drawCar(g, car, pose, vs, z) {
     const sp = eraSprite(model, car.team.carColor || car.team.color, car.team.carColor2 || car.team.color2, car.drv.num, !(d.fw >= 0.5), !(d.rw >= 0.5), car.tyre ? SIM.COMPOUNDS[car.tyre].col : null);
     g.drawImage(sp.cv, sp.x, sp.y, sp.w, sp.h);
   } else drawBody(g, model, car.team.carColor || car.team.color, car.team.carColor2 || car.team.color2, car.drv.num, car.dmg, 5 * vs * z > 30, { tyre: car.tyre && 5 * vs * z > 40 ? SIM.COMPOUNDS[car.tyre].col : null, drs: false });
+  // v1.34: luz de lluvia parpadeando atrás y discos de freno al rojo en las frenadas fuertes
+  if (S.race && S.race.wx && S.race.wx.wet > 0.2 && !car.dnf && Math.floor(performance.now() / 160 + car.id) % 3 !== 0) { g.fillStyle = '#ff2a2a'; g.shadowColor = '#ff2a2a'; g.shadowBlur = 6; g.fillRect(-3.0, -0.07, 0.12, 0.14); g.shadowBlur = 0; }
+  if ((car.acc || 0) < -28 && car.v > 30 && !car.dnf) { const k = Math.min(1, (-car.acc - 28) / 20); g.fillStyle = `rgba(255,120,30,${(0.55 * k).toFixed(2)})`; for (const sy of [-1, 1]) { g.beginPath(); g.arc(1.52, sy * 0.62, 0.13, 0, 7); g.fill(); } }
   if (car.punct) { g.fillStyle = '#ffb020'; g.beginPath(); g.arc(-1.4, car.id % 2 ? 0.9 : -0.9, 0.38, 0, 7); g.fill(); }
   if (car.dmg && car.dmg.sp > 0.55) { g.fillStyle = 'rgba(200,200,200,0.5)'; g.beginPath(); g.arc(-2.9 - Math.random() * 1.2, (Math.random() - 0.5) * 1.2, 0.5 + Math.random() * 0.5, 0, 7); g.fill(); }
   g.restore();
@@ -9915,7 +9983,7 @@ function glDraw(sc, z, vx0, vx1, vy0, vy1, vb, rot) {
   const need = z * DPR;
   if (sc.chunks && need > Rb * 1.35) {
     const pxm = need > 12 ? 24 : need > 6 ? 12 : 6, wm = DET_PX / pxm;
-    const wetQ = S.race ? Math.round(S.race.wx.wet * 10) : 0;
+    const wetQ = S.race ? Math.round(S.race.wx.wet * 4) * 2.5 : 0; // (v1.33: menos escalones de lluvia: antes cada poco que cambiaba, se rehacía todo el mapa de cerca)
     const key = (S.race ? S.race.o.seed : 0) + '|' + wetQ + '|' + (sc.id || '') + '|' + raceTeamsKey();
     if (key !== GLR.detKey || GLR.detScene !== sc) { for (const v of GLR.det.values()) if (v.tex) gl.deleteTexture(v.tex); GLR.det.clear(); GLR.detKey = key; GLR.detScene = sc; }
     let made = 0; const tMk = performance.now();
@@ -9923,6 +9991,11 @@ function glDraw(sc, z, vx0, vx1, vy0, vy1, vb, rot) {
     const want = [];
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) want.push([i, j, Math.hypot((i + 0.5) * wm - S.cam.x, (j + 0.5) * wm - S.cam.y)]);
     want.sort((a, b) => a[2] - b[2]);
+    // v1.33: y las de alrededor, por adelantado (hacia donde va la cámara primero), para que no se vea «cargando» al moverse
+    const vx = S.cam.x - (GLR.pcx ?? S.cam.x), vy = S.cam.y - (GLR.pcy ?? S.cam.y); GLR.pcx = S.cam.x; GLR.pcy = S.cam.y;
+    const pre = [];
+    for (let i = i0 - 1; i <= i1 + 1; i++) for (let j = j0 - 1; j <= j1 + 1; j++) if (i < i0 || i > i1 || j < j0 || j > j1) { const cx = (i + 0.5) * wm - S.cam.x, cy = (j + 0.5) * wm - S.cam.y; pre.push([i, j, Math.hypot(cx, cy) - 3 * (cx * vx + cy * vy) / (Math.hypot(vx, vy) + 1e-6) * Math.min(1, Math.hypot(vx, vy))]); }
+    pre.sort((a, b) => a[2] - b[2]);
     for (const [i, j] of want) {
       const k = pxm + ':' + i + ':' + j;
       let d = GLR.det.get(k);
@@ -9935,8 +10008,16 @@ function glDraw(sc, z, vx0, vx1, vy0, vy1, vb, rot) {
       } else { GLR.det.delete(k); GLR.det.set(k, d); } // reciente
       if (d.tex) { glQuad(d.tex, d.x0, d.y0, d.wm, d.wm, 0, 0, 1, 1); nt++; }
     }
+    for (const [i, j] of pre) { // (sin dibujarlas: solo dejarlas hechas si sobra tiempo en este fotograma)
+      if (made >= 1 || performance.now() - tMk > 3) break;
+      const k = pxm + ':' + i + ':' + j; if (GLR.det.has(k)) continue;
+      const x0 = i * wm, y0 = j * wm;
+      if (!sc.chunks.some((b) => b.x1 >= x0 && b.x0 <= x0 + wm && b.y1 >= y0 && b.y0 <= y0 + wm)) { GLR.det.set(k, { empty: true }); continue; }
+      const c = makeDetailTile(sc, x0, y0, wm, pxm, wetQ), d = { tex: glTex(c, true), c: null, x0, y0, wm }; GLR.det.set(k, d); made++; GLR.stats.made++;
+    }
     // límite de memoria: las menos usadas fuera
-    while (GLR.det.size > 70) { const k0 = GLR.det.keys().next().value, v = GLR.det.get(k0); if (v.tex) gl.deleteTexture(v.tex); GLR.det.delete(k0); }
+    const detMax = S.settings.quality === 'alta' ? 140 : S.settings.quality === 'ahorro' ? 60 : 100; // (v1.33: antes 70)
+    while (GLR.det.size > detMax) { const k0 = GLR.det.keys().next().value, v = GLR.det.get(k0); if (v.tex) gl.deleteTexture(v.tex); GLR.det.delete(k0); }
     GLR.detOn = true;
   } else GLR.detOn = false;
   GLR.stats.tiles = nt;
@@ -10000,6 +10081,24 @@ function draw() {
     // de lejos: la pista ya está en el fondo; solo lo que cambia
     if (pitVis) drawPitLane(P2, z, true);
     if (wetNow > 0.02) { ctx.fillStyle = `rgba(30,55,95,${0.35 * wetNow})`; ctx.fill(P2.asphalt, 'evenodd'); }
+  }
+  // v1.34: pista viva: la trazada se oscurece con la goma que van dejando, fuera de ella se acumulan bolitas de goma
+  // y, cuando deja de llover, la trazada se seca antes que el resto
+  if (S.race && S.race.order && S.race.o && sc.chunks && S.race.startT !== null && S.settings.quality !== 'ahorro' && !S.race.quali) {
+    const r = S.race, visC = vis || sc.chunks.filter(inV), ld = r.order[0];
+    const lk = clampN(((ld ? ld.lapsDone : 0) + (ld ? mod(ld.sTot, S.T.L) / S.T.L : 0)) / Math.max(4, r.o.laps * 0.7), 0, 1);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (wetNow < 0.35 && lk > 0.02) { ctx.strokeStyle = `rgba(8,8,10,${(0.16 * lk * (1 - wetNow / 0.35)).toFixed(3)})`; ctx.lineWidth = 2.3; for (const ch of visC) ctx.stroke(ch.rubber); }
+    if (wetNow > 0.05 && wetNow < 0.62) { ctx.strokeStyle = sc.env.asphalt; ctx.globalAlpha = Math.min(0.85, (0.62 - wetNow) / 0.4); ctx.lineWidth = 2.6; for (const ch of visC) ctx.stroke(ch.rubber); ctx.globalAlpha = 1; }
+    if (lk > 0.15 && wetNow < 0.3 && z > 1.2) {
+      const T = S.T;
+      ctx.strokeStyle = `rgba(20,20,22,${(0.5 * (lk - 0.15)).toFixed(3)})`; ctx.lineWidth = 0.22; ctx.setLineDash([0.12, 0.55, 0.1, 0.9]);
+      for (const ch of visC) {
+        if (!ch.marb) { const P = new Path2D(); for (const sg of [-1, 1]) for (let k = 0; k <= ch.cnt + 1; k++) { const q = mod(ch.i0 + k, T.N), d = clampN(T.dRL[q] + sg * 3.6, -(T.hw - 0.7), T.hw - 0.7), x = T.cx[q] + T.nx[q] * d, y = T.cy[q] + T.ny[q] * d; k ? P.lineTo(x, y) : P.moveTo(x, y); } ch.marb = P; }
+        ctx.stroke(ch.marb);
+      }
+      ctx.setLineDash([]);
+    }
   }
   // marcas de frenada (el trazado se guarda y solo se rehace cuando cambia)
   if (S.skids.length) {
@@ -10308,11 +10407,19 @@ function drawFx() {
   if (!S.fx.length) return;
   const now = performance.now();
   S.fx = S.fx.filter((f) => now - f.t < f.life);
+  if (S.fx.length > 900) S.fx.splice(0, S.fx.length - 900); // (v1.34: tope de partículas)
   for (const f of S.fx) {
     const age = (now - f.t) / f.life;
     if (f.k === 'deb') {
       ctx.globalAlpha = Math.min(1, (1 - age) * 3);
       ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.r); ctx.fillStyle = f.col; ctx.fillRect(-f.w, -f.w * 0.35, f.w * 2, f.w * 0.7); ctx.restore();
+    } else if (f.k === 'spark') { // chispa: una raya corta y brillante que se apaga enseguida
+      const dt2 = (now - f.t) / 1000, x = f.x + f.vx * dt2, y = f.y + f.vy * dt2;
+      ctx.globalAlpha = 1 - age; ctx.strokeStyle = age < 0.4 ? '#fff6c8' : '#ffb347'; ctx.lineWidth = 0.12;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - f.vx * 0.025, y - f.vy * 0.025); ctx.stroke();
+    } else if (f.k === 'spray') { // agua: una nube que se queda detrás del coche y se abre
+      const dt2 = (now - f.t) / 1000, k2 = 1 - Math.exp(-dt2 * 3);
+      ctx.globalAlpha = f.a0 * (1 - age) * 0.7; ctx.fillStyle = f.col; ctx.beginPath(); ctx.ellipse(f.x + f.vx * k2 / 3, f.y + f.vy * k2 / 3, f.r0 + 2.2 * age, (f.r0 + 2.2 * age) * 0.6, Math.atan2(f.vy, f.vx), 0, 7); ctx.fill();
     } else if (f.k === 'smoke') {
       ctx.globalAlpha = 0.55 * (1 - age);
       ctx.fillStyle = f.col; ctx.beginPath(); ctx.arc(f.x, f.y, 0.5 + 1.8 * age, 0, 7); ctx.fill();
@@ -10334,6 +10441,15 @@ function recordSkids() {
     const lock = c.mistake && c.mistake.lock && c.acc < -8 && c.v > 8;
     const hard = c.acc < -24 || c.sliding || c.spin || lock;
     if (lock && !c.hidden && Math.random() < 0.7) S.fx.push({ k: 'smoke', x: p.x + (Math.random() - 0.5) * 1.2, y: p.y + (Math.random() - 0.5) * 1.2, col: '#e9ecef', t: performance.now(), life: 900 });
+    // v1.34: chispas del fondo plano en las rectas rápidas y agua que levantan con lluvia (menos en «ahorro»)
+    const fxK = S.settings.quality === 'alta' ? 1 : S.settings.quality === 'ahorro' ? 0.25 : 0.6, now0 = performance.now();
+    if (!c.hidden && !c.pit && fxK > 0) {
+      const wetv = S.race.wx.wet, ca = p.a + (c.yaw || 0), bx = p.x - Math.cos(ca) * 2.6, by = p.y - Math.sin(ca) * 2.6;
+      if (c.v > 68 && wetv < 0.3 && Math.abs(S.T.kc[mod(Math.round(c.sTot / S.T.ds), S.T.N)]) < 1 / 700 && Math.random() < 0.06 * fxK)
+        for (let q = 0; q < 3; q++) { const sp = 0.35 + Math.random() * 0.5; S.fx.push({ k: 'spark', x: bx, y: by, vx: -Math.cos(ca) * c.v * sp + (Math.random() - 0.5) * 9, vy: -Math.sin(ca) * c.v * sp + (Math.random() - 0.5) * 9, t: now0, life: 220 + Math.random() * 180 }); }
+      if (wetv > 0.25 && c.v > 22 && Math.random() < (0.25 + 0.5 * wetv) * fxK)
+        S.fx.push({ k: 'spray', x: bx + (Math.random() - 0.5) * 1.2, y: by + (Math.random() - 0.5) * 1.2, vx: Math.cos(ca) * c.v * 0.35, vy: Math.sin(ca) * c.v * 0.35, r0: 0.8, col: 'rgba(225,232,240,1)', a0: 0.16 + 0.22 * wetv, t: now0, life: 650 + 450 * wetv });
+    }
     const offD = Math.abs(c.d) - S.T.hw;
     const off = c.off > 0.6 || ((c.spin || c.recover) && offD > 0.5);
     // polvo al pisar grava o tierra
@@ -11137,6 +11253,8 @@ function msgFor(r, e) {
     case 'sc_pista': return ['El safety car se pone delante del líder', 'sc'];
     case 'sc_in': return ['El safety car entra al final de esta vuelta', 'sc'];
     case 'verde': return ['🟩 Bandera verde: se reanuda la carrera', 'green'];
+    case 'relanzada': return [`🚦 ${nm(e.car)} relanza ${e.how}`, 'green'];
+    case 'formacion_fin': return ['A la parrilla tras la vuelta de formación', 'green'];
     case 'vsc': return [`🟨 VSC (coche de seguridad virtual)${e.reason ? ': ' + e.reason : ''}. Todos levantan el pie y no se adelanta`, 'sc'];
     case 'vsc_fin': return ['🟩 Fin del VSC: carrera en verde', 'green'];
     case 'drs': return e.on ? ['🟦 Modo adelantamiento habilitado: a menos de 1 s del de delante hay potencia eléctrica extra en las rectas', 'green'] : (r.wx && r.wx.wet > 0.25 ? ['Modo adelantamiento deshabilitado por la lluvia', 'wx'] : null);
@@ -11261,7 +11379,7 @@ function processEvents() {
   if (added || S.msgs.length) renderMsgs();
 }
 // v1.12: dirección de carrera (sanciones, trompos, choques, banderas…) en una franja arriba
-const RC_TYPES = new Set(['amarilla', 'sc', 'vsc', 'vsc_fin', 'verde', 'roja', 'roja_parrilla', 'roja_fin', 'abandono', 'sancion', 'investigacion', 'advertencia', 'trompo', 'contacto', 'salida_falsa', 'anulada', 'pinchazo', 'averia', 'danio', 'lluvia', 'ultima']);
+const RC_TYPES = new Set(['amarilla', 'sc', 'vsc', 'vsc_fin', 'verde', 'relanzada', 'roja', 'roja_parrilla', 'roja_fin', 'abandono', 'sancion', 'investigacion', 'advertencia', 'trompo', 'contacto', 'salida_falsa', 'anulada', 'pinchazo', 'averia', 'danio', 'lluvia', 'ultima']);
 function renderRc() {
   const el = $('#rcMsg'); if (!el) return;
   const rc = S.rc, life = 5500 / Math.max(1, Math.sqrt(S.speed || 1));
@@ -12956,7 +13074,8 @@ function hlKey(r) {
     if (c.pit || c.spin || c.recover) return true;
     if (c.pitPlan && mod2(r.T.pit.entry - mod2(c.sTot, r.T.L), r.T.L) < 600) return true;
     const ia = r.order.indexOf(c), A = r.order[ia - 1], B = r.order[ia + 1];
-    const ga = A && !A.dnf ? r.gapBetween(c, A) : null, gb = B && !B.dnf && !B.finished ? r.gapBetween(B, c) : null;
+    const ga0 = A && !A.dnf ? r.gapBetween(c, A) : null, gb0 = B && !B.dnf && !B.finished ? r.gapBetween(B, c) : null;
+    const ga = ga0 === null ? null : Math.max(0, ga0), gb = gb0 === null ? null : Math.max(0, gb0); // (v1.34: nunca «+-0,2» mientras se cruzan)
     if ((ga !== null && ga < 0.6) || (gb !== null && gb < 0.6)) return true;
   }
   return false;
@@ -13083,7 +13202,7 @@ function renderHud() {
     // batería: barrita de 0 a 100 % en pasos de 10 (para no repintar la lista a cada instante); azul claro mientras gasta
     const bat = c.dnf ? '' : `<u class="hb${c.boostOn ? ' on' : ''}"><s style="width:${Math.round((c.bat || 0) * 10) * 10}%"></s></u>`;
     const myT = mgrTeam() || (S.raceMode === 'temporada' && meDrv() ? meDrv().team : null), mine = myT && c.team.id === myT;
-    return `<div data-id="${c.id}" class="${c.id === S.sel ? 'sel' : ''}${mine ? ' mine' : ''}"><b>${i + 1}</b><i style="background:${c.team.color}"></i><span class="hn"${mine ? ` style="color:${readableOn(c.team.color)}"` : ''}>${c.drv.short}${flag}${dflag}</span>${tyreRing(c, 'ht')}${bat}<span class="hg">${tag || gap}</span></div>`;
+    return `<div data-id="${c.id}" class="${c.id === S.sel ? 'sel' : ''}${mine ? ' mine' : ''}"><b>${i + 1}</b><i style="background:${c.team.color}"></i><span class="hn"${mine ? ` style="color:${readableOn(c.team.color)}"` : ''}>${c.drv.short}${flag}${dflag}${r.fastest && r.fastest.car === c.id && !r.quali ? '<em class="hfl" title="Vuelta rápida">⏱</em>' : ''}</span>${tyreRing(c, 'ht')}${bat}<span class="hg">${tag || gap}</span></div>`;
   }).join('');
   if (hl !== renderHud.last) {
     renderHud.last = hl;
@@ -13130,6 +13249,21 @@ function renderHud() {
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.34', items: [
+    '💥 Colisiones más realistas: cada coche ocupa lo que ocupa según hacia dónde mira (uno cruzado tras un trompo tapa media pista), los golpes en T son mucho más fuertes, el de delante sale despedido con casi toda la velocidad del de atrás y gira hacia el lado contrario de donde le dan, y un golpe fuerte deja trozos en la pista',
+    '🛞 Pista viva: la trazada se va oscureciendo con la goma, fuera de ella se acumulan bolitas de goma y, al dejar de llover, la trazada se seca antes que el resto',
+    '✨ Efectos: chispas del fondo plano en las rectas rápidas, agua que levantan los coches con lluvia, luz roja de lluvia parpadeando y discos de freno al rojo en las frenadas fuertes (menos en Calidad «Ahorro»)',
+    '🐛 La diferencia con el de delante ya no sale como «+-0,2» mientras se cruzan',
+  ] },
+  { v: '1.33', items: [
+    '⏱ En la torre, icono morado junto al piloto con la vuelta rápida',
+    '🚦 Relanzada tras el safety car: en su última vuelta el safety car se va y el líder marca el ritmo y elige dónde acelerar (casi siempre a la salida de la última curva, a veces antes o por sorpresa). Los demás reaccionan en cadena según sus reflejos, nadie adelanta hasta la línea y mientras esperan hacen eses para calentar gomas',
+    '🏁 Vuelta de formación con efecto: hacen eses para calentar gomas y salen con ellas más calientes (los blandos se calientan más que los duros); con gomas frías se patina más en la salida. Si la saltas, cuenta como hecha',
+    '⚔ «Atacar» con cabeza: solo fuerza el ataque con alguien a tiro al que se le está ganando. Antes, llevarlo toda la carrera hacía perder casi 1 puesto por carrera; ahora apenas cambia nada si no hay a quién atacar',
+    '💸 Límite de gasto: entero desde la primera carrera (ya no se libera por partes ni se revisa a mitad de temporada), más alto (45 M€ de base) y crece con el nivel de los coches. En partidas empezadas, sube',
+    '📜 Cambio de reglamento: todos pierden unos 6 puntos de media en lo que cambia y las diferencias se quedan en un 40 %: la parrilla se vuelve a medio igualar',
+    '🗺 Mapa de cerca más fluido: se preparan por adelantado los trozos hacia donde va la cámara, se guardan más y la lluvia ya no obliga a rehacerlo todo cada poco',
+  ] },
   { v: '1.32', items: [
     '🏁 Vuelta de formación: en fila, despacio, calentando gomas, y cada uno vuelve a su hueco de la parrilla. Se puede saltar (⏭) o quitar en Ajustes',
     '🛣 Escapatorias de asfalto: donde el circuito las tiene, salirse ya no es como meterse en la grava (frena algo, pero no te quedas atascado)',
@@ -16900,7 +17034,7 @@ function afterSeasonRace(rec) {
   facStep(news);
   devRecord();
   // v1.17: a mitad de temporada se recalcula el límite de gasto de cada uno según cómo van los coches
-  { const ss2 = S.champ.season; if (ss2 && S.champ.races.length === Math.ceil(ss2.n / 2)) { devCapsUpdate(); news.push('📏 Límites de gasto revisados a mitad de temporada: los coches más lentos pueden gastar más en mejoras'); } }
+  // (v1.33: sin revisión a mitad de temporada: el límite es el que es desde el principio)
   liveMarket(rec, news);
   acadProgress(news);
   try { absencesAfterRace(rec, news); } catch (e) { console.warn('bajas', e); }
@@ -16918,9 +17052,11 @@ const DEV_CAP = 45; // (antiguo: igual para todos) · v1.17: ahora depende de lo
 function devCapCalc(id) {
   const ts = raceTeams(), me = ts.find((t) => t.id === id); if (!me) return 30;
   const best = Math.max(...ts.map(carPace)), gapS = Math.max(0, best - carPace(me)) * 0.05;
-  return Math.round(36 + 80 * Math.min(1.4, gapS)); // v1.31: algo más alto (antes 30 + 75)
+  // v1.33: más alto (45 de base; antes 36) y crece con el nivel de los coches, igual que la ayuda de cada temporada
+  const cars = ts.reduce((a, t) => a + Object.entries(t.car).filter(([k]) => k !== 'desarrollo').reduce((x, [, v]) => x + v, 0) / 6, 0) / Math.max(1, ts.length);
+  return Math.round(45 + Math.max(0, cars - 80) * 1.2 + 80 * Math.min(1.4, gapS));
 }
-function devCapOf(id) { const ss = S.champ.season; if (!ss) return devCapCalc(id); ss.devCap = ss.devCap || {}; if (ss.devCapV !== 131) { ss.devCapV = 131; for (const k in ss.devCap) ss.devCap[k] = Math.max(ss.devCap[k] + 6, devCapCalc(k)); } // (v1.31: partidas empezadas, también un poco más)
+function devCapOf(id) { const ss = S.champ.season; if (!ss) return devCapCalc(id); ss.devCap = ss.devCap || {}; if (ss.devCapV !== 133) { const was = ss.devCapV; ss.devCapV = 133; for (const k in ss.devCap) ss.devCap[k] = Math.max(ss.devCap[k] + (was === 131 ? 9 : 15), devCapCalc(k)); } // (v1.31: partidas empezadas, también un poco más)
   if (ss.devCap[id] === undefined) ss.devCap[id] = devCapCalc(id); return ss.devCap[id]; }
 // v1.31: a mitad de temporada el límite solo puede subir (antes, si tu coche mejoraba, bajaba y te quedabas sin poder gastar)
 function devCapsUpdate() { const ss = S.champ.season; if (!ss) return; const old = ss.devCap || {}; ss.devCap = {}; for (const t of raceTeams()) ss.devCap[t.id] = Math.max(old[t.id] || 0, devCapCalc(t.id)); }
@@ -16934,7 +17070,8 @@ const devSpent = (id) => devState().spent[id] || 0;
 // al empezar, lo de unas 3 carreras; luego, un poco más tras cada una. Antes se podía gastar todo antes de la primera carrera
 // v1.24: se libera más deprisa (un 35 % al empezar y todo a los 4/5 de la temporada; antes un equipo de cabeza no podía pagar
 // un paquete hasta la carrera 10) y un paquete puede adelantar hasta un cuarto del límite de lo que aún no se ha liberado
-const devFrac = (races) => { const ss = S.champ.season; return ss ? Math.min(1, Math.max((races + 4) / Math.max(1, ss.n), 0.35 + (0.65 * races) / Math.max(1, 0.8 * ss.n))) : 1; };
+// v1.33: ya no se libera por partes: el límite de la temporada está entero desde la primera carrera
+const devFrac = () => 1;
 const devLeft = (id) => Math.max(0, Math.round((devCapOf(id) * devFrac(S.champ.races.length) - devSpent(id)) * 10) / 10);
 const devLeftFor = (id, kind) => kind === 'paquete' ? Math.min(Math.round(devTotalLeft(id) * 10) / 10, Math.round((devLeft(id) + 0.25 * devCapOf(id)) * 10) / 10) : devLeft(id);
 // cuántas carreras faltan para que el límite deje pagar esto (null: no cabe en lo que queda de temporada)
@@ -18395,6 +18532,7 @@ function boxOrder() {
   if (S.champ && S.champ.boxOrder) return S.champ.boxOrder;
   return BOX_2025.concat(raceTeams().slice().sort((a, b) => carPace(b) - carPace(a)).map((t) => t.id));
 }
+const carAvgOf = (t) => Object.entries(t.car).filter(([k]) => k !== 'desarrollo').reduce((x, [, v]) => x + v, 0) / 6;
 function runOffSeason() {
   const ss = S.champ.season, news = [];
   sponsorSeasonEnd(news);
@@ -18515,6 +18653,8 @@ function runOffSeason() {
   const carsAvg = DATA.TEAMS.reduce((a, t) => a + Object.entries(t.car).filter(([k]) => k !== 'desarrollo').reduce((x, [, v]) => x + v, 0) / 6, 0) / Math.max(1, DATA.TEAMS.length);
   const grantX = Math.round(Math.max(0, carsAvg - 80) * 1.2);
   if (newRegs) news.push(`📜 Nuevo reglamento ${REGS_KIND[RK].name} en ${ss.year + 1}: ${REGS_KIND[RK].txt}. Los que invirtieron en el coche nuevo y los que tienen buen director técnico salen ganando`);
+  const areaMean = {}; for (const k of Object.keys(CARLBL)) areaMean[k] = DATA.TEAMS.reduce((a, t) => a + (t.car[k] || 78), 0) / Math.max(1, DATA.TEAMS.length);
+  const carAvg0 = DATA.TEAMS.reduce((a, t) => a + carAvgOf(t), 0) / Math.max(1, DATA.TEAMS.length);
   for (const tm of DATA.TEAMS) {
     const b = ss.budgets[tm.id] ?? 40;
     const dv = devOf(tm); // un buen departamento de desarrollo acierta más con el coche nuevo
@@ -18524,11 +18664,16 @@ function runOffSeason() {
     // con reglamento nuevo se reordena sobre todo lo que cambia (aerodinámico: carga, eficiencia y neumáticos; completo: también
     // el motor); quien tiene mejor director técnico interpreta mejor las reglas nuevas
     const hit = (k) => newRegs && (RK === 'total' ? k !== 'desarrollo' && k !== 'boxes' : ['carga', 'eficiencia', 'neumaticos'].includes(k));
-    for (const k of Object.keys(CARLBL)) { const h = hit(k), keep = h ? 0.3 : 0.83, noise = h ? 12 : 6, tecK = h ? 4 * (staffK(tm, 'tecnico') - 0.5) : 0;
-      tm.car[k] = Math.max(55, Math.min(97, Math.round(78 + (tm.car[k] - 78) * keep + (Math.random() - 0.5) * noise + tecK + (k === 'desarrollo' ? 0 : (dv - 0.72) * 12 + bonus) + (b > 80 ? 1 : b < 20 ? -1 : 0)))); }
+    // v1.33: con reglas nuevas todos pierden (unos 6 puntos de media en lo que cambia) y las diferencias se quedan en un 40 %:
+    // la parrilla se vuelve a medio igualar, y luego mandan lo invertido en el coche nuevo y el director técnico
+    for (const k of Object.keys(CARLBL)) { const h = hit(k), noise = h ? 10 : 6, tecK = h ? 4 * (staffK(tm, 'tecnico') - 0.5) : 0;
+      const base = h ? areaMean[k] - 6 + (tm.car[k] - areaMean[k]) * 0.4 : 78 + (tm.car[k] - 78) * 0.83;
+      tm.car[k] = Math.max(55, Math.min(97, Math.round(base + (Math.random() - 0.5) * noise + tecK + (k === 'desarrollo' ? 0 : (dv - 0.72) * 12 + bonus) + (b > 80 ? 1 : b < 20 ? -1 : 0)))); }
     if (inv && tm.id === ss.manager) news.push(`🛠 Lo invertido en el coche nuevo (${money(inv)}) se nota: +${bonus.toFixed(1).replace('.', ',')} en cada área`);
     ss.budgets[tm.id] = Math.max(15, b) + 20 + grantX;
   }
+  if (newRegs) { const a1 = DATA.TEAMS.reduce((a, t) => a + carAvgOf(t), 0) / Math.max(1, DATA.TEAMS.length), sp = DATA.TEAMS.map(carAvgOf).sort((x, y) => y - x);
+    news.push(`📉 Coches nuevos: de media pierden ${Math.max(0, Math.round(carAvg0 - a1))} puntos y la parrilla se aprieta (del mejor al peor, ${Math.round(sp[0] - sp[sp.length - 1])} puntos)`); }
   try { engOffSeason(news, RK === 'total'); } catch (e) { console.warn('motores', e); } // v1.26 (v1.32: con reglamento completo, motores nuevos)
   if (newRegs) { const ny = regsYearAfter(ss.year + 1); S.champ.regs = { v: 132, year: ny, kind: ((ny - 2026) / 4) % 2 === 1 ? 'aero' : 'total' }; }
   // la cantera: los jóvenes cumplen años y mejoran
