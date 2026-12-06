@@ -1454,12 +1454,17 @@ body.focus #flash{font-size:15px!important;top:calc(56px + var(--sat,0px))!impor
 /* v1.33: vuelta rápida en la torre */
 #hudList .hfl{position:absolute;left:calc(100% - 5px);bottom:-3px;width:11px;height:11px;border-radius:3px;background:#8a3dff;font:normal 7px/11px system-ui;text-align:center;font-style:normal;box-shadow:0 0 0 1px #0b0d11}
 #hudList .hfl.top{bottom:auto;top:-3px}
+
+/* v1.38: sede en 3D */
+.campus-wrap{position:relative;margin:4px 0 10px}
+#campus{width:100%;height:min(62vh,420px);display:block;border-radius:14px;touch-action:none;background:#a9c9e8;cursor:grab}
+.campus-tip{position:absolute;left:10px;bottom:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:8px;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.37 · FASE 37</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.38 · FASE 38</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -2537,7 +2542,7 @@ class Race {
     this.order = this.cars.slice().sort((a, b) => a.gridPos - b.gridPos);
     // v1.32: vuelta de formación: en fila, despacio, calentando gomas, y cada uno vuelve a su hueco de la parrilla
     if (this.o.formation && !this.quali && !this.o.flying && this.cars.length > 1) {
-      this.phase = 'formation'; this.fmT0 = 1.5;
+      this.phase = 'formation'; this.fmT0 = 6.5; // (v1.38: antes, los mecánicos despejan la parrilla)
       for (const c of this.cars) { c.gS = c.sTot; c.gD = c.d; }
     }
   }
@@ -2565,7 +2570,9 @@ class Race {
     for (let k = 0; k < ord.length; k++) {
       const c = ord[k]; if (c.dnf) { still++; continue; }
       const idx = this.idxOf(c), sT = c.gS + L, rem = sT - c.sTot;
-      let vA = t < this.fmT0 + k * 0.35 ? 0 : 55;
+      // v1.38: salen como en la realidad: el de la pole primero y cada uno cuando el de delante ya ha arrancado, recto desde su hueco
+      const aPrev = k > 0 ? ord[k - 1] : null, moved = c.sTot - c.gS;
+      let vA = t < this.fmT0 || (aPrev && !aPrev.dnf && aPrev.sTot - aPrev.gS < 7 && t < this.fmT0 + 2 + k * 1.2) ? 0 : 55;
       // ritmo suave: mira lo que viene (frena con tiempo antes de las curvas lentas, sin acordeón)
       for (let j = 0; j <= 14 && vA > 0; j++) { const v0 = 0.6 * T.vRL[(idx + Math.round((j * 10) / T.ds)) % T.N]; vA = Math.min(vA, Math.sqrt(v0 * v0 + 2 * 2.5 * j * 10)); }
       const a = k > 0 ? ord[k - 1] : null;
@@ -2576,7 +2583,7 @@ class Race {
       // por la trazada (algo hacia el centro), y al llegar a la parrilla, a su lado
       // v1.33: haciendo eses en las rectas para calentar gomas (los blandos se calientan antes que los duros)
       const weave = rem > 320 && c.v > 14 && Math.abs(T.kc[idx]) < 1 / 250 ? 2.4 * Math.sin(t * 2.3 + k * 0.9) : 0;
-      const dT = rem < 260 ? c.gD : 0.6 * T.dRL[idx] + weave, dd = clamp(dT - c.d, -(weave ? 4 : 1.6) * dt, (weave ? 4 : 1.6) * dt);
+      const bl = clamp((moved - 25) / 160, 0, 1), dT = rem < 260 ? c.gD : c.gD + (0.6 * T.dRL[idx] - c.gD) * bl + weave, lr = weave ? 4 : Math.min(1.6, 0.15 + 0.07 * c.v), dd = clamp(dT - c.d, -lr * dt, lr * dt); // (v1.38: sin irse de lado parado)
       c.d += dd; c.dd = dt > 0 ? dd / dt : 0;
       c.tT = Math.min(fmCap(c.tyre), (c.tT || 0.5) + dt * (weave ? 0.006 : 0.0035)); // calentando gomas
       if (c.v < 0.05 && rem < 0.5) still++;
@@ -9805,14 +9812,37 @@ function drawCar(g, car, pose, vs, z) {
     const sp = eraSprite(model, car.team.carColor || car.team.color, car.team.carColor2 || car.team.color2, car.drv.num, !(d.fw >= 0.5), !(d.rw >= 0.5), car.tyre ? SIM.COMPOUNDS[car.tyre].col : null);
     g.drawImage(sp.cv, sp.x, sp.y, sp.w, sp.h);
   } else drawBody(g, model, car.team.carColor || car.team.color, car.team.carColor2 || car.team.color2, car.drv.num, car.dmg, 5 * vs * z > 30, { tyre: car.tyre && 5 * vs * z > 40 ? SIM.COMPOUNDS[car.tyre].col : null, drs: false });
-  // v1.34: luz de lluvia parpadeando atrás y discos de freno al rojo en las frenadas fuertes
+  // v1.34: luz de lluvia parpadeando atrás (v1.38: sin los discos al rojo)
   if (S.race && S.race.wx && S.race.wx.wet > 0.2 && !car.dnf && Math.floor(performance.now() / 160 + car.id) % 3 !== 0) { g.fillStyle = '#ff2a2a'; g.shadowColor = '#ff2a2a'; g.shadowBlur = 6; g.fillRect(-3.0, -0.07, 0.12, 0.14); g.shadowBlur = 0; }
-  if ((car.acc || 0) < -28 && car.v > 30 && !car.dnf) { const k = Math.min(1, (-car.acc - 28) / 20); g.fillStyle = `rgba(255,120,30,${(0.55 * k).toFixed(2)})`; for (const sy of [-1, 1]) { g.beginPath(); g.arc(1.52, sy * 0.62, 0.13, 0, 7); g.fill(); } }
   if (car.punct) { g.fillStyle = '#ffb020'; g.beginPath(); g.arc(-1.4, car.id % 2 ? 0.9 : -0.9, 0.38, 0, 7); g.fill(); }
   if (car.dmg && car.dmg.sp > 0.55) { g.fillStyle = 'rgba(200,200,200,0.5)'; g.beginPath(); g.arc(-2.9 - Math.random() * 1.2, (Math.random() - 0.5) * 1.2, 0.5 + Math.random() * 0.5, 0, 7); g.fill(); }
   g.restore();
 }
 
+// v1.38: mecánicos en la parrilla antes de la vuelta de formación: quitan mantas y gatos y se van al muro
+function drawGridCrew(order, poses, z) {
+  const r = S.race, t = r.t, T = S.T, side = T.pitSide || 1;
+  const spots = [[1.9, 0.9], [1.9, -0.9], [-1.9, 0.9], [-1.9, -0.9], [3.2, 0], [-3.4, 0], [0.2, 1.9]];
+  for (const c of order) {
+    if (c.dnf || c.gS === undefined) continue; const p = poses[c.id], ca = Math.cos(p.a), sa = Math.sin(p.a), col = c.team.color;
+    for (let i = 0; i < spots.length; i++) {
+      const [lx, ly] = spots[i], go = 0.9 + ((c.id * 7 + i * 3) % 10) * 0.12, w = Math.max(0, t - go), k = Math.min(1, w / 0.6);
+      const walk = w * 3.2, fade = clamp01(1 - (walk - 10) / 4); if (fade <= 0) continue;
+      // hacia el lado del muro de boxes, cada uno por su sitio
+      let x = p.x + ca * lx - sa * ly, y = p.y + sa * lx + ca * ly; const nx = -sa * side, ny = ca * side;
+      x += nx * walk * k; y += ny * walk * k; x += ca * Math.sin(walk * 0.4 + i) * 0.3 * k; y += sa * Math.sin(walk * 0.4 + i) * 0.3 * k;
+      const bob = walk > 0 ? Math.sin(walk * 3.2 + i) * 0.08 : 0, hdg = walk > 0 ? Math.atan2(ny, nx) : p.a + (lx > 0 ? Math.PI : 0);
+      ctx.save(); ctx.globalAlpha = fade; ctx.translate(x, y); ctx.rotate(hdg);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0.08, 0.08, 0.34, 0.42, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(bob, 0, 0.24, 0.4, 0, 0, 7); ctx.fill(); // hombros
+      ctx.fillStyle = '#f2d2b0'; ctx.beginPath(); ctx.arc(bob + 0.02, 0, 0.17, 0, 7); ctx.fill(); // cabeza
+      if (i < 4 && w < 0.4) { ctx.fillStyle = '#c0392b'; ctx.fillRect(-0.5, -0.25, 0.3, 0.5); } // manta de la rueda
+      if (i === 6) { ctx.fillStyle = 'rgba(240,240,240,0.9)'; ctx.beginPath(); ctx.arc(0, 0, 0.75, 0, 7); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 0.08; ctx.stroke(); } // paraguas
+      ctx.restore();
+    }
+  }
+}
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
 // grúa de los comisarios: llega por detrás de la barrera, engancha el coche y lo saca
 function drawCranes(order, poses, z, layer) {
   const T = S.T, r = S.race, now = performance.now();
@@ -10165,6 +10195,7 @@ function draw() {
     const poses = S.race.cars.map((c) => carPose(c));
     const order = S.race.cars.slice().sort((a, b) => a.pos - b.pos).reverse();
     if (S.race.cars.some((c) => c.recov)) drawCranes(order, poses, z, 0);
+    if (S.race.phase === 'formation' && S.race.t < (S.race.fmT0 || 0) + 0.5 && z > 1.2) drawGridCrew(order, poses, z);
     const mk = S.settings.marker || 'led';
     for (const c of order) {
       if (mk === 'led' && c.id === S.sel && !c.hidden) { // v1.12: tiras de led blancas debajo del coche
@@ -10419,6 +10450,9 @@ function spawnDebris(r, e) {
     const a = p.a + (Math.random() - 0.5) * 1.2, dist = 1 + Math.random() * 9;
     S.fx.push({ k: 'deb', x: p.x + Math.cos(a) * dist + (Math.random() - 0.5) * 3, y: p.y + Math.sin(a) * dist + (Math.random() - 0.5) * 3, r: Math.random() * 3, w: 0.15 + Math.random() * 0.45, col: cols[Math.floor(Math.random() * cols.length)], t, life: 30000 });
   }
+  // v1.38: chispas al chocar o tocar la barrera
+  const ns = Math.round(n * 0.8);
+  for (let k = 0; k < ns; k++) { const a = Math.random() * Math.PI * 2, sp = 6 + Math.random() * 16; S.fx.push({ k: 'spark', x: p.x + (Math.random() - 0.5) * 2, y: p.y + (Math.random() - 0.5) * 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t, life: 220 + Math.random() * 260 }); }
   if (S.fx.length > 500) S.fx.splice(0, S.fx.length - 500);
 }
 function drawFx() {
@@ -10458,6 +10492,9 @@ function recordSkids() {
     // v1.8.1: bloqueo de ruedas (error en la frenada): marca negra y humo blanco, para que se vea por qué se va largo
     const lock = c.mistake && c.mistake.lock && c.acc < -8 && c.v > 8;
     const hard = c.acc < -24 || c.sliding || c.spin || lock;
+    // v1.38: humo de goma en la salida (patinan al soltar el embrague) y polvo de goma al trompear
+    const r0 = S.race, launch = r0.startT !== null && r0.startT !== undefined && r0.t - r0.startT < 1.3 && c.v > 1 && c.v < 30;
+    if ((launch || c.spin) && !c.hidden && !c.pit && Math.random() < (launch ? 0.45 : 0.6)) { const ca0 = p.a + (c.yaw || 0); S.fx.push({ k: 'smoke', x: p.x - Math.cos(ca0) * 1.8 + (Math.random() - 0.5) * 1.4, y: p.y - Math.sin(ca0) * 1.8 + (Math.random() - 0.5) * 1.4, col: '#dfe2e6', t: performance.now(), life: launch ? 1100 : 900 }); }
     if (lock && !c.hidden && Math.random() < 0.7) S.fx.push({ k: 'smoke', x: p.x + (Math.random() - 0.5) * 1.2, y: p.y + (Math.random() - 0.5) * 1.2, col: '#e9ecef', t: performance.now(), life: 900 });
     // v1.34: chispas del fondo plano en las rectas rápidas y agua que levantan con lluvia (menos en «ahorro»)
     const fxK = S.settings.quality === 'alta' ? 1 : S.settings.quality === 'ahorro' ? 0.25 : 0.6, now0 = performance.now();
@@ -11613,6 +11650,7 @@ function showPreRace() {
       <div class="row"><span class="k">Celebración en el podio al acabar</span><div class="seg"><button class="btn ${st.celebrate !== false ? 'on' : ''}" data-celeb="1">🍾 Sí</button><button class="btn ${st.celebrate === false ? 'on' : ''}" data-celeb="0">No</button></div></div>
       <div class="row"><span class="k">Repeticiones de lo importante (con la cámara 🎬 cerrada)</span><div class="seg"><button class="btn ${st.autoRep !== false ? 'on' : ''}" data-autorep="1">Saltan solas</button><button class="btn ${st.autoRep === false ? 'on' : ''}" data-autorep="0">No</button></div></div>
       <div class="row"><span class="k">Pantalla</span><div class="seg"><button class="btn ${st.gl ? '' : 'on'}" data-gl="0">Normal</button><button class="btn ${st.gl ? 'on' : ''}" data-gl="1">🎮 WebGL (recomendado)</button></div><button class="btn ghost ${st.perfBox ? 'on' : ''}" id="mPerf">📊 Contador</button></div>
+      <div class="row"><span class="k">Punto por vuelta rápida <small class="muted">(si acaba entre los 10 primeros; la F1 lo tuvo de 2019 a 2024)</small></span><div class="seg"><button class="btn ${st.flPoint !== false ? 'on' : ''}" data-flp="1">Sí</button><button class="btn ${st.flPoint === false ? 'on' : ''}" data-flp="0">No</button></div></div>
       <div class="row"><span class="k">Vuelta de formación</span><div class="seg"><button class="btn ${st.formation !== false ? 'on' : ''}" data-fml="1">Sí</button><button class="btn ${st.formation === false ? 'on' : ''}" data-fml="0">No</button></div></div>
       <div class="row"><span class="k">Calidad</span><div class="seg">${[['alta', '✨ Alta'], ['normal', 'Normal'], ['ahorro', '🔋 Ahorro (30 fps)']].map(([k, l]) => `<button class="btn ${(st.quality || 'normal') === k ? 'on' : ''}" data-qual="${k}">${l}</button>`).join('')}</div></div>
       <div class="note">${GLR.failed ? 'Este aparato no tiene WebGL: se usa el dibujo normal.' : 'WebGL dibuja con la tarjeta gráfica: más fluido. Si ves algo raro, vuelve a «Normal».'}</div>
@@ -11696,6 +11734,7 @@ function showPreRace() {
   $$('#mbox [data-mk]').forEach((b) => (b.onclick = () => { S.settings.marker = b.dataset.mk; $$('#mbox [data-mk]').forEach((x) => x.classList.toggle('on', x === b)); saveAll(); }));
   $$('#mbox [data-celeb]').forEach((b) => (b.onclick = () => { S.settings.celebrate = b.dataset.celeb === '1'; $$('#mbox [data-celeb]').forEach((x) => x.classList.toggle('on', x === b)); saveAll(); }));
   $$('#mbox [data-autorep]').forEach((b) => (b.onclick = () => { S.settings.autoRep = b.dataset.autorep === '1'; $$('#mbox [data-autorep]').forEach((x) => x.classList.toggle('on', x === b)); saveAll(); }));
+  $$('#mbox [data-flp]').forEach((b) => (b.onclick = () => { S.settings.flPoint = b.dataset.flp === '1'; saveAll(); $$('#mbox [data-flp]').forEach((x) => x.classList.toggle('on', x === b)); }));
   $$('#mbox [data-fml]').forEach((b) => (b.onclick = () => { S.settings.formation = b.dataset.fml === '1'; saveAll(); $$('#mbox [data-fml]').forEach((x) => x.classList.toggle('on', x === b)); }));
   $$('#mbox [data-qual]').forEach((b) => (b.onclick = () => { S.settings.quality = b.dataset.qual; saveAll(); resize(); $$('#mbox [data-qual]').forEach((x) => x.classList.toggle('on', x === b)); flash(b.textContent.toUpperCase(), 900); }));
   $$('#mbox [data-gl]').forEach((b) => (b.onclick = () => { S.settings.gl = b.dataset.gl === '1'; S.settings.glV = 3; glSet(S.settings.gl); $$('#mbox [data-gl]').forEach((x) => x.classList.toggle('on', x === b)); saveAll(); }));
@@ -12068,10 +12107,12 @@ function finishRace() {
   if (rec.dotd) { const xd = rec.resultados.find((y) => y.driver === rec.dotd.id); if (xd && typeof xd.rating === 'number') xd.rating = Math.min(10, Math.round((xd.rating + 0.3) * 10) / 10); }
   try { rec.muro = decReport(r, rec); } catch (e) { rec.muro = null; }
   try { knAfterRace(r, rec); } catch (e) { console.warn('escuela', e); }
+  // v1.38: punto por la vuelta rápida si acaba entre los 10 primeros (como en la F1 de 2019 a 2024; se puede quitar en Ajustes)
+  if (S.settings.flPoint !== false && !S.sprintNow) { const fb = rec.resultados.filter((x) => !x.dnf && x.best).sort((a, c) => a.best - c.best)[0]; if (fb && fb.pos <= 10) { fb.points += 1; fb.flPt = 1; } }
   if (S.sprintNow && S.raceMode === 'temporada' && seasonOn()) {
     S.sprintNow = false;
     rec.sprint = true; rec.gp = S.champ.races.length;
-    for (const x of rec.resultados) x.points = x.dnf ? 0 : SPRINT_PTS[x.pos - 1] || 0;
+    for (const x of rec.resultados) { x.points = x.dnf ? 0 : SPRINT_PTS[x.pos - 1] || 0; x.flPt = 0; }
     (S.champ.sprints = S.champ.sprints || []).push(rec);
     delete rec.an.g; // (para no llenar el guardado)
     saveAll(); showResults(rec); return;
@@ -13274,6 +13315,18 @@ function renderHud() {
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.38', items: [
+    '🏢 Nueva pestaña Sede: tus instalaciones en 3D (como el McLaren Technology Centre). Cada una es un edificio que aparece al construirla, crece al subir de nivel y se ve en obras: simulador, túnel de viento, fábrica, pista de karts del equipo júnior, fábrica de motores… Se gira, se acerca y al tocar un edificio sale su mejora',
+    '👔 En la parrilla real, cada equipo con su jefe de equipo de 2026 (Stella, Wolff, Mekies, Vasseur, Vowles, Permane, Newey, Komatsu, Binotto, Briatore, Lowdon). Los antiguos que siguen en activo están en el mercado; en la parrilla inventada, jefes inventados',
+    '⭐ Las leyendas del paddock retiradas (Brawn, Todt, Chapman, Enzo Ferrari…) vuelven por ti si consigues su logro',
+    '🤝 Equipo B negociado: depende de vuestra relación y de lo que ofrezcas. En la parrilla real ya hay parejas (Red Bull–Racing Bulls, Ferrari–Haas, Mercedes–Williams); si llevas a uno de los «grandes», su B ya es tuyo',
+    '📦 Eliges a quién vendes tu motor y tus piezas (negociando); tu equipo B siempre quiere tu motor. La relación con cada equipo sube si les vendes cosas o les cedes pilotos y baja si les quitas pilotos',
+    '🌱 Los jóvenes (14-17 años) en su propia pestaña y con sus propias plazas. Puedes comprar los de otras canteras y vender los tuyos',
+    '🏁 Vuelta de formación como en la realidad: los mecánicos quitan mantas y gatos y se van, y los coches arrancan recto desde su hueco, el de la pole primero',
+    '✨ Fuera los discos de freno al rojo; ahora hay chispas en los golpes y humo de goma en la salida',
+    '💾 Varias partidas a la vez: Inicio → Partidas (guarda esta y empieza otra, o salta de una a otra)',
+    '⏱ Punto por vuelta rápida si acabas entre los 10 primeros (se puede quitar en Ajustes)',
+  ] },
   { v: '1.37', items: [
     '🏢 Comprar tu equipo B por partes (25 % cada vez, desde el socio técnico): dividendos, asiento para tus canteranos, tu motor, tus piezas y, al 100 %, sus pilotos (intercambiables con los tuyos)',
     '🏆 Las primas cuentan: cobrar una de podio o de título sube el ánimo (y el ánimo se nota en carrera); con prima por título y en la pelea final arriesga algo más; quitarle primas al renovar le sienta mal',
@@ -14037,6 +14090,7 @@ function showHome() {
     ['fama', '🏛', 'Salón de la fama', 'Récords y campeones'],
     ['edit', '✏', 'Editor', 'Dibuja tus circuitos'],
     ['leg', '⭐', 'Leyendas', `${nLegOn()} de ${DATA.LEGENDS.length} en tu carrera`],
+    ['saves', '💾', 'Partidas', slotIdx().list.length > 1 ? `${slotIdx().list.length} partidas · jugando «${esc(slotCur().name)}»` : 'Guarda esta y empieza otra'],
   ].filter(Boolean).concat(on ? [['season', '🆕', 'Nueva temporada', 'Empezar otra desde cero']] : []); // v1.22: la academia de redes solo aparece aquí si la usas
   h.innerHTML = `<div class="pw-home">
     <div class="pw-brand"><h1>Carreras<span>Lab</span></h1><small>${$('#brand small') ? esc($('#brand small').textContent.replace(/ · FASE.*/, '')) : ''}</small></div>
@@ -14060,7 +14114,41 @@ function showHome() {
     else if (k === 'edit') openEditor();
     else if (k === 'eras') showEras();
     else if (k === 'leg') showLegends();
+    else if (k === 'saves') showSlots();
   }));
+}
+// ---------------- v1.38 · Varias partidas a la vez ----------------
+// cada partida guarda su campeonato y sus escuderías; los cerebros, la escuela, los circuitos y los ajustes son comunes
+const SLOT_FILES = ['campeonato.json', 'escuderias.json'];
+function slotIdx() { let I = Store.loadLocal('partidas.json'); if (!I || !I.list || !I.list.length) I = { active: 'p1', list: [{ id: 'p1', name: 'Partida 1' }] }; return I; }
+const slotCur = () => { const I = slotIdx(); return I.list.find((x) => x.id === I.active) || I.list[0]; };
+function slotMeta() { const ss = S.champ && S.champ.season, tm = ss && ss.manager && teamById(ss.manager); return { year: ss ? ss.year : null, team: tm ? tm.name : null, races: S.champ ? S.champ.races.filter((r) => !r.suelta).length : 0, n: ss ? ss.n : 0, at: new Date().toISOString() }; }
+async function slotSaveCur() {
+  await saveAll(); try { await saveRoster(); } catch (e) {}
+  const I = slotIdx(), cur = I.list.find((x) => x.id === I.active) || I.list[0], files = {};
+  for (const f of SLOT_FILES) files[f] = await Store.load(f);
+  await Store.saveBig('partida_' + cur.id + '.json', { files }); Object.assign(cur, slotMeta()); I.active = cur.id; Store.saveLocal('partidas.json', I);
+}
+async function slotOpen(id, fresh) {
+  await slotSaveCur(); const I = slotIdx();
+  const snap = fresh ? null : await Store.loadBig('partida_' + id + '.json');
+  for (const f of SLOT_FILES) { const v = snap && snap.files ? snap.files[f] : null; if (v) await Store.save(f, v); else { Store.saveLocal(f, null); await Store.writeFile(f, null); } }
+  I.active = id; Store.saveLocal('partidas.json', I); location.reload();
+}
+function showSlots() {
+  const I = slotIdx(), cur = slotCur(); Object.assign(cur, slotMeta());
+  const desc = (x) => x.year ? `${x.team ? esc(x.team) + ' · ' : ''}temporada ${x.year} · ${x.races || 0} carreras${x.at ? ' · ' + new Date(x.at).toLocaleDateString() : ''}` : 'Sin empezar';
+  modal(`<div class="pw-top"><button class="back" id="slBack" title="Volver">‹</button><h1>💾 Partidas</h1></div><div class="pw-body" style="padding:14px">
+    <div class="note">Puedes tener varias partidas a la vez y saltar de una a otra. Cada una guarda su campeonato y sus escuderías; los circuitos, la escuela, los ajustes y lo que aprenden los pilotos son comunes. Al cambiar, la actual se guarda sola.</div>
+    <div class="of-list">${I.list.map((x) => `<div class="of-card${x.id === I.active ? ' offer' : ''}"><b>${esc(x.name)}${x.id === I.active ? ' · ▶ jugando' : ''}</b><div class="muted" style="font-size:13px;margin:4px 0 8px">${desc(x)}</div>
+      <div class="of-act">${x.id === I.active ? '' : `<button class="btn" data-slopen="${x.id}">Jugar esta</button>`}<button class="btn ghost" data-slren="${x.id}">✏ Nombre</button>${x.id === I.active ? '' : `<button class="btn ghost" data-sldel="${x.id}">🗑 Borrar</button>`}</div></div>`).join('')}</div>
+    <div class="of-act" style="margin-top:12px"><button class="btn" id="slNew">＋ Empezar una partida nueva</button></div></div>`);
+  $('#mbox').classList.add('pw-screen');
+  $('#slBack').onclick = () => { closeModal(); showHome(); };
+  $$('#mbox [data-slopen]').forEach((b) => (b.onclick = async () => { b.disabled = true; b.textContent = 'Cargando…'; await slotOpen(b.dataset.slopen); }));
+  $$('#mbox [data-slren]').forEach((b) => (b.onclick = () => { const J = slotIdx(), x = J.list.find((q) => q.id === b.dataset.slren); const nm = prompt('Nombre de la partida', x.name); if (!nm) return; x.name = nm.slice(0, 40); Store.saveLocal('partidas.json', J); showSlots(); }));
+  $$('#mbox [data-sldel]').forEach((b) => (b.onclick = async () => { const J = slotIdx(), x = J.list.find((q) => q.id === b.dataset.sldel); if (!x || !confirm(`¿Borrar «${x.name}»? No se puede deshacer.`)) return; J.list = J.list.filter((q) => q !== x); Store.saveLocal('partidas.json', J); await Store.saveBig('partida_' + x.id + '.json', { files: {} }); showSlots(); }));
+  $('#slNew').onclick = async () => { const nm = prompt('Nombre de la nueva partida', 'Partida ' + (slotIdx().list.length + 1)); if (!nm) return; const J = slotIdx(); J.active = J.active || 'p1'; if (!J.list.some((q) => q.id === J.active)) J.list.unshift({ id: J.active, name: 'Partida 1' }); const id = 'p' + Date.now().toString(36); J.list.push({ id, name: nm.slice(0, 40) }); Store.saveLocal('partidas.json', J); await slotOpen(id, true); };
 }
 // ---------------- v1.8 · Leyendas, duelo de eras y logros ----------------
 function legInit(j) {
@@ -14088,7 +14176,7 @@ const nLegOn = () => DATA.LEGENDS.filter((l) => legOn(l.unlock)).length;
 function legClone(l) { const d = JSON.parse(JSON.stringify(l)); d.team = null; d.legend = true; return d; }
 function faClone(f) { const d = JSON.parse(JSON.stringify(f)); d.team = null; d.freeAgent = true; DATA.fixDriver(d); DATA.syncStats(d); return d; }
 const legRewards = (key) => DATA.LEGENDS.filter((l) => l.unlock === key).map((l) => l.name)
-  .concat(DATA.LEGEND_JEFES.filter((j) => j.unlock === key).map((j) => '🎧 ' + j.name), DATA.LEGEND_LIVERIES.filter((v) => v.unlock === key).map((v) => '🎨 decoración ' + v.name));
+  .concat(DATA.LEGEND_JEFES.filter((j) => j.unlock === key).map((j) => '🎧 ' + j.name), DATA.LEGEND_LIVERIES.filter((v) => v.unlock === key).map((v) => '🎨 decoración ' + v.name), (typeof LEG_STAFF !== 'undefined' ? LEG_STAFF : []).filter((q) => q.unlock === key).map((q) => '⭐ ' + q.name + ' (personal)')); // (v1.38: y leyendas del paddock)
 function legUnlock(key, rec) {
   const C = career();
   if (C.unlocked[key] || !DATA.UNLOCKS[key]) return;
@@ -14446,7 +14534,7 @@ function showErasResults(r, res) {
 }
 
 window.__legDbg = { legAfterRace, legSeasonEnd, carRank, legProgress }; // para las pruebas
-window.__setupTrue = (T) => setupTrue(T); window.__examDone = () => examDone(); window.__saveNow = () => { saveAll(); saveBrains(); }; window.__t = { biz: () => biz(), titleOffer: () => titleOffer(), titleSign: () => titleSign(), makeYouth: (l) => makeYouth(l), loanTeams: (d) => loanTeams(d), loanOut: (d, t) => loanOut(d, t), devState: () => devState(), devCapOf: (id) => devCapOf(id), loadTrack: (id) => loadTrack(id), standings: () => standings(), regs: () => regs(), devCapOf: (id) => devCapOf(id), carPace: (t) => carPace(t), careerTraits: (n) => careerTraits(n), galaAwards: () => galaAwards(), isRookie: (d, y) => isRookie(d, y), boxOrder: () => boxOrder(),  showSeasonSetup: () => showSeasonSetup(), showPreRace: () => showPreRace(), devLeft: (id) => devLeft(id), cap: () => DEV_CAP, effSpeed: (r) => effSpeed(r), showOffice: () => showOffice(), showSchool: () => showSchool(), sch: () => SCH, schStart: (tid, stage) => schoolStart(null, tid, stage), openAcademy: () => openAcademy() }; window.__celebrate = (i) => celebrate(i); Object.defineProperty(window, '__celebTrad', { get: () => CELEB_TRAD }); // para las pruebas
+window.__setupTrue = (T) => setupTrue(T); window.__examDone = () => examDone(); window.__saveNow = () => { saveAll(); saveBrains(); }; window.__t = { realGrid: () => { const d = JSON.parse(JSON.stringify(DATA.F1_2026)); for (const x of d.drivers) DATA.fixDriver(x); applyCustomTeams(d); S.settings.cars = Math.min(MAX_CARS, DATA.DRIVERS.length); afterTeamsChange(); }, showSeasonSetup: () => showSeasonSetup(), facAll: () => facAll(), showHome: () => showHome(), biz: () => biz(), titleOffer: () => titleOffer(), titleSign: () => titleSign(), makeYouth: (l) => makeYouth(l), loanTeams: (d) => loanTeams(d), loanOut: (d, t) => loanOut(d, t), devState: () => devState(), devCapOf: (id) => devCapOf(id), loadTrack: (id) => loadTrack(id), standings: () => standings(), regs: () => regs(), devCapOf: (id) => devCapOf(id), carPace: (t) => carPace(t), careerTraits: (n) => careerTraits(n), galaAwards: () => galaAwards(), isRookie: (d, y) => isRookie(d, y), boxOrder: () => boxOrder(),  showSeasonSetup: () => showSeasonSetup(), showPreRace: () => showPreRace(), devLeft: (id) => devLeft(id), cap: () => DEV_CAP, effSpeed: (r) => effSpeed(r), showOffice: () => showOffice(), showSchool: () => showSchool(), sch: () => SCH, schStart: (tid, stage) => schoolStart(null, tid, stage), openAcademy: () => openAcademy() }; window.__celebrate = (i) => celebrate(i); Object.defineProperty(window, '__celebTrad', { get: () => CELEB_TRAD }); // para las pruebas
 
 // ---- salón de la fama: las leyendas con sus récords reales, más lo que hagan en el juego ----
 function famaLegends(F) {
@@ -16275,7 +16363,7 @@ function newSeason(n, manager, calMode, fresh, grid) {
   S.champ = { version: 2, races: [], history, fama: S.champ.fama, career: keepCareer, season: { year, n, calendar: makeCalendar(n, calMode), calMode: calMode || 'real', manager: manager || null, budgets, income: {}, pool: prev && prev.pool ? prev.pool : Array.from({ length: 8 }, () => DATA.makeDriver({})), staffPool: prev && prev.staffPool ? prev.staffPool : Array.from({ length: 4 }, () => DATA.makeStrategist({})), news: [], active: true } };
   if (!fresh && oldCh) { if (oldCh.fac) S.champ.fac = oldCh.fac; if (oldCh.eng) S.champ.eng = oldCh.eng; if (oldCh.biz) S.champ.biz = oldCh.biz; } // (v1.36: y los negocios)
   if (prev && !fresh && prev.driver && DATA.DRIVERS.some((d) => d.id === prev.driver)) { S.champ.season.driver = prev.driver; S.champ.me = prevMe; }
-  if (prev && !fresh) { S.champ.season.faSeen = prev.faSeen || []; S.champ.season.paused = prev.paused || []; S.champ.season.academy = prev.academy || []; if (prev.youth) S.champ.season.youth = prev.youth; if (prev.dSpons) S.champ.season.dSpons = prev.dSpons; }
+  if (prev && !fresh) { S.champ.season.faSeen = prev.faSeen || []; S.champ.season.paused = prev.paused || []; S.champ.season.academy = prev.academy || []; if (prev.youth) S.champ.season.youth = prev.youth; if (prev.dSpons) S.champ.season.dSpons = prev.dSpons; if (prev.aiAcad) S.champ.season.aiAcad = prev.aiAcad; }
   S.champ.season.sprints = markSprints(S.champ.season.calendar, S.settings.sprints !== false);
   S.champ.season.dif = S.settings.dif || 'dificil'; // v1.18
   S.champ.sprints = [];
@@ -16368,6 +16456,168 @@ function facOffSeason(news) { // la IA también invierte
   const F = facAll(), ss = S.champ.season;
   for (const t of raceTeams()) { if (t.id === ss.manager) continue; const f = F[t.id]; if (!f || f.build) continue; const k = rpick(Object.keys(FAC).filter((q) => q !== 'jr')), l = f[k] || 0; if (l < FAC_MAX && (ss.budgets[t.id] ?? 0) > FAC_COST[l + 1] + 40 && Math.random() < 0.45) { ss.budgets[t.id] -= FAC_COST[l + 1]; f[k] = l + 1; if (l + 1 >= 4) news.push(`🏗 ${t.name} estrena ${FAC[k].name.toLowerCase()} de nivel ${l + 1}`); } }
 }
+// ---------------- v1.38 · Tu sede en 3D (al estilo del McLaren Technology Centre) ----------------
+// Cada instalación es un edificio: aparece al construirla, crece al subir de nivel y se ve en obras mientras la haces.
+// Se gira arrastrando, se acerca con dos dedos (o la rueda) y al tocar un edificio salen sus datos y su mejora.
+const CAMPUS = { yaw: -0.35, k: 0, sel: null, raf: 0 };
+function campusModel(tm) {
+  const f = facAll()[tm.id] || {}, E = engAll(), e = E && E.team[tm.id], B = S.champ.biz || {}, bld = f.build && f.build.k;
+  const own = !!(e && (e.sup === 'propio' || e.works)), ownNext = !!(e && e.next && e.next.sup === 'propio');
+  const engL = own ? clampN(Math.round(((E.own[tm.id] ? E.own[tm.id].pow : 90) - 80) / 4), 1, 5) : 0;
+  const totalL = (f.sim || 0) + (f.tunel || 0) + (f.fab || 0) + (f.jr || 0);
+  return { col: tm.color || '#2f6fed', col2: tm.color2 || '#ffffff', name: tm.name,
+    L: { sim: f.sim || 0, tunel: f.tunel || 0, fab: f.fab || 0, jr: f.jr || 0, eng: engL, hq: 1 + Math.min(4, Math.floor(totalL / 4)) },
+    build: bld || (ownNext && !own ? 'eng' : null), partner: B.partner && teamById(B.partner), rent: !!B.tunnelRent, title: B.title && B.title.name };
+}
+const CAMPUS_POS = { hq: [0, 22], sim: [-78, 0], tunel: [78, 4], fab: [-66, 62], eng: [66, 64], jr: [26, -36] };
+const CAMPUS_INFO = {
+  hq: { ic: '🏢', name: 'Sede', what: 'El edificio principal, junto al lago. Crece cuantas más instalaciones tienes.' },
+  eng: { ic: '🔩', name: 'Fábrica de motores', what: 'Aparece si fabricas tu propio motor (Coche → Motor). Crece con la potencia del motor.' },
+};
+function campusDraw(cv, tm, now) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = cv._dpr || 1, M = campusModel(tm), Lv = M.L;
+  if (!CAMPUS.k) CAMPUS.k = Math.min(W, H * 1.3) / 260;
+  const k = CAMPUS.k, cy0 = Math.cos(CAMPUS.yaw), sy0 = Math.sin(CAMPUS.yaw), P = 0.62, sP = Math.sin(P), cP = Math.cos(P), cx = W / 2, cyc = H * 0.56;
+  const pr = (x, y, z) => { const u = x * cy0 - y * sy0, v = x * sy0 + y * cy0; return [cx + u * k, cyc - v * sP * k - z * cP * k, v]; };
+  const depth = (x, y) => x * sy0 + y * cy0;
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = (n >> 16) & 255, gg = (n >> 8) & 255, b = n & 255; r = Math.round(clampN(r * f, 0, 255)); gg = Math.round(clampN(gg * f, 0, 255)); b = Math.round(clampN(b * f, 0, 255)); return `rgb(${r},${gg},${b})`; };
+  const light = (nx, ny) => 0.72 + 0.28 * (nx * -0.6 + ny * -0.8); // luz desde el sudoeste
+  const poly = (pts, fill, stroke) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = Math.max(1, k * 0.12); g.stroke(); } };
+  const hits = [];
+  // suelo
+  g.fillStyle = '#a9c9e8'; g.fillRect(0, 0, W, H); // cielo
+  const G0 = [[-140, -120], [140, -120], [140, 120], [-140, 120]]; // la maqueta: base con su grosor
+  for (let i = 0; i < 4; i++) { const a = G0[i], b2 = G0[(i + 1) % 4], ex = b2[0] - a[0], ey = b2[1] - a[1], ln = Math.hypot(ex, ey), nx = ey / ln, ny = -ex / ln; if (-(nx * sy0 + ny * cy0) <= 0) continue; poly([pr(a[0], a[1], 0), pr(b2[0], b2[1], 0), pr(b2[0], b2[1], -7), pr(a[0], a[1], -7)], shade('#7a5a3a', light(nx, ny))); }
+  const gr = G0.map(([x, y]) => pr(x, y, 0)); poly(gr, '#6fae5a');
+  // carreteras: anillo y accesos
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const road = (pts, w, col) => { g.beginPath(); pts.forEach(([x, y], i) => { const p = pr(x, y, 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.strokeStyle = col; g.lineWidth = w * k; g.stroke(); };
+  const ring = Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * Math.PI * 2; return [Math.cos(a) * 108, 18 + Math.sin(a) * 78]; });
+  road(ring, 7, '#55585e'); road(ring, 0.4, '#e9e3c9');
+  road([[0, -120], [0, -94]], 7, '#55585e');
+  // aparcamiento con coches del color del equipo
+  const pk = [[-52, -46], [-24, -46], [-24, -32], [-52, -32]].map(([x, y]) => pr(x, y, 0)); poly(pk, '#62656b');
+  for (let i = 0; i < 8; i++) { const [x, y] = [-50 + i * 3.2, -42 + (i % 2) * 6]; const c = [[x, y], [x + 2, y], [x + 2, y + 4], [x, y + 4]].map(([a, b]) => pr(a, b, 0.4)); poly(c, i % 3 ? '#cfd3d8' : M.col); }
+  // lago (como el de Woking: en semicírculo delante de la sede)
+  const lake = Array.from({ length: 40 }, (_, i) => { const a = Math.PI + (i / 39) * Math.PI; return [Math.cos(a) * 46, 22 + Math.sin(a) * 26]; }).concat([[46, 22], [-46, 22]]);
+  poly(lake.map(([x, y]) => pr(x, y, 0)), '#3d7fbf');
+  for (let i = 0; i < 6; i++) { const a = Math.PI + 0.3 + i * 0.45, rr = 14 + ((now / 900 + i * 7) % 18); const p = pr(Math.cos(a) * rr, 22 + Math.sin(a) * rr * 0.55, 0); g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(p[0] - k * 1.2, p[1], k * 2.4, Math.max(1, k * 0.18)); }
+  // objetos 3D (se pintan de atrás hacia delante)
+  const D = [];
+  const prism = (key, pts, z0, h, col, opt = {}) => D.push({ key, d: depth(pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length), draw: () => {
+    const n = pts.length, top = pts.map(([x, y]) => pr(x, y, z0 + h)), bot = pts.map(([x, y]) => pr(x, y, z0)), faces = [];
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], ex = b[0] - a[0], ey = b[1] - a[1], ln = Math.hypot(ex, ey) || 1, nx = ey / ln, ny = -ex / ln; // normal hacia fuera (polígono antihorario)
+      const vis = -(nx * sy0 + ny * cy0); if (vis <= 0.001) continue; faces.push({ i, nx, ny, dd: depth((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }); }
+    faces.sort((p, q) => q.dd - p.dd);
+    for (const fc of faces) { const i = fc.i, j = (i + 1) % n; const q = [bot[i], bot[j], top[j], top[i]]; poly(q, shade(opt.glass ? '#7fa9c9' : col, light(fc.nx, fc.ny)));
+      if (opt.glass || opt.win) { const len = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]), m = Math.max(1, Math.floor(len / (opt.glass ? 3 : 5))); g.strokeStyle = opt.glass ? 'rgba(235,245,255,0.55)' : 'rgba(40,50,60,0.35)'; g.lineWidth = Math.max(0.6, k * 0.08);
+        for (let s2 = 1; s2 < m; s2++) { const t = s2 / m, x = pts[i][0] + (pts[j][0] - pts[i][0]) * t, y = pts[i][1] + (pts[j][1] - pts[i][1]) * t, p0 = pr(x, y, z0 + 0.3), p1 = pr(x, y, z0 + h - 0.3); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }
+        for (let fl = 1; fl < Math.floor(h / 3.4); fl++) { const p0 = pr(pts[i][0], pts[i][1], z0 + fl * 3.4), p1 = pr(pts[j][0], pts[j][1], z0 + fl * 3.4); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); } }
+      if (opt.stripe) { const p0 = pr(pts[i][0], pts[i][1], z0 + h - 0.8), p1 = pr(pts[j][0], pts[j][1], z0 + h - 0.8); g.strokeStyle = opt.stripe; g.lineWidth = Math.max(1.5, k * 0.6); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); } }
+    poly(top, opt.roof || shade(col, 1.12), 'rgba(0,0,0,0.12)');
+    if (opt.hit) hits.push({ id: opt.hit, pts: bot.concat(top) });
+    if (opt.after) opt.after(top);
+  } });
+  const box = (key, x, y, w, d, h, col, opt) => prism(key, [[x - w / 2, y - d / 2], [x + w / 2, y - d / 2], [x + w / 2, y + d / 2], [x - w / 2, y + d / 2]], opt && opt.z0 || 0, h, col, opt);
+  const plot = (id, x, y, w, d) => D.push({ key: id, d: depth(x, y), draw: () => { const c = [[x - w / 2, y - d / 2], [x + w / 2, y - d / 2], [x + w / 2, y + d / 2], [x - w / 2, y + d / 2]].map(([a, b]) => pr(a, b, 0.05)); g.setLineDash([k * 1.5, k * 1.2]); poly(c, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.85)'); g.setLineDash([]); const m = pr(x, y, 0); g.fillStyle = '#fff'; g.font = `${Math.round(Math.max(10, k * 3.4))}px system-ui`; g.textAlign = 'center'; g.fillText('＋', m[0], m[1] + k); hits.push({ id, pts: c }); } });
+  const crane = (x, y, h) => D.push({ key: 'crane', d: depth(x, y) - 0.1, draw: () => { const b = pr(x, y, 0), t = pr(x, y, h); g.strokeStyle = '#f2b705'; g.lineWidth = Math.max(1.5, k * 0.5); g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(t[0], t[1]); g.stroke(); const a = now / 3000, j = pr(x + Math.cos(a) * h * 0.8, y + Math.sin(a) * h * 0.8, h); g.beginPath(); g.moveTo(t[0], t[1]); g.lineTo(j[0], j[1]); g.stroke(); const hk = pr(x + Math.cos(a) * h * 0.6, y + Math.sin(a) * h * 0.6, h * 0.55); g.lineWidth = 1; g.beginPath(); g.moveTo(hk[0], hk[1] - (h * 0.45) * cP * k); g.lineTo(hk[0], hk[1]); g.stroke(); } });
+  const scaff = (x, y, w, d, h) => D.push({ key: 'sc', d: depth(x, y - d / 2) - 0.05, draw: () => { g.strokeStyle = 'rgba(230,130,20,0.9)'; g.lineWidth = Math.max(0.8, k * 0.15); for (let i = 0; i <= 6; i++) { const xx = x - w / 2 + (w * i) / 6, p0 = pr(xx, y - d / 2 - 1, 0), p1 = pr(xx, y - d / 2 - 1, h); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); } for (let z = 2; z < h; z += 3) { const p0 = pr(x - w / 2, y - d / 2 - 1, z), p1 = pr(x + w / 2, y - d / 2 - 1, z); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); } } });
+  const tree = (x, y, r) => D.push({ key: 't', d: depth(x, y), draw: () => { const b = pr(x, y, 0), t = pr(x, y, r * 1.6); g.strokeStyle = '#6b4b2a'; g.lineWidth = Math.max(1, k * 0.5); g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(t[0], t[1]); g.stroke(); g.fillStyle = '#3f7d3a'; g.beginPath(); g.arc(t[0], t[1], r * k, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.12)'; g.beginPath(); g.arc(t[0] - r * k * 0.3, t[1] - r * k * 0.3, r * k * 0.5, 0, 7); g.fill(); } });
+  const flag = (x, y, h, col) => D.push({ key: 'f', d: depth(x, y), draw: () => { const b = pr(x, y, 0), t = pr(x, y, h); g.strokeStyle = '#ddd'; g.lineWidth = Math.max(1, k * 0.2); g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(t[0], t[1]); g.stroke(); const w = Math.sin(now / 300 + x) * k * 0.6; g.fillStyle = col; g.beginPath(); g.moveTo(t[0], t[1]); g.lineTo(t[0] + 5 * k, t[1] + w + 1.2 * k); g.lineTo(t[0], t[1] + 2.6 * k); g.fill(); } });
+  // ---- sede: media luna de cristal frente al lago ----
+  { const [hx, hy] = CAMPUS_POS.hq, h = 7 + Lv.hq * 2.2, segs = 14, r0 = 30, r1 = 42;
+    for (let i = 0; i < segs; i++) { const a0 = 0.15 + (i / segs) * (Math.PI - 0.3), a1 = 0.15 + ((i + 1) / segs) * (Math.PI - 0.3), P0 = (a, r) => [hx + Math.cos(a) * r, hy + Math.sin(a) * r * 0.8];
+      prism('hq' + i, [P0(a0, r1), P0(a1, r1), P0(a1, r0), P0(a0, r0)].reverse(), 0, h, '#e8ecef', { glass: true, stripe: M.col, roof: '#d9dde2', hit: 'hq' }); }
+    if (Lv.hq >= 5) D.push({ key: 'heli', d: depth(hx, hy + 36) - 1, draw: () => { const c = pr(hx, hy + 36 * 0.8, h + 0.1); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, k * 0.3); g.beginPath(); g.ellipse(c[0], c[1], 4 * k, 4 * k * sP, 0, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.font = `bold ${Math.round(k * 3)}px system-ui`; g.textAlign = 'center'; g.fillText('H', c[0], c[1] + k); } });
+    flag(hx - 22, hy - 30, 12, M.col); flag(hx, hy - 33, 13, M.col2 === '#ffffff' ? '#ddd' : M.col2); flag(hx + 22, hy - 30, 12, M.col);
+    if (M.title) D.push({ key: 'tt', d: depth(hx, hy + 40) - 2, draw: () => { const c = pr(hx, hy + 33, h + 2.5); g.fillStyle = M.col; g.font = `bold ${Math.round(Math.max(9, k * 2.6))}px system-ui`; g.textAlign = 'center'; g.fillText(M.title.toUpperCase(), c[0], c[1]); } }); }
+  // ---- simulador: cúpulas ----
+  { const [x, y] = CAMPUS_POS.sim, l = Lv.sim;
+    if (!l && M.build !== 'sim') plot('sim', x, y, 30, 24);
+    else { const n = l >= 3 ? 2 : 1;
+      box('simb', x, y, 18 + l * 3, 14 + l * 2, 3.5 + l * 0.5, '#d9dce1', { win: true, hit: 'sim' });
+      for (let q = 0; q < n; q++) { const dx = n === 2 ? (q ? 5 + l : -(5 + l)) : 0, r = 4.5 + l * 1.1, bz = 3.5 + l * 0.5;
+        D.push({ key: 'dome', d: depth(x + dx, y) - 2, draw: () => { const c = pr(x + dx, y, bz), rr = r * k, grd = g.createRadialGradient(c[0] - rr * 0.4, c[1] - rr * 0.6, rr * 0.1, c[0], c[1], rr); grd.addColorStop(0, '#ffffff'); grd.addColorStop(1, '#9fb4c8');
+          g.beginPath(); g.arc(c[0], c[1], rr, Math.PI, 0); g.ellipse(c[0], c[1], rr, rr * sP, 0, 0, Math.PI); g.closePath(); g.fillStyle = grd; g.fill(); g.strokeStyle = 'rgba(60,80,100,0.3)'; g.lineWidth = 1; g.stroke(); hits.push({ id: 'sim', pts: [[c[0] - rr, c[1]], [c[0] + rr, c[1]], [c[0], c[1] - rr]] }); } }); }
+      if (l >= 5) flag(x + 10, y - 9, 9, M.col);
+      if (M.build === 'sim') { scaff(x, y, 20 + l * 3, 14 + l * 2, 8); crane(x + 14, y + 10, 22); } } }
+  // ---- túnel de viento: nave larga con el ventilador ----
+  { const [x, y] = CAMPUS_POS.tunel, l = Lv.tunel;
+    if (!l && M.build !== 'tunel') plot('tunel', x, y, 20, 44);
+    else { const len = 24 + l * 6, w = 10 + l * 1.2, h = 6 + l * 1.2;
+      box('tun', x, y, w, len, h, '#c8ccd2', { win: false, hit: 'tunel', roof: '#b9bec5', stripe: M.col, after: () => {
+        const c = pr(x, y - len / 2 - 0.1, h * 0.5), rr = (h * 0.42) * k, a = now / (90 - l * 8);
+        g.fillStyle = '#2b2f36'; g.beginPath(); g.ellipse(c[0], c[1], rr, rr * 0.95, 0, 0, 7); g.fill();
+        g.strokeStyle = '#aab3bf'; g.lineWidth = Math.max(1, k * 0.35); for (let bl = 0; bl < 6; bl++) { const aa = a + (bl * Math.PI) / 3; g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0] + Math.cos(aa) * rr * 0.9, c[1] + Math.sin(aa) * rr * 0.85); g.stroke(); } } });
+      if (l >= 4) box('tun2', x + w / 2 + 6, y + 6, 8, len * 0.6, h * 0.75, '#c8ccd2', { hit: 'tunel' });
+      if (M.rent) for (let q = 0; q < 2; q++) box('trk' + q, x - w / 2 - 6, y - 8 + q * 10, 3, 9, 3.4, q ? '#d62828' : '#2f6fed', { hit: 'tunel' }); // camiones de los equipos que alquilan
+      if (M.build === 'tunel') { scaff(x, y, w, len, h + 2); crane(x - w - 4, y, 24); } } }
+  // ---- fábrica: tejado en dientes de sierra ----
+  { const [x, y] = CAMPUS_POS.fab, l = Lv.fab;
+    if (!l && M.build !== 'fab') plot('fab', x, y, 36, 26);
+    else { const w = 22 + l * 5, d = 16 + l * 3, h = 5 + l * 0.8, teeth = 3 + l;
+      box('fabb', x, y, w, d, h, '#d6d0c4', { win: true, hit: 'fab', roof: '#bfb8aa', after: () => {
+        for (let t2 = 0; t2 < teeth; t2++) { const x0 = x - w / 2 + (w * t2) / teeth, x1 = x0 + w / teeth; const A = pr(x0, y - d / 2, h), B2 = pr(x0, y + d / 2, h), C = pr(x1, y + d / 2, h + 2.2), D2 = pr(x1, y - d / 2, h + 2.2); poly([A, B2, C, D2], '#a9a293', 'rgba(0,0,0,0.15)'); const G1 = pr(x1, y - d / 2, h), G2 = pr(x1, y + d / 2, h); poly([G1, G2, C, D2], '#8fb6d4'); } } });
+      if (l >= 3) box('chim', x + w / 2 - 3, y + d / 2 - 3, 2, 2, h + 9, '#8a8f96', { hit: 'fab' });
+      if (M.build === 'fab') { scaff(x, y, w, d, h + 3); crane(x + w / 2 + 5, y - d / 2, 22); } } }
+  // ---- fábrica de motores (si haces tu motor) ----
+  { const [x, y] = CAMPUS_POS.eng, l = Lv.eng;
+    if (!l && M.build !== 'eng') plot('eng', x, y, 28, 22);
+    else { const lv = Math.max(1, l), w = 18 + lv * 2.5, d = 14 + lv * 2, h = 7 + lv;
+      box('engb', x, y, w, d, h, '#cfd3d8', { win: true, hit: 'eng', stripe: M.col });
+      for (let q = 0; q < Math.min(4, 1 + Math.ceil(lv / 2)); q++) box('stk' + q, x - w / 2 + 3 + q * 4, y + d / 2 - 2.5, 1.8, 1.8, h + 6, '#7d838b', { hit: 'eng' });
+      if (l) for (let q = 0; q < 3; q++) { const p = pr(x - w / 2 + 3 + (q % 2) * 4, y + d / 2 - 2.5, h + 6 + ((now / 400 + q * 3) % 8)); g.fillStyle = 'rgba(220,220,220,0.18)'; }
+      if (M.build === 'eng') { scaff(x, y, w, d, h + 2); crane(x - w / 2 - 5, y, 24); } } }
+  // ---- equipo júnior: pista de karts ----
+  { const [x, y] = CAMPUS_POS.jr, l = Lv.jr;
+    if (!l && M.build !== 'jr') plot('jr', x, y, 52, 30);
+    else { const lv = Math.max(1, l), pts = [];
+      for (let i = 0; i < 80; i++) { const t = (i / 80) * Math.PI * 2; let px = Math.cos(t) * (20 + lv * 2), py = Math.sin(t) * 10; if (lv >= 2) py += Math.sin(2 * t) * 3; if (lv >= 3) px += Math.sin(3 * t) * 3; pts.push([x + px, y + py]); }
+      D.push({ key: 'kart', d: depth(x, y) + 30, draw: () => {
+        g.beginPath(); pts.forEach(([a, b], i) => { const p = pr(a, b, 0.05); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.strokeStyle = '#d62828'; g.lineWidth = 5.6 * k; g.stroke(); g.strokeStyle = '#3b3e44'; g.lineWidth = 4.6 * k; g.stroke();
+        const n = 2 + lv; for (let q = 0; q < n; q++) { const i = Math.floor((now / (110 - q * 4) + (q * 80) / n) % 80), p = pr(pts[i][0], pts[i][1], 0.5); g.fillStyle = q === 0 ? M.col : ['#f2b705', '#2f9e44', '#e8e8e8', '#8e44ff', '#ff6fae'][q % 5]; g.beginPath(); g.arc(p[0], p[1], Math.max(1.5, k * 0.9), 0, 7); g.fill(); }
+        const c = pts.map(([a, b]) => pr(a, b, 0)); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of c) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } hits.push({ id: 'jr', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] }); } });
+      if (lv >= 4) box('grand', x, y + 18, 26, 4, 4, '#c4c8ce', { hit: 'jr', stripe: M.col });
+      if (lv >= 5) box('kpit', x - 26 - lv, y, 6, 12, 4, '#e0e3e7', { win: true, hit: 'jr' });
+      if (M.build === 'jr') crane(x + 30, y + 12, 18); } }
+  // ---- equipo B: su bandera junto a la entrada ----
+  if (M.partner) { flag(14, -98, 10, M.partner.color || '#999'); D.push({ key: 'bl', d: depth(14, -98) - 0.2, draw: () => { const p = pr(14, -98, 11.5); g.fillStyle = '#fff'; g.font = `bold ${Math.round(Math.max(8, k * 2.2))}px system-ui`; g.textAlign = 'left'; g.fillText('B', p[0] + k * 1.2, p[1] + k * 2.2); } }); }
+  // árboles alrededor (siempre en el mismo sitio)
+  for (let i = 0; i < 46; i++) { const a = i * 2.39996, r = 112 + ((i * 37) % 22); tree(Math.cos(a) * r, 18 + Math.sin(a) * r * 0.75, 3 + (i % 3)); }
+  for (const [tx, ty] of [[-14, -14], [-60, -20], [-50, 34], [52, 36], [-30, 95], [30, 95], [-96, 44], [96, 34]]) tree(tx, ty, 3.5);
+  D.sort((a, c) => c.d - a.d); for (const o of D) o.draw();
+  CAMPUS.hits = hits;
+}
+function campusHit(x, y) {
+  const inside = (pts) => { let hull = pts; // caja que contiene los puntos (vale para tocar)
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of hull) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } return x >= x0 && x <= x1 && y >= y0 && y <= y1; };
+  const H = CAMPUS.hits || []; for (let i = H.length - 1; i >= 0; i--) if (inside(H[i].pts)) return H[i].id; return null;
+}
+function campusInfoHTML(tm, b, id) {
+  const f = facAll()[tm.id], M = campusModel(tm);
+  if (FAC[id]) { const x = FAC[id], l = f[id] || 0, c = FAC_COST[l + 1];
+    return `<div class="of-card"><div class="of-ch"><span class="fl">${x.ic}</span><div><b>${x.name}</b><small>${x.what}</small></div><span class="of-ov">${l}</span></div><div class="of-bar"><i style="width:${l * 20}%"></i></div>
+      <div class="of-act">${f.build && f.build.k === id ? `<span class="muted">🏗 En obras: lista en ${f.build.left} carrera${f.build.left === 1 ? '' : 's'}</span>` : l >= FAC_MAX ? '<span class="muted">Al máximo</span>' : `<button class="btn" data-fac="${id}" ${f.build || c > b ? 'disabled' : ''}>${l ? `Subir al nivel ${l + 1}` : 'Construir'} · ${money(c)}</button>${f.build ? '<span class="muted">Ya hay otra obra en marcha</span>' : ''}`}</div></div>`; }
+  if (id === 'eng') return `<div class="of-card"><div class="of-ch"><span class="fl">🔩</span><div><b>Fábrica de motores</b><small>${M.L.eng ? `Haces tu propio motor (nivel ${M.L.eng} por su potencia).` : M.build === 'eng' ? 'En obras: tu motor propio empieza la temporada que viene.' : 'Si empiezas tu propio programa de motor, aquí se construye su fábrica.'}</small></div></div><div class="of-act"><button class="btn ghost" data-oftab="motor">Ir a Motor</button></div></div>`;
+  if (id === 'hq') return `<div class="of-card"><div class="of-ch"><span class="fl">🏢</span><div><b>Sede de ${esc(tm.name)}</b><small>Crece cuantas más instalaciones tienes (nivel ${M.L.hq} de 5; con el 5, helipuerto en el tejado).${M.partner ? ` Ondea la bandera de tu equipo B, ${esc(M.partner.name)}.` : ''}</small></div></div></div>`;
+  return '';
+}
+function campusMount(tm) {
+  const cv = $('#campus'); if (!cv) return; const dpr = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect();
+  cv._dpr = dpr; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); CAMPUS.k = 0;
+  cancelAnimationFrame(CAMPUS.raf);
+  const loop = (t) => { if (!cv.isConnected) return; campusDraw(cv, tm, t); CAMPUS.raf = requestAnimationFrame(loop); }; CAMPUS.raf = requestAnimationFrame(loop);
+  let drag = null, pinch = null, moved = 0;
+  const pt = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr]; };
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, yaw: CAMPUS.yaw, id: e.pointerId }; moved = 0; });
+  cv.addEventListener('pointermove', (e) => { if (!drag || drag.id !== e.pointerId || pinch) return; const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx) + Math.abs(e.clientY - drag.y)); CAMPUS.yaw = drag.yaw + dx * 0.008; });
+  cv.addEventListener('pointerup', (e) => { if (drag && moved < 8 && !pinch) { const [x, y] = pt(e), id = campusHit(x, y); if (id) { CAMPUS.sel = id; const box = $('#campusInfo'); if (box) { box.innerHTML = campusInfoHTML(tm, S.champ.season.budgets[tm.id] ?? 0, id); campusWire(tm); } } } drag = null; });
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); CAMPUS.k = clampN(CAMPUS.k * (e.deltaY < 0 ? 1.1 : 0.9), 0.8, 8); }, { passive: false });
+  cv.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pinch = { d, k: CAMPUS.k }; } }, { passive: true });
+  cv.addEventListener('touchmove', (e) => { if (pinch && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); CAMPUS.k = clampN(pinch.k * (d / pinch.d), 0.8, 8); } }, { passive: true });
+  cv.addEventListener('touchend', (e) => { if (e.touches.length < 2) setTimeout(() => (pinch = null), 50); }, { passive: true });
+}
+let campusWire = () => {};
 function facHTML(tm, b) {
   const f = facAll()[tm.id], rivals = raceTeams().filter((t) => t !== tm), best = (k) => Math.max(...rivals.map((t) => facLvl(t.id, k)));
   return `<div class="note">Inversiones que tardan ${FAC_BUILD} carreras en estar listas pero se quedan para siempre. Mantenerlas cuesta ${money(0.08)} por nivel y carrera. Una obra cada vez.</div>
@@ -16492,7 +16742,7 @@ const engOf = (id) => { const E = engAll(); return E && E.team[id]; };
 function ownSupSync() {
   const E = engAll(), ss = S.champ.season; if (!E || !ss) return; const M = ss.manager, key = 'own_' + M, e = M && E.team[M], tm = teamById(M);
   for (const k of Object.keys(E.sup)) if (k.startsWith('own_') && k !== key) delete E.sup[k];
-  if (e && e.sup === 'propio' && E.own[M] && E.ownOpen) E.sup[key] = { name: `${tm ? tm.name : 'Tu equipo'} (tu motor)`, pow: E.own[M].pow, rel: E.own[M].rel, fee: E.ownFee ?? 13, dev: 0.85, mine: true };
+  if (e && e.sup === 'propio' && E.own[M]) E.sup[key] = { name: `${tm ? tm.name : 'Tu equipo'} (tu motor)`, pow: E.own[M].pow, rel: E.own[M].rel, fee: E.ownFee ?? 13, dev: 0.85, mine: true };
   else if (E.sup[key]) E.sup[key].closed = true; // cerrado: los clientes que tengas siguen hasta que acabe su contrato
 }
 const engName = (e) => (!e ? '—' : e.sup === 'propio' ? 'Motor propio' : (S.champ.eng.sup[e.sup] || {}).name || e.sup);
@@ -16525,7 +16775,7 @@ function engOffSeason(news, newEng) {
       const gone = !E.sup[e.sup] || E.sup[e.sup].closed;
       if (t.id !== M && (gone || Math.random() < 0.3)) { // la IA a veces cambia a un motor mejor (v1.35: o más barato a igualdad, como el tuyo)
         const b = ss.budgets[t.id] ?? 40, val = (k) => E.sup[k].pow - E.sup[k].fee * 0.25;
-        const alt = Object.keys(E.sup).filter((k) => k !== e.sup && !E.sup[k].closed && engUsers(k) < (E.sup[k].mine ? ENG_MAX - 1 : ENG_MAX) && E.sup[k].fee < b * 0.4).sort((a, c) => val(c) - val(a))[0];
+        const alt = Object.keys(E.sup).filter((k) => k !== e.sup && !E.sup[k].closed && !E.sup[k].mine && engUsers(k) < ENG_MAX && E.sup[k].fee < b * 0.4).sort((a, c) => val(c) - val(a))[0]; // (v1.38: tu motor solo lo llevan los que negocies)
         if (alt && (gone || val(alt) > val(e.sup))) { e.sup = alt; news.push(E.sup[alt].mine ? `🤝 ${t.name} llevará tu motor (${money(E.sup[alt].fee)}/temporada)` : `🔩 ${t.name} cambia a motor ${E.sup[alt].name}`); }
       }
       e.until = ny + (t.id === M ? 0 : Math.floor(Math.random() * 2)); e.fee = e.sup === 'propio' ? 0 : (E.sup[e.sup] || { fee: 12 }).fee;
@@ -16547,11 +16797,7 @@ function engHTML(tm, b) {
     ${cur}<h3>Proveedores para ${ny}</h3><div class="of-list">${rows}</div>
     <h3>🏭 Motor propio</h3><div class="of-card"><div class="muted" style="font-size:13px">Empiezas unos 5 puntos por debajo del mejor motor (${best - 5}) y con fiabilidad ${own ? own.rel : 78}, pero sin cuota: solo ${money(ENG_OWN.upkeep)}/temporada de mantenimiento, mejorarlo te cuesta un 15 % menos y cada año evoluciona según tu departamento de desarrollo. Entrada: ${money(ENG_OWN.cost)}. Mínimo ${ENG_OWN.minYrs} temporadas.</div>
       <div class="of-act">${e.sup === 'propio' || (e.next && e.next.sup === 'propio') ? '<span class="muted">✓ En marcha</span>' : `<button class="btn ghost" data-engown="1" ${ENG_OWN.cost > b ? 'disabled' : ''}>Empezar el programa (desde ${ny}) · ${money(ENG_OWN.cost)}</button>`}</div></div>
-    ${e.sup === 'propio' ? (() => { const key = 'own_' + tm.id, cl = DATA.TEAMS.filter((t) => E.team[t.id] && E.team[t.id].sup === key), fee = E.ownFee ?? 13;
-      return `<h3>🤝 Vender tu motor a otros equipos</h3><div class="of-card"><div class="muted" style="font-size:13px">Si lo abres, los equipos que acaben contrato pueden elegir tu motor (hasta ${ENG_MAX - 1} clientes): miran su potencia (${own ? own.pow : '—'}) y el precio. Te pagan la cuota repartida por carreras. Ojo: les das tu potencia a rivales.</div>
-        <div class="of-act"><button class="btn ghost ${E.ownOpen ? 'on' : ''}" data-engopen="1">${E.ownOpen ? '✓ Abierto a clientes · cerrar' : 'Abrir a clientes'}</button>
-        <button class="btn ghost" data-engfee="-1">−</button><span class="muted">${money(fee)}/temporada</span><button class="btn ghost" data-engfee="1">+</button></div>
-        <div class="muted" style="font-size:12px;margin-top:4px">${cl.length ? 'Clientes: ' + cl.map((t) => esc(t.name)).join(', ') + ` · te pagan ${money(cl.reduce((a, t) => a + (E.team[t.id].fee || 0), 0))}/temporada` : 'Aún sin clientes (eligen al acabar la temporada).'}</div></div>`; })() : ''}`;
+    ${e.sup === 'propio' ? `<div class="note">🤝 Para vender tu motor a otros equipos: Dinero → Negocios → Clientes.</div>` : ''}`;
 }
 function showEngNeg(sup) {
   // v1.27: la misma conversación que con los pilotos (precio y años)
@@ -16769,8 +17015,8 @@ function showSell(d) {
   $$('#mbox [data-slc]').forEach((x) => (x.onclick = () => { SB.c = x.dataset.slc; showSell(d); }));
   const setCl = (t) => { d.buyback = null; d.sellOn = null; if (cl.id === 'bb') d.buyback = { team: tm.id, price: Math.round(o0.amount * 1.3 * 10) / 10, until: ss.year + 1 }; if (cl.id === 'so') d.sellOn = { team: tm.id, to: t.id, pct: 0.25 }; };
   if ($('#slGo')) $('#slGo').onclick = async () => {
-    if (isRes) { const t = teamById(o.team); if (!t) return; const w = resSold(d, t, o.amount); setCl(t); flash(`${d.name.toUpperCase()} VENDIDO A ${t.name.toUpperCase()}${w ? ' · ' + w.short + ' QUEDA LIBRE' : ''}`, 2200); S.sellPick = null; await saveRoster(); await saveAll(); afterTeamsChange(); showOffice(); return; }
-    const t = teamById(o.team), drop = drvById(o.drop), kOut = DATA.DRIVERS.indexOf(d); if (!t || kOut < 0) return; setCl(t);
+    if (isRes) { const t = teamById(o.team); if (!t) return; const w = resSold(d, t, o.amount); setCl(t); relAdd(t.id, 5); flash(`${d.name.toUpperCase()} VENDIDO A ${t.name.toUpperCase()}${w ? ' · ' + w.short + ' QUEDA LIBRE' : ''}`, 2200); S.sellPick = null; await saveRoster(); await saveAll(); afterTeamsChange(); showOffice(); return; }
+    const t = teamById(o.team), drop = drvById(o.drop), kOut = DATA.DRIVERS.indexOf(d); if (!t || kOut < 0) return; setCl(t); relAdd(t.id, 5);
     // el comprador: paga, el nuevo ocupa el asiento del que deja libre
     ss.budgets[t.id] = (ss.budgets[t.id] ?? 0) - o.amount; ss.budgets[tm.id] = (ss.budgets[tm.id] ?? 0) + o.amount - sb.fee;
     const myNum = d.num;
@@ -17159,7 +17405,7 @@ const rentK = (tm) => (tm && S.champ && S.champ.season && tm.id === S.champ.seas
 const tunnelRentInc = (id) => Math.round((0.1 + 0.1 * facLvl(id, 'tunel')) * 100) / 100;
 // socio técnico: le vendes caja de cambios y suspensión a otro equipo (como Ferrari a Haas)
 function partnerFee(id) { const me = teamById(id); return Math.round((5 + Math.max(0, (me ? carAvgOf(me) : 75) - 72) * 0.4) * 10) / 10; }
-function partnerCands(tm) { const me = carAvgOf(tm); return raceTeams().filter((t) => t.id !== tm.id && !ENG_WORKS[t.id]).map((t) => ({ t, ok: carAvgOf(t) < me - 0.5 })); }
+function partnerCands(tm) { const me = carAvgOf(tm); return raceTeams().filter((t) => t.id !== tm.id).map((t) => ({ t, ok: carAvgOf(t) < me - 0.5 })); } // (v1.38: cualquiera, también fabricantes)
 function merchInc(M) { const R = teamRank(M), rf = (R.pos - 1) / Math.max(1, R.n - 1); return Math.round((0.05 + 0.2 * starPower(M) * (1.15 - 0.6 * rf)) * 100) / 100; }
 const LOAN_MAX = 60, LOAN_INT = 0.12;
 const loanDebt = () => Math.round(biz().loans.reduce((a, l) => a + l.per * l.left, 0) * 10) / 10;
@@ -17238,7 +17484,10 @@ function bizRace(id, rec, news) {
   const ss = S.champ.season, M = ss.manager; if (id !== M) return 0; const B = biz(); let v = 0;
   for (const d of DATA.DRIVERS.concat(ss.pool || [])) if (d.loan && (!d.team || d.team === d.loan.from)) { d.contract = Math.max(1, Math.min(d.contract ?? 1, d.loan.c || 1)); if (!d.team && d.loan.from === M) { ss.pool = (ss.pool || []).filter((q) => q !== d); if (!acad().includes(d)) ss.academy = acad().concat([d]); news.push(`↩ ${d.name} vuelve a tu cantera`); } d.loan = null; } // por si acaba en tu equipo o libre por otra vía
   if (B.tunnelRent) v += tunnelRentInc(M);
-  if (B.partner && teamById(B.partner)) { const f = (B.partnerFee || partnerFee(M)) / Math.max(1, ss.n); v += f; ss.budgets[B.partner] = (ss.budgets[B.partner] ?? 0) - f; }
+  if (B.partner && teamById(B.partner)) { const f = (B.partnerFee ?? partnerFee(M)) / Math.max(1, ss.n); v += f; ss.budgets[B.partner] = (ss.budgets[B.partner] ?? 0) - f; relAdd(B.partner, 0.4); }
+  bizInit(); for (const [pid, fee] of Object.entries(B.parts || {})) { if (!teamById(pid)) continue; const f = fee / Math.max(1, ss.n); v += f; ss.budgets[pid] = (ss.budgets[pid] ?? 0) - f; relAdd(pid, 0.5); } // v1.38: clientes de piezas
+  try { const E = engAll(); for (const [tid, e] of Object.entries(E.team)) if (e.sup === 'own_' + M) relAdd(tid, 0.5); } catch (e) {}
+  for (const d of loanees()) relAdd(d.team, 0.3);
   v += merchInc(M);
   if (B.title) v += B.title.perRace;
   const DS = ss.dSpons || {};
@@ -17247,17 +17496,20 @@ function bizRace(id, rec, news) {
   for (const l of B.loans) if (l.left > 0) { v -= l.per; l.left--; }
   B.loans = B.loans.filter((l) => l.left > 0);
   try { sellOnCheck(news); } catch (e) {}
+  try { youthMarketRace(news); } catch (e) {}
   return Math.round(v * 100) / 100;
 }
 function bizOffSeason(news) {
   const ss = S.champ.season, M = ss.manager; if (!M) return; const B = biz();
   for (const d of loanees()) { const O = ownB(); if (O && O.pct >= 50 && d.team === O.id) { d.loan.year = ss.year + 1; continue; } loanBack(d, news); } // (v1.36: en tu equipo B se quedan)
   try { ownOffSeason(news); } catch (e) { console.warn('equipo B', e); }
+  try { aiAcadOffSeason(news); } catch (e) { console.warn('canteras', e); }
   capSeasonEnd(news);
   if (B.title && B.title.until <= ss.year) titleEnd(news);
   // el socio técnico: su coche se acerca algo al tuyo en fiabilidad y neumáticos (caja de cambios y suspensión)
   const p = B.partner && teamById(B.partner), me = teamById(M);
   if (p && me) { for (const k of ['fiabilidad', 'neumaticos']) if ((me.car[k] || 0) > (p.car[k] || 0)) p.car[k] = Math.round(p.car[k] + 0.3 * (me.car[k] - p.car[k])); news.push(`🤝 ${p.name} sigue con tus piezas: su coche se acerca al tuyo en fiabilidad y neumáticos`); }
+  for (const pid of Object.keys(B.parts || {})) { const q = teamById(pid); if (q && me) for (const k of ['fiabilidad', 'neumaticos']) if ((me.car[k] || 0) > (q.car[k] || 0)) q.car[k] = Math.round(q.car[k] + 0.15 * (me.car[k] - q.car[k])); }
   // prima por título
   try { const ch = standings().drivers[0], d = ch && drvById(ch.id); if (d && d.team === M && d.titleBonus) { ss.budgets[M] = (ss.budgets[M] ?? 0) - d.titleBonus; d.moral = clampN((d.moral ?? 70) + 10, 10, 100); news.push(`🏆 Pagas a ${d.name} su prima por el título: ${money(d.titleBonus)}`); } } catch (e) {}
   try { sellOnCheck(news); } catch (e) {}
@@ -17299,16 +17551,98 @@ function ownHTML(tm, b) {
       <div class="of-act">${pct < 100 ? `<button class="btn ghost" data-ownbuy="${t.id}" ${cost > b ? 'disabled' : ''}>Comprar un 25 % · ${money(cost)}</button>` : ''}${pct ? `<button class="btn ghost" data-ownsell="1">Vender un 25 % · ${money(Math.round(cost * 0.9 * 10) / 10)}</button>` : ''}</div></div>
     ${pct >= 100 ? `<h3>↔ Intercambiar pilotos</h3><div class="note">El que baja al equipo B se lleva un disgusto; el que sube, una alegría. Siguen con sus contratos.</div><div class="of-act">${mine.map((a) => theirs.map((c) => `<button class="btn ghost" data-ownswap="${a.id}|${c.id}">${esc(a.short)} ⇄ ${esc(c.short)}</button>`).join('')).join('')}</div>` : ''}`;
 }
+// ---- v1.38 · Relaciones con los otros equipos, equipo B negociado y clientes (motor y piezas) ----
+// La relación (0-100) sube si les vendes motor o piezas, les cedes pilotos o les vendes pilotos; baja si les quitas pilotos o rompes acuerdos
+const REAL_B = { racingbulls: 'redbull', haas: 'ferrari', williams: 'mercedes' }; // equipos B de verdad (parrilla real)
+function bizInit() {
+  const B = biz(), ss = S.champ.season, M = ss && ss.manager; if (!ss) return B; B.rel = B.rel || {}; B.parts = B.parts || {}; B.cool = B.cool || {};
+  if (!B.pairsInit && M) { B.pairsInit = true; B.aiB = {};
+    for (const [c, p] of Object.entries(REAL_B)) if (teamById(c) && teamById(p) && raceTeams().some((t) => t.id === c)) {
+      if (p === M) { B.partner = c; B.partnerFee = partnerFee(M); B.rel[c] = 85; if (M === 'redbull') B.own = { id: c, pct: 100 }; } // si llevas al «padre», el B ya es tuyo
+      else B.aiB[c] = p; } }
+  B.aiB = B.aiB || {}; return B;
+}
+const relOf = (id) => { const B = bizInit(); return Math.round(B.rel[id] ?? 35); };
+function relAdd(id, x) { const B = bizInit(); if (!id || id === (S.champ.season || {}).manager) return; B.rel[id] = clampN((B.rel[id] ?? 35) + x, 0, 100); }
+const relTxt = (r) => (r >= 75 ? '💚 muy buena' : r >= 55 ? '🙂 buena' : r >= 35 ? '😐 normal' : r >= 20 ? '🙁 fría' : '😠 mala');
+const bTaken = (id) => { const B = bizInit(); return B.aiB[id] ? `es el equipo B de ${(teamById(B.aiB[id]) || {}).name}` : Object.values(B.aiB).includes(id) ? 'ya tiene su equipo B' : ''; };
+const carOf = (t) => (t ? carAvgOf(t) : 75);
+function bChance(t, o) {
+  const M = S.champ.season.manager, me = teamById(M), gap = carOf(me) - carOf(t); if (gap < -0.5) return 0.03;
+  const p = 0.12 + (relOf(t.id) - 35) / 80 + clampN(gap * 0.05, -0.2, 0.3) + ({ normal: 0, half: 0.12, free: 0.25 }[o.fee] || 0) + (o.cash || 0) * 0.015;
+  return clampN(p, 0.03, 0.95);
+}
+const bFeeOf = (o) => Math.round(partnerFee(S.champ.season.manager) * ({ normal: 1, half: 0.5, free: 0 }[o.fee] ?? 1) * 10) / 10;
+const doneRaces = () => S.champ.races.filter((r) => !r.suelta && !r.sprint).length;
+function showBNeg(t) {
+  const ss = S.champ.season, B = bizInit(), o = (showBNeg.o = showBNeg.o && showBNeg.o.id === t.id ? showBNeg.o : { id: t.id, fee: 'normal', cash: 0 }), p = bChance(t, o), b = ss.budgets[ss.manager] ?? 0, cool = (B.cool[t.id] || 0) > doneRaces();
+  modal(`<div class="pw-top"><button class="back" id="bnBack" title="Volver">‹</button><h1>Equipo B: ${esc(t.name)}</h1></div><div class="pw-body ng">
+    <div class="note">Les propones ser tu equipo B: les vendes caja de cambios y suspensión, aceptan siempre a tus canteranos y, más adelante, les puedes ir comprando el equipo. Aceptan según vuestra relación (${relTxt(relOf(t.id))}, ${relOf(t.id)}/100), si tu coche es mejor que el suyo (no quieren piezas peores) y lo que les ofrezcas. Si dicen que no, la relación baja un poco y hay que esperar unas carreras.</div>
+    <div class="ng-row"><span>Precio de las piezas</span><div class="pw-chips">${[['normal', 'Normal'], ['half', 'A mitad'], ['free', 'Gratis']].map(([k, n]) => `<button class="pw-chip ${o.fee === k ? 'on' : ''}" data-bnf="${k}">${n} · ${money(bFeeOf(Object.assign({}, o, { fee: k })))}/temp.</button>`).join('')}</div></div>
+    <div class="ng-row"><span>Dinero para que firmen</span><div class="pw-chips">${[0, 5, 10, 20].map((x) => `<button class="pw-chip ${o.cash === x ? 'on' : ''}" data-bnc="${x}" ${x > b ? 'disabled' : ''}>${x ? money(x) : 'Nada'}</button>`).join('')}</div></div>
+    <div class="ng-pct" style="font-size:15px;margin:10px 0">Probabilidad de que acepten: <b>${Math.round(p * 100)} %</b></div>
+    <div class="of-act"><button class="btn" id="bnGo" ${cool ? 'disabled' : ''}>${cool ? 'Esperan unas carreras para volver a hablar' : 'Proponer'}</button></div></div>`);
+  $('#mbox').classList.add('pw-screen');
+  $('#bnBack').onclick = () => { S.ofTab = 'negocio'; showOffice(); };
+  $$('#mbox [data-bnf]').forEach((x) => (x.onclick = () => { o.fee = x.dataset.bnf; showBNeg(t); }));
+  $$('#mbox [data-bnc]').forEach((x) => (x.onclick = () => { o.cash = +x.dataset.bnc; showBNeg(t); }));
+  $('#bnGo').onclick = async () => {
+    const M = ss.manager; if (o.cash > (ss.budgets[M] ?? 0)) return;
+    if (Math.random() < p) { ss.budgets[M] -= o.cash; ss.budgets[t.id] = (ss.budgets[t.id] ?? 0) + o.cash; B.partner = t.id; B.partnerFee = bFeeOf(o); delete B.parts[t.id]; relAdd(t.id, 10); showBNeg.o = null;
+      flash(`🤝 ${t.name.toUpperCase()} SERÁ TU EQUIPO B`, 1800); }
+    else { relAdd(t.id, -4); B.cool[t.id] = doneRaces() + 3; flash(`❌ ${t.name.toUpperCase()} DICE QUE NO`, 1500); }
+    await saveAll(); S.ofTab = 'negocio'; showOffice();
+  };
+}
+// clientes: piezas (caja de cambios y suspensión) y tu motor. Al equipo B siempre le interesa; a los demás, según relación y lo que ganan
+const PARTS_MAX = 2;
+function partsChance(t, fee) { const M = S.champ.season.manager, me = teamById(M), q = (x) => ((x.car.fiabilidad || 75) + (x.car.neumaticos || 75)) / 2, gap = q(me) - q(t); if (gap < 0) return 0.03; return clampN(0.1 + (relOf(t.id) - 35) / 80 + gap * 0.04 - (fee - 5) * 0.06, 0.03, 0.95); }
+function engChance(t, fee) {
+  const B = bizInit(), E = engAll(), M = S.champ.season.manager, mine = E.own[M], e = E.team[t.id]; if (!mine || !e || e.works || e.sup === 'propio') return 0;
+  if (B.partner === t.id) return 1; const cur = engVals(t.id); return clampN(0.1 + (relOf(t.id) - 35) / 80 + (mine.pow - cur.pow) * 0.05 + ((e.fee || 12) - fee) * 0.04, 0.03, 0.95);
+}
+function clientsHTML(tm, b) {
+  const B = bizInit(), E = engAll(), M = tm.id, ownE = E && E.own[M] && E.team[M] && E.team[M].sup === 'propio', key = 'own_' + M, ny = S.champ.season.year + 1;
+  const rows = raceTeams().filter((t) => t.id !== M).map((t) => {
+    const e = E && E.team[t.id], tags = [B.partner === t.id ? '🤝 tu equipo B' : '', B.parts[t.id] ? `📦 tus piezas (${money(B.parts[t.id])}/temp.)` : '', e && e.sup === key ? '🔩 tu motor' : '', e && e.next && e.next.sup === key ? `🔩 tu motor desde ${ny}` : '', bTaken(t.id)].filter(Boolean);
+    const canE = ownE && e && !e.works && e.sup !== 'propio' && e.sup !== key && !(e.next && e.next.sup === key), canP = B.partner !== t.id && !B.parts[t.id] && Object.keys(B.parts).length < PARTS_MAX;
+    return `<div class="of-card"><b>${esc(t.name)}</b> <small class="muted">relación ${relTxt(relOf(t.id))} (${relOf(t.id)})</small><div class="muted" style="font-size:12px;margin:3px 0 6px">${tags.join(' · ') || 'Sin acuerdos'}</div>
+      <div class="of-act">${canE ? `<button class="btn ghost" data-cleng="${t.id}">🔩 Ofrecer tu motor</button>` : ''}${canP ? `<button class="btn ghost" data-clpart="${t.id}">📦 Ofrecer piezas</button>` : ''}${B.parts[t.id] ? `<button class="btn ghost" data-clpartx="${t.id}">Dejar de venderles piezas</button>` : ''}</div></div>`;
+  });
+  return `<h3>📦 Clientes: motor y piezas</h3><div class="note">Tú eliges a quién vendes. Piezas (caja de cambios y suspensión): pagan cada temporada y su coche se acerca algo al tuyo en fiabilidad y neumáticos (máx. ${PARTS_MAX} clientes además del equipo B). ${ownE ? 'Tu motor: lo llevarán desde la temporada que viene, dos años (tu equipo B siempre dice que sí).' : 'Para vender motor necesitas uno propio (Coche → Motor).'} Venderles cosas mejora la relación.</div><div class="of-list">${rows.join('')}</div>`;
+}
+function showClientDeal(t, kind) {
+  const ss = S.champ.season, B = bizInit(), E = engAll(), M = ss.manager, fees = kind === 'eng' ? [8, 11, 14, 17] : [4, 6, 8];
+  const o = (showClientDeal.o = showClientDeal.o && showClientDeal.o.id === t.id && showClientDeal.o.kind === kind ? showClientDeal.o : { id: t.id, kind, fee: fees[1] });
+  const p = kind === 'eng' ? engChance(t, o.fee) : partsChance(t, o.fee), cool = (B.cool['c' + t.id] || 0) > doneRaces(), e = E && E.team[t.id];
+  modal(`<div class="pw-top"><button class="back" id="cdBack" title="Volver">‹</button><h1>${kind === 'eng' ? '🔩 Tu motor' : '📦 Piezas'} para ${esc(t.name)}</h1></div><div class="pw-body ng">
+    <div class="note">${kind === 'eng' ? `Ahora llevan ${esc(engName(e))} (potencia ${engVals(t.id).pow}, ${money(e && e.fee || 0)}/temporada). Tu motor: potencia ${E.own[M].pow}. Les interesa si es mejor o más barato, y según la relación.` : 'Caja de cambios y suspensión: les interesa si las tuyas son mejores que las suyas (fiabilidad y neumáticos) y según la relación.'}</div>
+    <div class="ng-row"><span>Precio por temporada</span><div class="pw-chips">${fees.map((f) => `<button class="pw-chip ${o.fee === f ? 'on' : ''}" data-cdf="${f}">${money(f)}</button>`).join('')}</div></div>
+    <div class="ng-pct" style="font-size:15px;margin:10px 0">Probabilidad de que acepten: <b>${Math.round(p * 100)} %</b></div>
+    <div class="of-act"><button class="btn" id="cdGo" ${cool ? 'disabled' : ''}>${cool ? 'Esperan unas carreras para volver a hablar' : 'Ofrecer'}</button></div></div>`);
+  $('#mbox').classList.add('pw-screen');
+  $('#cdBack').onclick = () => { S.ofTab = 'negocio'; showOffice(); };
+  $$('#mbox [data-cdf]').forEach((x) => (x.onclick = () => { o.fee = +x.dataset.cdf; showClientDeal(t, kind); }));
+  $('#cdGo').onclick = async () => {
+    if (Math.random() < p) {
+      if (kind === 'eng') { ownSupSync(); E.team[t.id].next = { sup: 'own_' + M, fee: o.fee, until: ss.year + 2 }; flash(`🔩 ${t.name.toUpperCase()} LLEVARÁ TU MOTOR DESDE ${ss.year + 1}`, 1800); }
+      else { B.parts[t.id] = o.fee; flash(`📦 ${t.name.toUpperCase()} COMPRA TUS PIEZAS`, 1600); }
+      relAdd(t.id, 5); showClientDeal.o = null;
+    } else { relAdd(t.id, -3); B.cool['c' + t.id] = doneRaces() + 2; flash(`❌ ${t.name.toUpperCase()} DICE QUE NO`, 1400); }
+    await saveAll(); S.ofTab = 'negocio'; showOffice();
+  };
+}
 function bizHTML(tm, b) {
   const ss = S.champ.season, B = biz(), M = tm.id, tl = facLvl(M, 'tunel'), pc = partnerCands(tm), p = B.partner && teamById(B.partner), debt = loanDebt();
   return `<div class="note">Otras formas de ganar dinero (o de conseguirlo ya). Todo se cobra o se paga carrera a carrera.</div>
     <h3>🛍 Merchandising</h3><div class="of-card"><div class="muted" style="font-size:13px">Gorras, camisetas y réplicas: según lo bien que vais y lo famosos que son tus pilotos (campeones, victorias, 💼 mediáticos). Ahora: <b>${money(merchInc(M))}</b> por carrera.</div></div>
     <h3>🌬 Alquilar el túnel de viento</h3><div class="of-card"><div class="muted" style="font-size:13px">Vendes horas de tu túnel (nivel ${tl}) a otros equipos: <b>${money(tunnelRentInc(M))}</b> por carrera, pero tus mejoras cuestan un 8 % más (tenéis menos horas).</div>
       <div class="of-act"><button class="btn ghost ${B.tunnelRent ? 'on' : ''}" data-bzrent="1">${B.tunnelRent ? '✓ Alquilado · dejar de alquilar' : 'Alquilar'}</button></div></div>
-    <h3>🤝 Socio técnico (equipo B)</h3><div class="of-card"><div class="muted" style="font-size:13px">Le vendes caja de cambios y suspensión a un equipo con peor coche que el tuyo (como Ferrari a Haas). Te paga ${money(partnerFee(M))} por temporada; cada invierno su coche se acerca al tuyo en fiabilidad y neumáticos, y siempre acepta a tus canteranos cedidos. Solo uno a la vez.</div>
-      ${p ? `<div style="margin:6px 0"><b>Socio: ${esc(p.name)}</b> · ${money(B.partnerFee || partnerFee(M))}/temporada</div><div class="of-act">${ownB() ? '<span class="muted">Es tu equipo B: no puedes romper el acuerdo mientras tengas acciones</span>' : '<button class="btn ghost" data-bzpart="">Romper el acuerdo</button>'}</div>`
-        : `<div class="of-act">${pc.map((x) => `<button class="btn ghost" data-bzpart="${x.t.id}" ${x.ok ? '' : 'disabled'} title="${x.ok ? '' : 'Tiene mejor coche: no le interesa'}">${esc(x.t.name)}</button>`).join('')}</div>`}</div>
+    <h3>🤝 Equipo B</h3><div class="of-card"><div class="muted" style="font-size:13px">Un equipo con peor coche que el tuyo al que vendes caja de cambios y suspensión (como Racing Bulls con Red Bull, Haas con Ferrari o Williams con Mercedes). Te paga ${money(partnerFee(M))} por temporada (o menos, si lo negocias así), cada invierno su coche se acerca al tuyo en fiabilidad y neumáticos y siempre acepta a tus canteranos. Hay que negociarlo: depende de vuestra relación.</div>
+      ${p ? `<div style="margin:6px 0"><b>Tu equipo B: ${esc(p.name)}</b> · ${money(B.partnerFee ?? partnerFee(M))}/temporada · relación ${relTxt(relOf(p.id))}</div><div class="of-act">${ownB() ? '<span class="muted">No puedes romper el acuerdo mientras tengas acciones</span>' : '<button class="btn ghost" data-bzpart="">Romper el acuerdo</button>'}</div>`
+        : `<div class="of-list" style="margin-top:6px">${pc.map((x) => { const tk = bTaken(x.t.id); return `<div class="of-card"><b>${esc(x.t.name)}</b> <small class="muted">relación ${relTxt(relOf(x.t.id))} (${relOf(x.t.id)})</small><div class="of-act">${tk ? `<span class="muted">${tk}</span>` : !x.ok ? '<span class="muted">Tiene mejor coche: no le interesan tus piezas</span>' : `<button class="btn ghost" data-bzneg="${x.t.id}">Negociar</button>`}</div></div>`; }).join('')}</div>`}</div>
     ${ownHTML(tm, b)}
+    ${clientsHTML(tm, b)}
     <h3>🏦 Préstamos</h3><div class="of-card"><div class="muted" style="font-size:13px">Dinero ya, para jugártela con el coche. Devuelves un ${Math.round(LOAN_INT * 100)} % más en dos temporadas, carrera a carrera. Máximo ${money(LOAN_MAX)} de deuda.${debt ? ` Debes <b>${money(debt)}</b> (${money(B.loans.reduce((a, l) => a + l.per, 0))} por carrera).` : ''}</div>
       <div class="of-act">${[10, 25, 50].map((a) => `<button class="btn ghost" data-bzloan="${a}" ${debt + a * (1 + LOAN_INT) > LOAN_MAX ? 'disabled' : ''}>Pedir ${money(a)}</button>`).join('')}${debt ? `<button class="btn ghost" data-bzpay="1" ${debt * 0.97 > b ? 'disabled' : ''}>Devolverlo todo · ${money(Math.round(debt * 0.97 * 10) / 10)}</button>` : ''}</div></div>
     <div class="note">💰 Los pilotos de pago (los que llevan «Trae X/carrera») ya existían: aparecen en el mercado y pagan ellos.</div>`;
@@ -17617,6 +17951,41 @@ function makeYouth(like) {
   try { d.pot = Math.min(99, d.pot + Math.round(1.5 * facLvl(S.champ.season.manager, 'jr'))); } catch (e) {}
   d.jr = { cat: 'F4', pts: 0, res: [], sl: [] }; d.youth = true;
   return d;
+}
+// ---- v1.38 · jóvenes aparte (menores de 18) y mercado entre canteras ----
+const isYoung = (d) => (d.age || 18) < 18;
+const youthMax = () => 3 + Math.ceil(0.6 * facLvl((S.champ.season || {}).manager, 'jr'));
+const acadFull = (d) => (isYoung(d) ? acad().filter(isYoung).length >= youthMax() : acad().filter((q) => !isYoung(q)).length >= acadMax());
+function youthValue(d) { const ov = DATA.overall(d.stats); return Math.round((0.4 + Math.max(0, (d.pot || 80) - 75) * 0.12 + Math.max(0, ov - 55) * 0.05) * (d.regenOf ? 1.3 : 1) * 10) / 10; }
+function aiAcad() { const ss = S.champ.season; if (!ss) return {}; ss.aiAcad = ss.aiAcad || {}; for (const t of raceTeams()) if (t.id !== ss.manager && !ss.aiAcad[t.id]) ss.aiAcad[t.id] = [makeYouth(), makeYouth()]; return ss.aiAcad; }
+function aiAcadOffSeason(news) {
+  const ss = S.champ.season, AA = aiAcad();
+  for (const [tid, L] of Object.entries(AA)) {
+    for (const y of L) { y.age++; for (let k = 0; k < 4; k++) { if (DATA.overall(y.stats) >= (y.pot || 85)) break; const st = rpick(Object.keys(y.stats).filter((q) => typeof y.stats[q] === 'number')); y.stats[st] = Math.min(99, y.stats[st] + 2); } if (DATA.syncStats) DATA.syncStats(y); }
+    const up = L.filter((y) => y.age >= 18); for (const y of up) { y.youth = false; if ((y.pot || 0) >= 86) y.freeAgent = true; ss.pool.push(y); }
+    AA[tid] = L.filter((y) => y.age < 18); while (AA[tid].length < 2) AA[tid].push(makeYouth());
+  }
+}
+function youthBuyChance(d, tid, mult) { return clampN(0.2 + (mult - 1.2) * 0.6 + (relOf(tid) - 35) / 100, 0.03, 0.95); }
+function youthOffers() { const ss = S.champ.season; ss.yOffers = ss.yOffers || []; return ss.yOffers; }
+function youthMarketRace(news) { // tras cada carrera: a tus jóvenes en venta les pueden llegar ofertas de otras canteras
+  const ss = S.champ.season, M = ss.manager; if (!M) return;
+  ss.yOffers = youthOffers().filter((o) => o.until > doneRaces() && acad().some((d) => d.id === o.driver));
+  for (const d of acad().filter((q) => q.forSale && isYoung(q))) {
+    if (ss.yOffers.some((o) => o.driver === d.id) || Math.random() > 0.4) continue;
+    const t = rpick(raceTeams().filter((q) => q.id !== M)); if (!t) continue;
+    const amt = Math.round(youthValue(d) * (0.9 + Math.random() * 0.6) * 10) / 10;
+    ss.yOffers.push({ driver: d.id, team: t.id, amount: amt, until: doneRaces() + 3 }); news.push(`📨 La cantera de ${t.name} ofrece ${money(amt)} por ${d.name}`);
+  }
+}
+function youthHTML(tm, b, drvCard) {
+  const ss = S.champ.season, Y = acad().filter(isYoung), cands = youthList().slice().sort((a, c) => (c.pot || 0) - (a.pot || 0)), AA = aiAcad(), offs = youthOffers();
+  const info = (d) => `<div class="muted" style="font-size:12px;margin:2px 0 4px">🌱 ${d.age} años · ${(d.jr && d.jr.cat) || 'F4'} · potencial ${d.pot}${d.regenOf ? ` · recuerda a ${esc(d.regenOf)}` : ''} · vale ~${money(youthValue(d))}</div>`;
+  return `<div class="note">Chavales de 14 a 17 años en F4 y F3: baratos y con mucho margen, pero no pueden correr en la F1 hasta los 18 (entonces pasan a «Cantera»). Hasta ${youthMax()} (más con el equipo júnior propio). Puedes comprar a los de otras canteras o vender a los tuyos.</div>
+    <h3>Tus jóvenes (${Y.length}/${youthMax()})</h3>${Y.length ? `<div class="of-list">${Y.map((d) => { const of = offs.filter((o) => o.driver === d.id); return drvCard(d, `${info(d)}${of.map((o) => `<div class="of-card offer" style="margin:4px 0"><b>📨 ${esc((teamById(o.team) || {}).name || '')}: ${money(o.amount)}</b><div class="of-act"><button class="btn ghost" data-yoacc="${d.id}|${o.team}">Aceptar</button><button class="btn ghost" data-yorej="${d.id}|${o.team}">No</button></div></div>`).join('')}<div class="of-act"><button class="btn ghost ${d.forSale ? 'on' : ''}" data-yosale="${d.id}">${d.forSale ? '✓ En venta (llegan ofertas tras las carreras)' : '💰 Poner en venta'}</button><button class="btn ghost" data-acrel="${d.id}">Dejar ir</button></div>`); }).join('')}</div>` : '<div class="muted">No tienes ninguno.</div>'}
+    <h3>Jóvenes libres</h3><div class="of-list">${cands.map((d) => drvCard(d, `${info(d)}<div class="of-act"><button class="btn ghost" data-acsign="${d.id}" ${acadFull(d) || acadFee(d) > b ? 'disabled' : ''}>Fichar · ${money(acadFee(d))}</button></div>`)).join('') || '<div class="muted">Ninguno ahora mismo.</div>'}</div>
+    <h3>En otras canteras</h3><div class="note">Se los puedes comprar: cuanto más ofrezcas y mejor os llevéis, más fácil que digan que sí.</div>
+    <div class="of-list">${Object.entries(AA).flatMap(([tid, L]) => L.map((d) => drvCard(d, `<div class="muted" style="font-size:12px">Cantera de ${esc((teamById(tid) || {}).name || '')} · relación ${relOf(tid)}</div>${info(d)}<div class="of-act">${[1.2, 1.6, 2.2].map((m) => { const p = Math.round(youthValue(d) * m * 10) / 10; return `<button class="btn ghost" data-yobuy="${tid}|${d.id}|${m}" ${p > b || acadFull(d) ? 'disabled' : ''}>${money(p)} · ${Math.round(youthBuyChance(d, tid, m) * 100)} %</button>`; }).join('')}</div>`))).join('')}</div>`;
 }
 function youthList() { const ss = S.champ.season; if (!ss) return []; if (!ss.youth) ss.youth = Array.from({ length: 3 }, () => makeYouth()); return ss.youth; }
 // ---------------- v1.23 · Categorías menores: la cantera corre en F3 y F2 (por detrás), suma puntos de superlicencia y progresa ----------------
@@ -18528,31 +18897,37 @@ const STAFF = {
 };
 // v1.35: leyendas del paddock (de ahora y de siempre). Son mejores que cualquiera del mercado y cada una tiene su sello
 const LEG_STAFF = [
-  { role: 'tecnico', name: 'Adrian Newey', nat: 'GB', lvl: 99, perk: { dev: 0.15 }, txt: 'genio de la aerodinámica: cada mejora rinde más' },
-  { role: 'tecnico', name: 'Rory Byrne', nat: 'ZA', lvl: 96, perk: { dev: 0.1 }, txt: 'coches campeones, fiables y rápidos' },
-  { role: 'tecnico', name: 'Colin Chapman', nat: 'GB', lvl: 97, perk: { dev: 0.12 }, txt: 'el innovador: ideas que nadie más ve' },
-  { role: 'tecnico', name: 'Gordon Murray', nat: 'ZA', lvl: 95, perk: { dev: 0.08 }, txt: 'ingenio y coches ligeros' },
-  { role: 'tecnico', name: 'Mauro Forghieri', nat: 'IT', lvl: 94, perk: { dev: 0.08 }, txt: 'el alma técnica de la Ferrari clásica' },
-  { role: 'tecnico', name: 'Patrick Head', nat: 'GB', lvl: 93, perk: { dev: 0.06 }, txt: 'ingeniería sólida, sin florituras' },
+  { role: 'tecnico', name: 'Adrian Newey', unlock: 'newey', nat: 'GB', lvl: 99, perk: { dev: 0.15 }, txt: 'genio de la aerodinámica: cada mejora rinde más' },
+  { role: 'tecnico', name: 'Rory Byrne', unlock: 'm_title2', nat: 'ZA', lvl: 96, perk: { dev: 0.1 }, txt: 'coches campeones, fiables y rápidos' },
+  { role: 'tecnico', name: 'Colin Chapman', unlock: 'lotus', nat: 'GB', lvl: 97, perk: { dev: 0.12 }, txt: 'el innovador: ideas que nadie más ve' },
+  { role: 'tecnico', name: 'Gordon Murray', unlock: 'm_pole5', nat: 'ZA', lvl: 95, perk: { dev: 0.08 }, txt: 'ingenio y coches ligeros' },
+  { role: 'tecnico', name: 'Mauro Forghieri', unlock: 'm_double', nat: 'IT', lvl: 94, perk: { dev: 0.08 }, txt: 'el alma técnica de la Ferrari clásica' },
+  { role: 'tecnico', name: 'Patrick Head', unlock: 'm_pod25', nat: 'GB', lvl: 93, perk: { dev: 0.06 }, txt: 'ingeniería sólida, sin florituras' },
   { role: 'mecanicos', name: 'Jonathan Wheatley', nat: 'GB', lvl: 97, perk: {}, txt: 'paradas de récord, casi sin fallos' },
-  { role: 'mecanicos', name: 'Joan Villadelprat', nat: 'ES', lvl: 92, perk: {}, txt: 'organización de hierro en el garaje' },
-  { role: 'ingeniero', name: 'Gianpiero Lambiase', nat: 'GB', lvl: 96, perk: { youth: 0.2 }, txt: 'saca lo mejor del piloto por radio' },
-  { role: 'ingeniero', name: 'Peter Bonnington', nat: 'GB', lvl: 95, perk: { youth: 0.15 }, txt: 'reglajes finos y mucha calma' },
-  { role: 'ingeniero', name: 'Rob Smedley', nat: 'GB', lvl: 92, perk: { youth: 0.1 }, txt: 'el ingeniero que te motiva' },
-  { role: 'ojeador', name: 'Helmut Marko', nat: 'AT', lvl: 96, perk: { moral: -0.6 }, txt: 'descubre campeones, pero aprieta mucho a los pilotos' },
+  { role: 'mecanicos', name: 'Joan Villadelprat', unlock: 'm_silver', nat: 'ES', lvl: 92, perk: {}, txt: 'organización de hierro en el garaje' },
+  { role: 'ingeniero', name: 'Gianpiero Lambiase', unlock: 'verstappen', nat: 'GB', lvl: 96, perk: { youth: 0.2 }, txt: 'saca lo mejor del piloto por radio' },
+  { role: 'ingeniero', name: 'Peter Bonnington', unlock: 'hamilton', nat: 'GB', lvl: 95, perk: { youth: 0.15 }, txt: 'reglajes finos y mucha calma' },
+  { role: 'ingeniero', name: 'Rob Smedley', unlock: 'm_rain', nat: 'GB', lvl: 92, perk: { youth: 0.1 }, txt: 'el ingeniero que te motiva' },
+  { role: 'ojeador', name: 'Helmut Marko', unlock: 'm_back10', nat: 'AT', lvl: 96, perk: { moral: -0.6 }, txt: 'descubre campeones, pero aprieta mucho a los pilotos' },
   { role: 'ojeador', name: 'Gwen Lagrue', nat: 'FR', lvl: 91, perk: {}, txt: 'cantera paciente y bien cuidada' },
-  { role: 'director', name: 'Ross Brawn', nat: 'GB', lvl: 99, perk: { spons: 0.08, neg: 0.08, moral: 0.6 }, txt: 'estrategia y gestión: gana en todas partes' },
-  { role: 'director', name: 'Jean Todt', nat: 'FR', lvl: 97, perk: { neg: 0.1, moral: 0.5 }, txt: 'orden y disciplina para ganar títulos' },
-  { role: 'director', name: 'Enzo Ferrari', nat: 'IT', lvl: 96, perk: { spons: 0.12, moral: -0.3 }, txt: 'el mito atrae a todos, pero es duro con los pilotos' },
+  { role: 'director', name: 'Ross Brawn', unlock: 'brawn', nat: 'GB', lvl: 99, perk: { spons: 0.08, neg: 0.08, moral: 0.6 }, txt: 'estrategia y gestión: gana en todas partes' },
+  { role: 'director', name: 'Jean Todt', unlock: 'schumacher', nat: 'FR', lvl: 97, perk: { neg: 0.1, moral: 0.5 }, txt: 'orden y disciplina para ganar títulos' },
+  { role: 'director', name: 'Enzo Ferrari', unlock: 'm_monza', nat: 'IT', lvl: 96, perk: { spons: 0.12, moral: -0.3 }, txt: 'el mito atrae a todos, pero es duro con los pilotos' },
   { role: 'director', name: 'Toto Wolff', nat: 'AT', lvl: 96, perk: { spons: 0.12, neg: 0.05 }, txt: 'negocio y marketing de primera' },
   { role: 'director', name: 'Christian Horner', nat: 'GB', lvl: 95, perk: { neg: 0.08, spons: 0.06 }, txt: 'político del paddock: saca acuerdos' },
-  { role: 'director', name: 'Ron Dennis', nat: 'GB', lvl: 95, perk: { spons: 0.1 }, txt: 'perfeccionista: los patrocinadores le adoran' },
-  { role: 'director', name: 'Frank Williams', nat: 'GB', lvl: 94, perk: { neg: 0.12 }, txt: 'hace mucho con poco dinero' },
-  { role: 'director', name: 'Ken Tyrrell', nat: 'GB', lvl: 91, perk: { moral: 0.8 }, txt: 'el tío Ken: los pilotos le siguen a todas partes' },
+  { role: 'director', name: 'Ron Dennis', unlock: 'm_double3', nat: 'GB', lvl: 95, perk: { spons: 0.1 }, txt: 'perfeccionista: los patrocinadores le adoran' },
+  { role: 'director', name: 'Frank Williams', unlock: 'm_constr', nat: 'GB', lvl: 94, perk: { neg: 0.12 }, txt: 'hace mucho con poco dinero' },
+  { role: 'director', name: 'Ken Tyrrell', unlock: 'm_title1', nat: 'GB', lvl: 91, perk: { moral: 0.8 }, txt: 'el tío Ken: los pilotos le siguen a todas partes' },
   { role: 'director', name: 'Flavio Briatore', nat: 'IT', lvl: 90, perk: { spons: 0.14, moral: -0.4 }, txt: 'trae dinero y titulares, no siempre buen ambiente' },
-  { role: 'director', name: 'Eddie Jordan', nat: 'IE', lvl: 88, perk: { spons: 0.1, moral: 0.4 }, txt: 'buen ojo y mejor fiesta' },
+  { role: 'director', name: 'Eddie Jordan', unlock: 'alonso', nat: 'IE', lvl: 88, perk: { spons: 0.1, moral: 0.4 }, txt: 'buen ojo y mejor fiesta' },
   { role: 'director', name: 'Guenther Steiner', nat: 'IT', lvl: 86, perk: { spons: 0.08, neg: 0.04 }, txt: 'mediático y directo' },
 ].map((x, i) => Object.assign(x, { id: 'lst' + i, legend: true, age: 50 }));
+// v1.38: jefes de equipo reales (parrilla de 2026) y antiguos que siguen en activo (en el mercado mientras nadie los fiche)
+const REAL_TP = { mclaren: ['Andrea Stella', 'IT', 89], redbull: ['Laurent Mekies', 'FR', 84], ferrari: ['Frédéric Vasseur', 'FR', 86], williams: ['James Vowles', 'GB', 85], racingbulls: ['Alan Permane', 'GB', 80], aston: ['Adrian Newey', 'GB', 88], haas: ['Ayao Komatsu', 'JP', 81], audi: ['Mattia Binotto', 'IT', 83], cadillac: ['Graeme Lowdon', 'GB', 77], mercedes: 'Toto Wolff', alpine: 'Flavio Briatore' };
+const REAL_STAFF_LEG = { aston: { tecnico: 'Adrian Newey' }, redbull: { ingeniero: 'Gianpiero Lambiase' }, mercedes: { ingeniero: 'Peter Bonnington' } }; // trabajan ahí de verdad
+const FORMER_TP = [['Otmar Szafnauer', 'US', 79], ['Andreas Seidl', 'DE', 83], ['Mike Krack', 'LU', 76], ['Oliver Oakes', 'GB', 73], ['Cyril Abiteboul', 'FR', 75], ['Jonathan Wheatley', 'GB', 84]];
+const staffTakenNames = () => new Set(DATA.TEAMS.flatMap((t) => Object.values(t.staff || {}).map((q) => q && q.name)));
+const legCopy = (name) => { const L = LEG_STAFF.find((q) => q.name === name); return L ? JSON.parse(JSON.stringify(L)) : null; };
 const staffPerk = (tm, key) => (tm && tm.staff ? Object.values(tm.staff).reduce((a, s) => a + ((s && s.perk && s.perk[key]) || 0), 0) : 0);
 const legStaffFee = (s) => Math.round(staffFee(s) * 1.8 * 10) / 10;
 const STAFF_K = Object.keys(STAFF);
@@ -18570,11 +18945,20 @@ function ensureStaff() {
   ts.forEach((tm, i) => {
     tm.staff = tm.staff || {};
     for (const k of STAFF_K) if (!tm.staff[k]) tm.staff[k] = makeStaff(k, (tm.own ? 58 : 84 - (i * 26) / Math.max(1, ts.length - 1)) + (Math.random() - 0.5) * 10);
+    // v1.38: en la parrilla real, cada equipo con su jefe de equipo de verdad (y Newey, Lambiase… donde trabajan)
+    const R = REAL_TP[tm.id]; if (R && !tm.tpSet) { tm.tpSet = true;
+      const taken = staffTakenNames();
+      if (typeof R === 'string') { const L = legCopy(R); if (L && !taken.has(R)) tm.staff.director = L; }
+      else if (!taken.has(R[0])) tm.staff.director = Object.assign(makeStaff('director', R[2]), { name: R[0], nat: R[1], age: 45 + Math.floor(Math.random() * 15), real: true });
+      for (const [role, nm] of Object.entries(REAL_STAFF_LEG[tm.id] || {})) { const L = legCopy(nm); if (L && !staffTakenNames().has(nm)) tm.staff[role] = L; } }
   });
 }
 function staffMarket() {
   const ss = S.champ.season; if (!ss) return [];
   if (!ss.staffMkt || !ss.staffMkt.length) ss.staffMkt = STAFF_K.flatMap((k) => [makeStaff(k, 60 + Math.random() * 30), makeStaff(k, 55 + Math.random() * 25)]);
+  const taken = staffTakenNames(); // v1.38: los antiguos jefes de equipo que siguen en activo, en el mercado mientras nadie los tenga
+  ss.staffMkt = ss.staffMkt.filter((q) => !(q.former && taken.has(q.name)));
+  for (const [nm, nat, lvl] of FORMER_TP) if (!taken.has(nm) && !ss.staffMkt.some((q) => q.name === nm)) ss.staffMkt.push(Object.assign(makeStaff('director', lvl), { name: nm, nat, age: 50 + Math.floor(Math.random() * 10), former: true }));
   return ss.staffMkt;
 }
 function staffHire(tm, i) {
@@ -18586,11 +18970,11 @@ function staffHire(tm, i) {
   return 'ok';
 }
 function legStaffHTML(tm, b) {
-  const taken = new Set(DATA.TEAMS.flatMap((t) => Object.values(t.staff || {}).map((s) => s && s.id)));
-  const L = LEG_STAFF.filter((s) => !taken.has(s.id));
+  const taken = staffTakenNames(), L = LEG_STAFF.filter((s) => !taken.has(s.name)), lockN = L.filter((s) => s.unlock && !legOn(s.unlock)).length;
   const jefes = DATA.LEGEND_JEFES.filter((j) => legOn(j.unlock) && !DATA.TEAMS.some((t) => t.jefe && t.jefe.id === j.id));
   return `<h3>⭐ Leyendas del paddock</h3><div class="note">Los mejores de la historia en cada puesto, cada uno con su sello. Cuestan más (fichaje y sueldo) y no se jubilan.</div>
-    <div class="of-list">${L.map((s) => `<div class="of-card lg"><div class="of-dh"><b>${STAFF[s.role].ic} ${esc(s.name)}</b><span class="of-ov">${s.lvl}</span></div><div class="muted" style="font-size:12px;margin:2px 0 6px">${STAFF[s.role].name} · ${DATA.flagOf(s.nat)} · ${esc(s.txt)} · sueldo ${money(staffSalary(s))}/carrera</div><div class="of-act"><button class="btn ghost" data-lstaff="${s.id}" ${legStaffFee(s) > b ? 'disabled' : ''}>Fichar · ${money(legStaffFee(s))}</button></div></div>`).join('')}</div>
+    ${lockN ? `<div class="note">🔒 ${lockN} están retirados: vuelven por ti si consigues su logro.</div>` : ''}
+    <div class="of-list">${L.map((s) => { const lk = s.unlock && !legOn(s.unlock); return `<div class="of-card lg"${lk ? ' style="opacity:.6"' : ''}><div class="of-dh"><b>${STAFF[s.role].ic} ${esc(s.name)}</b><span class="of-ov">${s.lvl}</span></div><div class="muted" style="font-size:12px;margin:2px 0 6px">${STAFF[s.role].name} · ${DATA.flagOf(s.nat)} · ${esc(s.txt)} · sueldo ${money(staffSalary(s))}/carrera</div><div class="of-act">${lk ? `<span class="muted">🔒 Logro: ${esc(DATA.UNLOCKS[s.unlock] || s.unlock)}</span>` : `<button class="btn ghost" data-lstaff="${s.id}" ${legStaffFee(s) > b ? 'disabled' : ''}>Fichar · ${money(legStaffFee(s))}</button>`}</div></div>`; }).join('')}</div>
     ${jefes.length ? `<h3>🎧 Estrategas legendarios</h3><div class="of-list">${jefes.map((j) => `<div class="of-card lg"><div class="of-ch"><span class="fl">🎧</span><div>${jefeBadge(j)}<small>${esc(j.perfil)} · sueldo ${money(jefeSalary(j))}/carrera</small></div><span class="of-ov">${DATA.stratOverall(j)}</span></div>${jefeBars(j)}<div class="of-act"><button class="btn ghost" data-ljefe="${j.id}" ${legJefeFee(j) > b ? 'disabled' : ''}>Fichar · ${money(legJefeFee(j))}</button></div></div>`).join('')}</div>` : ''}`;
 }
 function staffHTML(tm, b) {
@@ -18928,7 +19312,7 @@ function runOffSeason() {
     const p = d.legend || d.me || d.vacant ? 0 : d.age >= 36 ? 0.35 + 0.2 * (d.age - 36) : ov < 64 && d.age >= 29 ? 0.3 : 0;
     if (Math.random() < p) { news.push(`👋 ${d.name} se retira a los ${d.age} años`); d.team = null; d.retired = true;
       const F = S.champ.fama && S.champ.fama.drivers, e = F && F[famaKey(d)];
-      if (ov >= 80 || (e && (e.titles || 0) >= 1) || (e && (e.wins || 0) >= 5)) { const y = makeYouth(d); (ss.youth = youthList()).push(y); news.push(`🌱 Ha aparecido un chaval de ${y.age} años que recuerda a ${d.name}: ${y.name} (${DATA.flagOf(y.nat)}). Está en la cantera, en «Fichar jóvenes»`); }
+      if (ov >= 80 || (e && (e.titles || 0) >= 1) || (e && (e.wins || 0) >= 5)) { const y = makeYouth(d); (ss.youth = youthList()).push(y); news.push(`🌱 Ha aparecido un chaval de ${y.age} años que recuerda a ${d.name}: ${y.name} (${DATA.flagOf(y.nat)}). Lo tienes en Pilotos → 🌱 Jóvenes`); }
     }
   }
   // los jóvenes que nadie ficha también crecen; los mayores de 17 pasan al mercado normal y llegan otros nuevos (v1.35)
@@ -19011,7 +19395,7 @@ function runOffSeason() {
   }
   if (newRegs) { const a1 = DATA.TEAMS.reduce((a, t) => a + carAvgOf(t), 0) / Math.max(1, DATA.TEAMS.length), sp = DATA.TEAMS.map(carAvgOf).sort((x, y) => y - x);
     news.push(`📉 Coches nuevos: de media pierden ${Math.max(0, Math.round(carAvg0 - a1))} puntos y la parrilla se aprieta (del mejor al peor, ${Math.round(sp[0] - sp[sp.length - 1])} puntos)`); }
-  try { engOffSeason(news, RK === 'total'); } catch (e) { console.warn('motores', e); } // v1.26 (v1.32: con reglamento completo, motores nuevos)
+  try { engOffSeason(news, RK === 'total'); } catch (e) { console.warn('motores ' + (e && e.stack)); } // v1.26 (v1.32: con reglamento completo, motores nuevos)
   if (newRegs) { const ny = regsYearAfter(ss.year + 1); S.champ.regs = { v: 132, year: ny, kind: ((ny - 2026) / 4) % 2 === 1 ? 'aero' : 'total' }; }
   // la cantera: los jóvenes cumplen años y mejoran
   for (const d of acad()) evolve(d);
@@ -19182,8 +19566,9 @@ function showOffice() {
   const offers = (ss.offers || []).filter((o) => myOfferDrv(o.driver, tm.id));
   // v1.23: cuatro apartados (antes ocho pestañas sueltas) y dentro, sus pestañas
   const groups = [
-    ['coche', '🔧 Coche', [['coche', 'Desarrollo'], ['motor', '🔩 Motor'], ['fac', '🏭 Instalaciones']]],
-    ['pil', '🏎 Pilotos', [['pilotos', 'Tus pilotos'], ['mercado', `🔁 Mercado${offers.length ? ' · 📨' : ''}`], ['rivales', `🎯 Otros equipos${(ss.pre || []).length ? ' · ✍' : ''}`], ['cantera', `🧑‍🎓 Cantera (${acad().length})`], ['leyendas', `⭐ Leyendas (${nLegOn()})`]]],
+    ['coche', '🔧 Coche', [['coche', 'Desarrollo'], ['motor', '🔩 Motor']]],
+    ['sede', '🏢 Sede', [['fac', '🏢 Instalaciones']]], // v1.38: aparte, con la sede en 3D
+    ['pil', '🏎 Pilotos', [['pilotos', 'Tus pilotos'], ['mercado', `🔁 Mercado${offers.length ? ' · 📨' : ''}`], ['rivales', `🎯 Otros equipos${(ss.pre || []).length ? ' · ✍' : ''}`], ['cantera', `🧑‍🎓 Cantera (${acad().filter((q) => !isYoung(q)).length})`], ['jovenes', `🌱 Jóvenes (${acad().filter(isYoung).length})${youthOffers().length ? ' · 📨' : ''}`], ['leyendas', `⭐ Leyendas (${nLegOn()})`]]],
     ['eq', '👥 Equipo', [['personal', 'Personal'], ['muro', '🎧 Muro']]],
     ['din', `💶 Dinero${ss.sponsor ? '' : ' ⚠'}`, [['patro', `💼 Patrocinio${ss.sponsor ? '' : ' ⚠'}`], ['negocio', '🤝 Negocios']]],
   ];
@@ -19226,7 +19611,8 @@ function showOffice() {
   }
   else if (tab === 'personal') sec = staffHTML(tm, b);
   else if (tab === 'negocio') sec = bizHTML(tm, b); // v1.36
-  else if (tab === 'fac') { sec = facHTML(tm, b); pendDrop('fac'); }
+  else if (tab === 'jovenes') sec = youthHTML(tm, b, drvCard); // v1.38
+  else if (tab === 'fac') { sec = `<div class="campus-wrap"><canvas id="campus"></canvas><div class="campus-tip">Arrastra para girar · dos dedos para acercar · toca un edificio</div></div><div id="campusInfo">${campusInfoHTML(tm, b, CAMPUS.sel || 'hq')}</div><h3>Todas las instalaciones</h3>` + facHTML(tm, b); pendDrop('fac'); } // v1.38: tu sede en 3D
   else if (tab === 'patro') {
     sec = ss.sponsor ? `<div class="of-card offer"><b>💼 ${esc(ss.sponsor.name)}</b><div class="muted" style="font-size:13px;margin-top:4px">${sponsorTxt(ss.sponsor)}</div></div><div class="note">El patrocinador se elige al empezar cada temporada; las ofertas son mejores cuanto mejor es tu equipo.</div>`
       : `<div class="note">Elige patrocinador para esta temporada. Cuanto mejor es tu equipo, mejores ofertas. (Nombres reales, solo como texto.)</div><div class="of-list">${sponsorOffers().map((o, i) => `<div class="of-card"><b>💼 ${esc(o.name)}</b><div class="muted" style="font-size:13px;margin:4px 0 8px">${sponsorTxt(o)}</div><div class="of-act"><button class="btn ghost" data-spons="${i}">Firmar con ${esc(o.name)}</button></div></div>`).join('')}</div>`;
@@ -19243,14 +19629,14 @@ function showOffice() {
   }
   else if (tab === 'cantera') {
     // v1.23: la cantera corre en F3 o F2 (por detrás), suma superlicencia (hacen falta 40 para subir a la F1) y uno puede ser tu reserva
-    const A = acad(), cands = acadCandidates();
+    const A = acad().filter((q) => !isYoung(q)), cands = acadCandidates().filter((q) => !isYoung(q)); // (v1.38: los menores de 18, en «🌱 Jóvenes»)
     const jrTxt = (d) => { const j = jrOf(d), rk = jrRank(j), sl = slOf(d); return `<div class="of-cm">🏎 <b>${j.cat}</b>${j.res.length ? ` · ${j.res.length} carreras · ${j.pts} pts · ~${rk}.º del campeonato · últimas: ${j.res.slice(-5).map((p) => p + '.º').join(', ')}` : ' · aún no ha corrido'} · superlicencia <b style="color:${sl >= SL_NEED ? 'var(--go)' : 'var(--gold)'}">${sl}/${SL_NEED}</b>${ss.reserve === d.id ? ' · 🦺 <b>tu reserva</b>' : ''}</div>`; };
     sec = `<div class="note">Jóvenes que fichas barato (hasta ${acadMax()}). Corren en F3 o F2 cada fin de semana (no se ven, solo los resultados): ya saben conducir, pero sus stats son peores y van progresando, más si ganan o ruedan en los libres. Para subir a la F1 necesitan ${SL_NEED} puntos de superlicencia (se ganan acabando arriba en F2 o F3). Uno puede ser tu piloto reserva: si uno de los tuyos se pone enfermo o le sancionan una carrera, corre él.</div>
       ${A.length ? `<div class="of-list">${A.map((d) => drvCard(d, `${jrTxt(d)}<div class="of-bar ac-pot"><i style="width:${Math.round((DATA.overall(d.stats) / Math.max(1, d.pot || 90)) * 100)}%"></i></div><div class="of-act"><button class="btn ghost ${ss.fp1 === d.id ? 'on' : ''}" data-acfp="${d.id}">${ss.fp1 === d.id ? '✓ Rueda en los libres' : 'Rodar en los libres'}</button><button class="btn ghost ${ss.reserve === d.id ? 'on' : ''}" data-acres="${d.id}" title="Corre si uno de los tuyos no puede (con la superlicencia)">${ss.reserve === d.id ? '✓ Reserva' : '🦺 Hacer reserva'}</button>${d.benched || slOf(d) >= SL_NEED ? mine.map((m) => `<button class="btn ghost" data-acbench="${d.id}" data-out="${m.id}" title="${esc(m.name)} pasa a reserva (sigue en el equipo)">Subir · ${esc(m.short)} a reserva</button><button class="btn ghost" data-acup="${d.id}" data-out="${m.id}" title="${esc(m.name)} queda libre">Subir · despedir a ${esc(m.short)}</button>`).join('') : `<span class="muted">Le faltan ${SL_NEED - slOf(d)} puntos de superlicencia para la F1</span>`}${sellableRes(d) ? `<button class="btn ghost" data-sell="${d.id}">💰 Vender${d.forSale ? ' · 📢' : ''}</button>` : ''}${slOf(d) >= SL_NEED && (d.age || 18) >= 18 ? `<button class="btn ghost" data-acloan="${d.id}" title="Corre en la F1 con otro equipo: progresa más y te pagan una pequeña cuota">🔄 Ceder a la F1</button>` : ''}<button class="btn ghost" data-acrel="${d.id}">Dejar ir</button></div>`)).join('')}</div>` : '<div class="muted">Tu cantera está vacía.</div>'}
       ${loanees().length ? `<h3>🔄 Cedidos</h3><div class="note">Corren en la F1 con otro equipo: progresan casi como si rodaran en los libres cada carrera y te pagan ${money(LOAN_FEE)} por carrera. Vuelven a tu cantera al acabar la temporada, o antes si los recuperas.</div><div class="of-list">${loanees().map((d) => drvCard(d, `<div class="muted" style="font-size:12px">En ${esc((teamById(d.team) || {}).name || '')} · potencial ${d.pot || '—'}</div><div class="of-act"><button class="btn ghost" data-acback="${d.id}">↩ Recuperar</button></div>`)).join('')}</div>` : ''}
       ${A.length && !A.some((d) => d.id === ss.reserve) ? '<div class="note">Sin reserva: si uno de los tuyos no puede correr, entra el mejor piloto libre.</div>' : ''}
       <h3>Jóvenes en el mercado</h3>
-      <div class="of-list">${cands.map((d) => drvCard(d, `${d.youth ? `<div class="muted" style="font-size:12px;margin:2px 0 4px">🌱 ${d.age} años · corre en ${(d.jr && d.jr.cat) || 'F4'} · no podrá correr en la F1 hasta los 18 · potencial ${d.pot}${d.regenOf ? ` · recuerda a ${esc(d.regenOf)}` : ''}</div>` : ''}<div class="of-act"><button class="btn ghost" data-acsign="${d.id}" ${A.length >= acadMax() || acadFee(d) > b ? 'disabled' : ''}>A la cantera · ${money(acadFee(d))}</button></div>`)).join('') || '<div class="muted">No hay jóvenes libres ahora mismo.</div>'}</div>`;
+      <div class="of-list">${cands.map((d) => drvCard(d, `${d.youth ? `<div class="muted" style="font-size:12px;margin:2px 0 4px">🌱 ${d.age} años · corre en ${(d.jr && d.jr.cat) || 'F4'} · no podrá correr en la F1 hasta los 18 · potencial ${d.pot}${d.regenOf ? ` · recuerda a ${esc(d.regenOf)}` : ''}</div>` : ''}<div class="of-act"><button class="btn ghost" data-acsign="${d.id}" ${acadFull(d) || acadFee(d) > b ? 'disabled' : ''}>A la cantera · ${money(acadFee(d))}</button></div>`)).join('') || '<div class="muted">No hay jóvenes libres ahora mismo.</div>'}</div>`;
   }
   else if (tab === 'pilotos') sec = `<div class="note">Puedes cambiar de piloto en cualquier momento: fichar a uno nuevo en «🔁 Mercado» (el que sale pasa al mercado), venderlo a otro equipo, renegociar su contrato o pasarlo a reserva (sigue cobrando y sube tu reserva).</div><div class="of-list">${mine.map((d) => d.vacant ? `<div class="of-card"><div class="of-ch"><span class="fl">🪑</span><div><b>Asiento libre</b><small>sin piloto no puedes correr la próxima carrera</small></div></div><div class="of-act"><button class="btn" data-oftab="mercado">🔁 Fichar en el mercado</button><button class="btn ghost" data-oftab="leyendas">⭐ Leyendas</button></div></div>` : drvCard(d, `<div class="of-act">${d.legend && legById(d.id) ? `<button class="btn ghost" data-legback="${d.id}" title="Vuelve a la lista de leyendas y recuperas parte de lo que pagaste">↩ Devolver a las leyendas · +${money(legRefund(d))}</button>` : `<button class="btn ghost" data-cut="${d.id}" ${buyoutOf(d) > b ? 'disabled' : ''} title="Pagas parte de lo que le queda de contrato y se va">✂ Rescindir · ${money(buyoutOf(d))}</button>${d.teamOpt && (d.contract ?? 1) <= 1 ? `<button class="btn ghost" data-optx="${d.id}" title="Un año más con el mismo sueldo">📎 Ejercer la opción · +1 año</button>` : ''}`}${(d.contract ?? 1) <= 1 ? `<button class="btn ghost" data-renew="${d.id}" ${renewCost(d) > b ? 'disabled' : ''}>✍ Renovar</button>` : `<button class="btn ghost" data-reneg="${d.id}">✍ Renegociar</button>`}<button class="btn ghost" data-sell="${d.id}">💰 Ofrecer a otros equipos</button>${(() => { const R = acad().find((q) => q.id === ss.reserve); return R && (R.benched || slOf(R) >= SL_NEED) ? `<button class="btn ghost" data-bench="${d.id}" title="Sigue en el equipo, cobrando, y corre si hace falta">🦺 A reserva · sube ${esc(R.short || R.name)}</button>` : ''; })()}<button class="btn ghost" data-oftab="mercado">🔁 Sustituirlo</button></div>`)).join('')}</div>
     <h3>El resto de la parrilla</h3><div class="note">Para comparar: media, nota en carrera y stats de cada uno (toca «📊 Stats»).</div>
@@ -19284,9 +19670,10 @@ function showOffice() {
   if (prevBody !== null) $('#mbox .pw-body').scrollTop = prevBody;
   $('#ofOk').onclick = $('#ofGo').onclick = () => showPreRace();
   $$('#mbox [data-oftab]').forEach((x) => (x.onclick = () => { S.ofTab = x.dataset.oftab; showOffice(); }));
+  if (tab === 'fac') { campusWire = (t2) => { $$('#campusInfo [data-oftab]').forEach((x) => (x.onclick = () => { S.ofTab = x.dataset.oftab; showOffice(); })); $$('#campusInfo [data-fac]').forEach((x) => (x.onclick = () => { const q = $(`#mbox .of-list [data-fac="${x.dataset.fac}"]`); if (q) q.click(); })); }; campusWire(tm); requestAnimationFrame(() => campusMount(tm)); }
   officeLegendsWire(tm, showOffice);
   $$('#mbox [data-lstaff]').forEach((x) => (x.onclick = async () => {
-    const s0 = LEG_STAFF.find((q) => q.id === x.dataset.lstaff); if (!s0) return; const fee = legStaffFee(s0); if (fee > (ss.budgets[tm.id] ?? 0)) return;
+    const s0 = LEG_STAFF.find((q) => q.id === x.dataset.lstaff); if (!s0 || (s0.unlock && !legOn(s0.unlock)) || staffTakenNames().has(s0.name)) return; const fee = legStaffFee(s0); if (fee > (ss.budgets[tm.id] ?? 0)) return;
     ss.budgets[tm.id] -= fee; const old = tm.staff[s0.role]; tm.staff[s0.role] = JSON.parse(JSON.stringify(s0));
     if (old && !old.legend) staffMarket().push(old);
     flash(`⭐ ${s0.name.toUpperCase()} FICHADO`, 1500); await saveAll(); saveRoster(); showOffice();
@@ -19305,7 +19692,7 @@ function showOffice() {
     else { ss.offers = ss.offers.filter((q) => q !== o); const d = drvById(id); if (d) d.moral = clampN((d.moral ?? 70) - 4, 15, 100); }
     await saveRoster(); await saveAll(); afterTeamsChange(); showOffice();
   }));
-  $$('#mbox [data-acsign]').forEach((x) => (x.onclick = async () => { const d = ss.pool.find((q) => q.id === x.dataset.acsign) || youthList().find((q) => q.id === x.dataset.acsign); if (d) ss.youth = youthList().filter((q) => q !== d); if (!d || acad().length >= acadMax() || acadFee(d) > ss.budgets[tm.id]) return; ss.budgets[tm.id] -= acadFee(d); ss.pool = ss.pool.filter((q) => q !== d); d.team = null; acad().push(d); flash(`${d.name.toUpperCase()} A LA CANTERA`, 1200); await saveAll(); showOffice(); }));
+  $$('#mbox [data-acsign]').forEach((x) => (x.onclick = async () => { const d = ss.pool.find((q) => q.id === x.dataset.acsign) || youthList().find((q) => q.id === x.dataset.acsign); if (!d || acadFull(d) || acadFee(d) > ss.budgets[tm.id]) return; ss.youth = youthList().filter((q) => q !== d); ss.budgets[tm.id] -= acadFee(d); ss.pool = ss.pool.filter((q) => q !== d); d.team = null; acad().push(d); flash(`${d.name.toUpperCase()} A LA CANTERA`, 1200); await saveAll(); showOffice(); }));
   $$('#mbox [data-acres]').forEach((x) => (x.onclick = async () => { ss.reserve = ss.reserve === x.dataset.acres ? null : x.dataset.acres; await saveAll(); showOffice(); }));
   $$('#mbox [data-fac]').forEach((x) => (x.onclick = async () => { const f = facAll()[tm.id], k = x.dataset.fac, l = f[k] || 0, c = FAC_COST[l + 1]; if (f.build || !c || c > ss.budgets[tm.id]) return; ss.budgets[tm.id] -= c; f.build = { k, left: FAC_BUILD }; flash(`🏗 OBRA EN MARCHA: ${FAC[k].name.toUpperCase()} NIVEL ${l + 1} EN ${FAC_BUILD} CARRERAS`, 1600); await saveAll(); showOffice(); }));
   $$('#mbox [data-acfp]').forEach((x) => (x.onclick = async () => { ss.fp1 = ss.fp1 === x.dataset.acfp ? null : x.dataset.acfp; await saveAll(); showOffice(); }));
@@ -19316,8 +19703,22 @@ function showOffice() {
   $$('#mbox [data-ownbuy]').forEach((x) => (x.onclick = async () => { const t = teamById(x.dataset.ownbuy), c = shareCost(t), B = biz(); if (!t || c > (ss.budgets[tm.id] ?? 0)) return; ss.budgets[tm.id] -= c; ss.budgets[t.id] = (ss.budgets[t.id] ?? 0) + c * 0.5; B.own = B.own && B.own.id === t.id ? B.own : { id: t.id, pct: 0 }; B.own.pct = Math.min(100, B.own.pct + 25); flash(`🏢 ${B.own.pct} % DE ${t.name.toUpperCase()}`, 1500); await re36(); }));
   $$('#mbox [data-ownsell]').forEach((x) => (x.onclick = async () => { const B = biz(), O = ownB(); if (!O) return; const t = teamById(O.id), v = Math.round(shareCost(t) * 0.9 * 10) / 10; if (!confirm(`¿Vender un 25 % de ${t.name} por ${money(v)}?`)) return; ss.budgets[tm.id] = (ss.budgets[tm.id] ?? 0) + v; O.pct -= 25; if (O.pct <= 0) B.own = null; await re36(); }));
   $$('#mbox [data-ownswap]').forEach((x) => (x.onclick = async () => { const [a, c] = x.dataset.ownswap.split('|'); const A0 = drvById(a), C0 = drvById(c); if (!A0 || !C0 || !confirm(`¿${A0.name} al equipo B y ${C0.name} a tu equipo?`)) return; if (ownSwap(a, c)) { flash(`⇄ ${C0.short} SUBE · ${A0.short} BAJA`, 1600); afterTeamsChange(); } await re36(); }));
+  $$('#mbox [data-yosale]').forEach((x) => (x.onclick = async () => { const d = acad().find((q) => q.id === x.dataset.yosale); if (!d) return; d.forSale = !d.forSale; await re36(); }));
+  $$('#mbox [data-yorej]').forEach((x) => (x.onclick = async () => { const [did, tid] = x.dataset.yorej.split('|'); ss.yOffers = youthOffers().filter((o) => !(o.driver === did && o.team === tid)); await re36(); }));
+  $$('#mbox [data-yoacc]').forEach((x) => (x.onclick = async () => { const [did, tid] = x.dataset.yoacc.split('|'), o = youthOffers().find((q) => q.driver === did && q.team === tid), d = acad().find((q) => q.id === did); if (!o || !d) return;
+    ss.academy = acad().filter((q) => q !== d); d.forSale = false; if (ss.reserve === d.id) ss.reserve = null; if (ss.fp1 === d.id) ss.fp1 = null; (aiAcad()[tid] = aiAcad()[tid] || []).push(d); ss.budgets[tm.id] = (ss.budgets[tm.id] ?? 0) + o.amount; ss.budgets[tid] = (ss.budgets[tid] ?? 0) - o.amount; ss.yOffers = youthOffers().filter((q) => q.driver !== did); relAdd(tid, 4);
+    flash(`💰 ${d.name.toUpperCase()} VENDIDO · +${money(o.amount)}`, 1500); await re36(); }));
+  $$('#mbox [data-yobuy]').forEach((x) => (x.onclick = async () => { const [tid, did, m] = x.dataset.yobuy.split('|'), L = aiAcad()[tid] || [], d = L.find((q) => q.id === did); if (!d || acadFull(d)) return; const p = Math.round(youthValue(d) * +m * 10) / 10; if (p > (ss.budgets[tm.id] ?? 0)) return;
+    const B = bizInit(); if ((B.cool['y' + did] || 0) > doneRaces()) { flash('Esperan unas carreras para volver a hablar', 1300); return; }
+    if (Math.random() < youthBuyChance(d, tid, +m)) { aiAcad()[tid] = L.filter((q) => q !== d); ss.budgets[tm.id] -= p; ss.budgets[tid] = (ss.budgets[tid] ?? 0) + p; d.team = null; acad().push(d); relAdd(tid, -2); flash(`🌱 ${d.name.toUpperCase()} FICHADO · ${money(p)}`, 1500); }
+    else { B.cool['y' + did] = doneRaces() + 2; relAdd(tid, -2); flash(`❌ ${(teamById(tid) || {}).name.toUpperCase()} NO LO VENDE`, 1400); }
+    await re36(); }));
   $$('#mbox [data-bzrent]').forEach((x) => (x.onclick = async () => { const B = biz(); B.tunnelRent = !B.tunnelRent; await re36(); }));
-  $$('#mbox [data-bzpart]').forEach((x) => (x.onclick = async () => { const B = biz(), id = x.dataset.bzpart; if (!id) { if (!confirm('¿Romper el acuerdo con tu socio técnico?')) return; B.partner = null; B.partnerFee = 0; } else { B.partner = id; B.partnerFee = partnerFee(tm.id); flash(`🤝 ${teamById(id).name.toUpperCase()} LLEVARÁ TUS PIEZAS`, 1500); } await re36(); }));
+  $$('#mbox [data-bzpart]').forEach((x) => (x.onclick = async () => { const B = biz(); if (!confirm('¿Romper el acuerdo con tu equipo B? La relación empeora.')) return; relAdd(B.partner, -15); B.partner = null; B.partnerFee = 0; await re36(); }));
+  $$('#mbox [data-bzneg]').forEach((x) => (x.onclick = () => showBNeg(teamById(x.dataset.bzneg))));
+  $$('#mbox [data-cleng]').forEach((x) => (x.onclick = () => showClientDeal(teamById(x.dataset.cleng), 'eng')));
+  $$('#mbox [data-clpart]').forEach((x) => (x.onclick = () => showClientDeal(teamById(x.dataset.clpart), 'parts')));
+  $$('#mbox [data-clpartx]').forEach((x) => (x.onclick = async () => { const B = bizInit(); if (!confirm('¿Dejar de venderles piezas? La relación empeora.')) return; delete B.parts[x.dataset.clpartx]; relAdd(x.dataset.clpartx, -8); await re36(); }));
   $$('#mbox [data-bzloan]').forEach((x) => (x.onclick = async () => { const a = +x.dataset.bzloan, B = biz(), n = 2 * Math.max(1, ss.n); if (loanDebt() + a * (1 + LOAN_INT) > LOAN_MAX) return; B.loans.push({ amt: a, per: Math.round((a * (1 + LOAN_INT) / n) * 100) / 100, left: n }); ss.budgets[tm.id] = (ss.budgets[tm.id] ?? 0) + a; flash(`🏦 +${money(a)}`, 1200); await re36(); }));
   $$('#mbox [data-bzpay]').forEach((x) => (x.onclick = async () => { const B = biz(), c = Math.round(loanDebt() * 0.97 * 10) / 10; if (c > (ss.budgets[tm.id] ?? 0)) return; ss.budgets[tm.id] -= c; B.loans = []; flash('🏦 DEUDA PAGADA', 1200); await re36(); }));
   $$('#mbox [data-overcap]').forEach((x) => (x.onclick = async () => { if (!ss.overCap && !confirm('Podrás gastar hasta un 25 % más este año. Al acabar la temporada, la FIA te multará (2 M€ + la mitad de lo que te pases) y el año siguiente tendrás menos límite (1,5 veces lo que te pasaste). ¿Seguro?')) return; ss.overCap = !ss.overCap; await re36(); }));
@@ -19412,7 +19813,7 @@ function showOffice() {
     showNegotiate(d0, 'sign', { fee: cl, feeTxt: `cláusula a ${src0 ? src0.name : 'su equipo'}`, outs: mine.map((m) => ({ id: m.id, name: m.name })), info: `Pagas su cláusula (${money(cl)}) a ${src0 ? esc(src0.name) : 'su equipo'}, que cubre el hueco con tu piloto o con el mejor libre.`, done: (yrs, outId) => {
       const d = d0, src = teamById(d.team), out = DATA.DRIVERS.find((m) => m.id === outId && m.team === tm.id);
       if (!src || !out || !DATA.DRIVERS.includes(d)) return null;
-      ss.budgets[src.id] = (ss.budgets[src.id] ?? 0) + cl;
+      ss.budgets[src.id] = (ss.budgets[src.id] ?? 0) + cl; try { relAdd(src.id, buybackOk(d) ? -4 : -15); } catch (e) {} // v1.38: quitarles un piloto enfría la relación
       const kIn = DATA.DRIVERS.indexOf(d), kOut = DATA.DRIVERS.indexOf(out);
       // el equipo que lo pierde se queda con tu piloto o con el mejor libre (el que sea mejor)
       const free = ss.pool.filter((q) => !q.legend).sort((a, c) => DATA.overall(c.stats) - DATA.overall(a.stats))[0];
