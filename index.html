@@ -1464,7 +1464,7 @@ body.focus #flash{font-size:15px!important;top:calc(56px + var(--sat,0px))!impor
 <body>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.38 · FASE 38</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.39 · FASE 39</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -3722,6 +3722,9 @@ class Race {
         // v1.25: «Atacar» y «Defender» también hacen más agresivo al piloto en la pelea (antes solo le hacían intentarlo siempre):
         // atacando se abre antes, se cruza más y aprieta; defendiendo tapa el interior y cierra la puerta más a menudo
         if (dec && atkOn) { dec.squeeze = Math.min(0.9, (dec.squeeze ?? 0.3) + 0.1); dec.wide = Math.min(0.9, (dec.wide ?? 0.3) + 0.08); dec.cross = Math.max(dec.cross ?? 0, 0.65); dec.risk = Math.min(1, (dec.risk ?? 0.5) + 0.06); }
+        // v1.39: «No pelear»: ni ataca ni defiende (salvo al que va mucho más lento delante, que se pasa solo) y no se cierra al que viene
+        // más rápido por detrás: va a su ritmo para no perder tiempo en peleas que no son las suyas (otro con gomas mucho mejores, por ejemplo)
+        if (dec && c.tactic === 'nopelea') { const easy = c.ahead && c.ahead.gap < 20 && (c.closeEMA || 0) > 1.2 && !c.ahead.car.pit; if (!easy) dec.attack = 0; dec.defend = 0; dec.squeeze = 0; dec.defLine = 0; dec.cross = 0; dec.risk = Math.min(dec.risk ?? 0.5, 0.3); }
         if (dec && c.tactic === 'defender') { dec.squeeze = Math.min(0.9, (dec.squeeze ?? 0.3) + 0.3); dec.defLine = Math.min(1, (dec.defLine ?? 0.5) + 0.25); dec.risk = Math.min(1, (dec.risk ?? 0.5) + 0.08); }
         // v1.21: lo aprendido en la escuela (etapa «Pelea»): en qué curvas atacar, por qué lado, si cruzarse y si tapar el interior
         if (dec && KN && ob.corner && !this.quali && (!c.tactic || c.tactic === 'libre' || c.tactic === 'atacar')) { // v1.36: atacando también usa lo aprendido (antes lo perdía y atacaba a ciegas)
@@ -3738,12 +3741,13 @@ class Race {
         c.boostWant = this.quali ? (c.qState === 'fly' ? 1 : 0) : this.o.flying ? 1 : c.batOrder === 'gasta' ? 1 : c.batOrder === 'guarda' ? 0
           : c.tactic === 'atacar' && c.ahead && c.ahead.gap < 45 && (c.closeEMA || 0) > -0.2 && (c.bat > 0.25 || c.ahead.gap < 15) ? 1 : // v1.36: solo si le está ganando y sin vaciarla del todo
            c.tactic === 'defender' && c.behind && c.behind.gap < 45 ? 1
+          : c.tactic === 'nopelea' ? 0
           : dec ? (dec.boost ?? 0) : 0;
         // v1.29: con «ataca» o «defiende» y nadie cerca, gasta la batería como yendo solo (antes la guardaba y perdía tiempo)
         const tacFree = (c.tactic === 'atacar' && !(c.ahead && c.ahead.gap < 45)) || // v1.36: sin nadie a tiro, la batería como yendo solo (cazar gastándola toda la dejaba vacía al llegar)
            (c.tactic === 'defender' && !(c.behind && c.behind.gap < 45));
         // v1.19: yendo solo y sin órdenes, gasta la batería donde ha aprendido que más rinde (escuela de pilotaje, etapa 3)
-        if (KN && !this.quali && !this.o.flying && !c.batOrder && (!c.tactic || c.tactic === 'libre' || tacFree) && c.mode === 'normal' && !(c.ahead && c.ahead.gap < 45) && !(c.behind && c.behind.gap < 45) && this.o.laps - c.lapsDone > 1) {
+        if (KN && !this.quali && !this.o.flying && !c.batOrder && (!c.tactic || c.tactic === 'libre' || tacFree || c.tactic === 'nopelea') && c.mode === 'normal' && ((!(c.ahead && c.ahead.gap < 45) && !(c.behind && c.behind.gap < 45)) || c.tactic === 'nopelea') && this.o.laps - c.lapsDone > 1) { // (v1.39: sin pelear, la batería siempre donde más rinde, como yendo solo)
           const dv = KN.dep[idx];
           if (dv > 0.1 && c.bat > 0.22 - 0.18 * dv) c.boostWant = 1; else if (dv < -0.1 || c.bat < 0.06) c.boostWant = 0;
         }
@@ -3814,11 +3818,11 @@ class Race {
               const cx = c.lastDec && c.lastDec.cross !== undefined ? c.lastDec.cross > 0.5 : p.aggr > 0.6 && p.atk > 0.6;
               // v1.24: cruzarse al otro lado solo con recta por delante (hace falta segundo y medio); en la frenada ya no
               if (cx && c.dLane * cr.side > 0 && dB > Math.max(70, c.v * 1.6)) { c.dLane = -c.dLane; c.crosses = (c.crosses || 0) + 1; }
-              else if (c.dLane * cr.side > 0) { c.mode = 'normal'; c.wT = 1; this.ev({ type: 'aborta', car: c.id, on: c.target }); }
+              else if (c.dLane * cr.side > 0) { c.mode = 'normal'; c.wT = 1; this.ev({ type: 'aborta', car: c.id, on: c.target, why: 'fuera' }); }
             }
             if (c.mode === 'attack' && ((inZone && toApex < zoneLen * 0.4 && dsw > P.carLen + 2.5) || dsw > 45 || dsw < -12)) {
               c.mode = 'normal'; c.wT = 1;
-              if (dsw > 0) this.ev({ type: 'aborta', car: c.id, on: c.target });
+              if (dsw > 0) this.ev({ type: 'aborta', car: c.id, on: c.target, why: inZone && toApex < zoneLen * 0.4 ? 'curva' : 'lejos' });
             }
           }
         }
@@ -3886,7 +3890,13 @@ class Race {
         if (!mate || gapM > P.carLen + 4) {
           if (mate) this.ev({ type: 'radio', car: c.id, txt: 'Hecho, he dejado pasar a ' + mate.drv.short });
           c.letPass = false; c.yieldMate = false; c.ySide = 0; if (c.mode === 'normal') c.wT = 1;
-        } else if (gapM > -90) { c.yieldMate = this.yieldTo(c, mate, idx); }
+        } else if (gapM > -90) {
+          // v1.39: no se aparta si viene otro pegado detrás del compañero (se colaría también): espera a tener hueco, como en la F1
+          // (si en 40 s no lo hay, lo hace igual)
+          const third = this.order[this.order.indexOf(mate) + 1], tGap = third && third !== c && !third.pit && !third.dnf ? mate.sTot - third.sTot : 999;
+          if (c.yieldMate !== true && tGap < 40 && t - (c.swapT || 0) < 40) { c.yieldMate = false; }
+          else c.yieldMate = this.yieldTo(c, mate, idx);
+        }
         else c.yieldMate = false;
       }
       // v1.13: orden del muro: dejar pasar al de detrás (sea quien sea); hecho una vez, se quita sola
@@ -4130,7 +4140,10 @@ class Race {
         else if (Math.abs(x.d - c.d) < 3.6) vAllow = Math.min(vAllow, brakeReach(Math.max(6, x.v), Math.max(0, dsw - 14), b * 0.8));
         else vAllow = Math.min(vAllow, Math.max(28, vAllow * 0.85));
       }
-      if (c.yieldMate) vAllow = Math.min(vAllow, Math.max(20, vAllow * (c.yieldMate === 'soft' ? 0.975 : 0.9)));
+      // v1.39: dejar pasar sin regalar tiempo: en cuanto lo tiene al lado deja de levantar (antes seguía frenado toda la recta)
+      if (c.yieldMate) { const yo = c.yFor !== undefined ? cars[c.yFor] : null, yg = yo ? yo.sTot - c.sTot : -99;
+        if (c.yieldMate === 'soft') { if (this.t - (c.swapT || 0) > 6) vAllow = Math.min(vAllow, Math.max(20, vAllow * 0.985)); } // (si el otro es más rápido llega solo; si no, se le espera un poco)
+        else if (yg < -P.carLen * 0.6) vAllow = Math.min(vAllow, Math.max(20, vAllow * 0.9)); }
       // quedarse a un segundo: no se pega al de delante (sin aire sucio), espera su momento con gomas y batería
       // v1.6.4: soltando gas, nunca frenando (antes frenaba de golpe y le pasaban los de detrás), y solo sin nadie encima
       c.hangHold = false;
@@ -8926,7 +8939,7 @@ function ordBarHTML() {
     const info = orInfo(r, c, ia);
     return `<div class="or-blk${c.id === S.sel ? ' sel' : ''}"><div class="or-row${hi ? ' hi' : ''}" data-car="${c.id}"><b data-orsel="1" title="Ver a este piloto" style="color:${readableOn(c.team.color)}">P${c.pos} ${esc(c.drv.short)}${c.prio ? '<sup class="p1b" title="Piloto 1">1</sup>' : ''}${fight}</b>${tyreRing(c, 'ht')}<small title="desgaste · vueltas que le quedan aprox.">${Math.round(Math.min(1, c.wear) * 100)}% · ~${life}v</small>
       <select data-os="pace" title="Ritmo: agresivo (más rápido, más errores) · sin riesgo (casi sin errores, un pelín más lento) · cuidar gomas (más lento, gasta un 28 % menos)">${opt('agresivo', pm, '🔥 Agresivo')}${opt('normal', pm, 'Normal')}${opt('conservador', pm, '🧊 Sin riesgo')}${opt('cuidar', pm, '🛞 Cuidar gomas')}${pm === 'atacar' ? opt('atacar', pm, '🔥 Atacar') : ''}</select>
-      <select data-os="tac" title="Táctica · Atacar: a por el de delante (batería si le gana y se lanza a los huecos). Para ir más rápido, el ritmo «agresivo»">${opt('libre', c.prio && tc === 'libre' ? 'x' : tc, 'Libre')}${r.cars.some((x) => x !== c && x.team.id === c.team.id && !x.dnf && !x.finished) ? opt('p1', c.prio && tc === 'libre' ? 'p1' : 'x', c.prio ? '1️⃣ Es el piloto 1' : '1️⃣ Hacerle piloto 1') : ''}${opt('atacar', tc, '⚔ Atacar')}${opt('defender', tc, '🛡 Defender')}${opt('guarda', tc, '🔋 Guardar')}${opt('gasta', tc, '⚡ Gastar')}${opt('pasar', tc, '↓ Dejar pasar')}</select>
+      <select data-os="tac" title="Táctica · Atacar: a por el de delante (batería si le gana y se lanza a los huecos). No pelear: ni ataca ni defiende, va a su ritmo y deja pasar sin resistirse al que viene más rápido (útil si el de delante o el de detrás lleva gomas mucho mejores). Para ir más rápido, el ritmo «agresivo»">${opt('libre', c.prio && tc === 'libre' ? 'x' : tc, 'Libre')}${r.cars.some((x) => x !== c && x.team.id === c.team.id && !x.dnf && !x.finished) ? opt('p1', c.prio && tc === 'libre' ? 'p1' : 'x', c.prio ? '1️⃣ Es el piloto 1' : '1️⃣ Hacerle piloto 1') : ''}${opt('atacar', tc, '⚔ Atacar')}${opt('defender', tc, '🛡 Defender')}${opt('nopelea', tc, '🕊 No pelear')}${opt('guarda', tc, '🔋 Guardar')}${opt('gasta', tc, '⚡ Gastar')}${opt('pasar', tc, '↓ Dejar pasar')}</select>
       <select data-os="box" title="Parada en boxes">${c.pit ? '<option>🅿 parando</option>' : `<option value="" ${pp ? '' : 'selected'}>${boxLbl}</option>${['S', 'M', 'H', 'I', 'W'].map((k) => opt(k, pp, '🅿 ' + SIM.COMPOUNDS[k].name + boxLife(r, c, k))).join('')}${plan && !pp ? '<option value="stop-1">⏪ Parar 1 vuelta antes</option><option value="stop+1">⏩ Parar 1 vuelta después</option>' : ''}${pp ? '<option value="x">✕ No parar</option>' : ''}`}</select></div>${info}${warn.length ? `<div class="or-warn" data-car="${c.id}">⚠ ${warn.join(' · ')}</div>` : ''}</div>`;
   }).join('') + rad + chalHTML(r, M);
 }
@@ -13315,6 +13328,10 @@ function renderHud() {
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.39', items: [
+    '🕊 Nueva táctica «No pelear»: ni ataca ni defiende y no se cierra al que viene más rápido; va a su ritmo y usa la batería donde más rinde. Para cuando el de delante o el de detrás lleva gomas mucho mejores y la pelea de verdad es otra',
+    '🤝 Dejar pasar al compañero, más limpio: espera a que no venga nadie pegado detrás del compañero (si no, se colaba también), apenas levanta mientras el otro llega y deja de frenar en cuanto lo tiene al lado',
+  ] },
   { v: '1.38', items: [
     '🏢 Nueva pestaña Sede: tus instalaciones en 3D (como el McLaren Technology Centre). Cada una es un edificio que aparece al construirla, crece al subir de nivel y se ve en obras: simulador, túnel de viento, fábrica, pista de karts del equipo júnior, fábrica de motores… Se gira, se acerca y al tocar un edificio sale su mejora',
     '👔 En la parrilla real, cada equipo con su jefe de equipo de 2026 (Stella, Wolff, Mekies, Vasseur, Vowles, Permane, Newey, Komatsu, Binotto, Briatore, Lowdon). Los antiguos que siguen en activo están en el mercado; en la parrilla inventada, jefes inventados',
@@ -19857,7 +19874,7 @@ function radioReply(c, kind) {
     hold: p.aggr > 0.8 ? 'Mmm… vale, no le ataco' : 'Entendido, mantenemos posiciones',
     free: 'Recibido, podemos luchar',
     'stop-1': 'Ok, paro una vuelta antes',
-    agresivo: 'Entendido, a tope: pianos y frenar tarde', conservador: 'Vale, sin riesgos', 'tac-atacar': 'Voy a por el de delante', 'tac-defender': 'Recibido, a defender la posición', 'tac-guarda': 'Guardo batería', 'tac-gasta': 'Gasto la batería', 'tac-libre': 'Ok, carrera normal', 'tac-pasar': 'Recibido, le dejo pasar',
+    agresivo: 'Entendido, a tope: pianos y frenar tarde', conservador: 'Vale, sin riesgos', 'tac-atacar': 'Voy a por el de delante', 'tac-defender': 'Recibido, a defender la posición', 'tac-nopelea': 'Vale, a lo mío: ni ataco ni defiendo, a no perder tiempo', 'tac-guarda': 'Guardo batería', 'tac-gasta': 'Gasto la batería', 'tac-libre': 'Ok, carrera normal', 'tac-pasar': 'Recibido, le dejo pasar',
     'stop+1': 'Vale, estiro una vuelta más',
   };
   S.race.ev({ type: 'radio', car: c.id, txt: R[kind] || 'Recibido' });
