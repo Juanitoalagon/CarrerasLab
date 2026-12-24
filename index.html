@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E1116">
+<meta name="theme-color" content="#0a0a0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1497,107 +1497,119 @@ main{display:block!important;position:relative}
 #view{position:absolute!important;inset:0;min-height:0!important;overflow:hidden}
 #hint{display:none}
 aside{display:none!important}
-body.tabla aside{display:flex!important;position:absolute;z-index:9;right:0;top:0;bottom:var(--barH,150px);width:min(420px,100%)!important;background:var(--ink);border:0;overflow:auto}
 #hud{display:block;position:absolute;inset:0;pointer-events:none;z-index:5;font-family:'Titillium Web',system-ui,sans-serif;color:#fff}
 #hud>*{pointer-events:auto}
 #hud button{font-family:inherit;color:#fff;border:0;border-radius:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* torre */
-#tower{--rh:19px;position:absolute;left:calc(8px + var(--sal));top:calc(8px + var(--sat) + var(--topx));width:148px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);padding-bottom:9px}
-#tower.q{width:168px}
-#hudTop{height:32px;background:var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 10px;cursor:pointer;white-space:nowrap}
-#hudTop b{font:900 20px/1 var(--num);border:0;padding:0;background:none}
-#hudTop span{font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px}
-#hudList div{display:flex;align-items:center;height:var(--rh);font-size:min(14px,calc(var(--rh) - 4px));line-height:1;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+/* torre (v1.44: un tercio más estrecha; el marco es el estado de la pista) */
+#tower{--rh:15px;--fr:var(--ink);position:absolute;left:calc(6px + var(--sal));top:calc(6px + var(--sat) + var(--topx));width:102px;background:var(--fr);padding:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+#tower::after{content:'';display:block;height:6px;background:var(--ink)}
+#tower.q{width:122px}
+#tower.sc,#tower.red,#tower.yel,#tower.last{padding:0 3px 3px}#tower.sc{--fr:#ffc21a;width:108px}#tower.red{--fr:var(--red);width:108px}#tower.yel{--fr:#ffc21a;padding:2px;width:106px}#tower.last{--fr:#fff;width:108px}
+#hudTop{height:23px;background:var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 5px 0 6px;cursor:pointer;white-space:nowrap}
+#hudTop b{font:900 14.5px/1 var(--num);border:0;padding:0;background:none;display:flex;align-items:center;gap:5px}#hudTop b.tx{font-size:12.5px}
+#hudTop b u{text-decoration:none;font-size:17px}
+#hudTop span{font-size:11px;font-weight:700;display:flex;align-items:center;gap:2px}
+#tower.sc #hudTop{background:#ffc21a;color:var(--ink)}#tower.sc #hudTop span,#tower.last #hudTop span{color:var(--ink)}#tower.last #hudTop{background:#fff;color:var(--ink)}
+#tower.vs #hudTop b u{animation:vsB 1s steps(2) infinite}@keyframes vsB{50%{opacity:.35}}
+#hudList div{display:flex;align-items:center;height:var(--rh);font-size:min(11.5px,calc(var(--rh) - 3px));line-height:1;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;background:var(--ink)}
 #hudList div:nth-child(even){background:#131318}
-#hudList b{width:25px;text-align:center;font:800 .95em/1 var(--num);flex:none}
-#hudList i{width:4px;height:70%;flex:none}
-#hudList .hn{flex:1;min-width:0;padding-left:6px;display:flex;align-items:center;gap:2px;white-space:nowrap}
-#hudList .hn u{width:6px;height:10px;transform:skewX(-14deg);flex:none}
+#hudList b{width:17px;text-align:center;font:800 .95em/1 var(--num);flex:none}
+#hudList i{width:3px;height:72%;flex:none}
+#hudList .hn{flex:1;min-width:0;padding-left:4px;display:flex;align-items:center;gap:1px;white-space:nowrap}
+#hudList .hn u{width:4px;height:8px;transform:skewX(-14deg);flex:none}
 #hudList .fp{background:#ffb020}#hudList .fh{background:#8d8e9b}#hudList .fh.x{background:#ff3b30}#hudList .ff{background:var(--purple)}
-#hudList s{position:relative;width:3px;height:62%;background:var(--off);margin-right:4px;flex:none;text-decoration:none}
-#hudList s u{position:absolute;left:0;right:0;bottom:0;background:#8fd6ff}
-#hudList s.on u{background:#fff}
-#hudList em{width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--ink) 0 2.4px,transparent 2.900px),conic-gradient(var(--c) var(--p),var(--off) 0)}
-#hudList .hg{width:41px;text-align:right;padding-right:7px;font-weight:600;font-size:.93em;flex:none}
-#tower.q #hudList .hg{width:66px}
+#hudList s{display:inline-block;width:22px;height:5px;background:var(--off);text-decoration:none;vertical-align:1px}
+#hudList s u{display:block;height:100%;background:#8fd6ff}#hudList s.on u{background:#fff}
+#hudList em{width:8px;height:8px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--ink) 0 1.500px,transparent 2px),conic-gradient(var(--c) var(--p),var(--off) 0)}
+#hudList .hg{width:30px;text-align:right;padding-right:5px;font-weight:600;font-size:.94em;flex:none}
+#tower.q #hudList .hg{width:52px}
 #hudList .mine{background:#fff!important;color:var(--ink)}
-#hudList .mine em{background:radial-gradient(circle,var(--ink) 0 5.600px,transparent 5.900px),#fff;background:radial-gradient(circle,var(--ink) 0 2.400px,transparent 2.900px),conic-gradient(var(--c) var(--p),#a9aab6 0);box-shadow:0 0 0 1.500px var(--ink)}
+#hudList .mine em{background:radial-gradient(circle,var(--ink) 0 1.500px,transparent 2px),conic-gradient(var(--c) var(--p),#a9aab6 0);box-shadow:0 0 0 1px var(--ink)}
 #hudList .mine s u{background:#1580c4}
 #hudList .cur:not(.mine){background:#3a3a46!important}
-#hudList .cur{box-shadow:inset 4px 0 0 var(--red)}
-#hudList .dnf{opacity:.45}
+#hudList .cur{box-shadow:inset 3px 0 0 var(--red)}
+#hudList .dnf>*{opacity:.45}#hudList .dnf em{display:none}
 #hudList .bad .hg{color:#ffb020}
-#hudList.min em,#hudList.min s,#hudList.min .hg{display:none}
-#tower:has(#hudList.min){width:96px}#tower:has(#hudList.min) .wxp{display:none}
+#hudList.min em,#hudList.min .hg{display:none}
+#tower:has(#hudList.min){width:62px}#tower:has(#hudList.min) .wxp{display:none}
 #hudList.off{display:none}
-/* estado de la pista */
-#hudChip{position:absolute;right:calc(10px + var(--sar));top:calc(8px + var(--sat) + var(--topx));display:flex;flex-direction:column;align-items:flex-end;gap:4px;cursor:pointer}
-.hc{min-height:32px;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;background:var(--ink);padding:4px 12px;font-size:15px;line-height:1.2;box-sizing:border-box}.hc b{font-weight:700}.hc small{grid-column:2;font-size:12.500px;font-weight:600;max-width:170px}
-.hc::before{content:'';width:8px;height:16px;background:var(--good);transform:skewX(-14deg)}
-.hc.sc{background:#ffc21a;color:var(--ink)}.hc.sc::before{background:var(--ink)}
-.hc.red{background:var(--red)}.hc.red::before,.hc.last::before{background:#fff}
-.hc.last{background:#fff;color:var(--ink)}.hc.last::before{background:var(--red)}
-.hc.off::before{background:var(--soft)}
-#msgs{left:auto!important;right:calc(10px + var(--sar))!important;top:var(--rcT,48px);bottom:auto!important;max-width:min(250px,calc(100% - var(--rcL,164px) - 10px))!important;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none!important;z-index:4}
-#msgs .mc{background:#0a0a0deb;border:0;border-right:5px solid var(--tc);padding:5px 10px 6px 11px;font-size:14px;font-weight:600;line-height:1.2;text-align:right;transition:opacity .3s;animation:mcIn .18s ease-out;max-width:100%}
-#msgs .mc b{font-weight:900}#msgs small{display:block;font-size:12.500px;color:var(--soft)}
+/* tabla completa */
+#tabla{display:none}
+#tabla.on{display:block;position:absolute;left:0;right:0;top:0;bottom:var(--barH,130px);background:var(--ink);overflow-y:auto;z-index:8;padding:calc(4px + var(--sat) + var(--topx)) 8px 8px}
+.tb-h{display:flex;align-items:center;justify-content:space-between;height:36px}.tb-h b{font:900 19px/1 var(--num)}
+#hud .tb-h button{width:40px;height:34px;background:var(--p2);display:grid;place-items:center}.tb-h .ic{width:18px;height:18px}
+#tabla table{width:100%;border-collapse:collapse;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+#tabla th{font-size:11px;font-weight:600;color:var(--soft);text-align:right;padding:2px 3px 4px}#tabla th:nth-child(2){text-align:left}
+#tabla td{height:calc((100dvh - var(--barH,130px) - 78px)/24);max-height:27px;min-height:18px;padding:0 3px;text-align:right;white-space:nowrap}
+#tabla tbody tr{cursor:pointer}#tabla tbody tr:nth-child(odd){background:var(--p1)}
+#tabla .p{font:800 13px/1 var(--num);width:20px}#tabla .n{text-align:left;font-weight:800}#tabla .n i{display:inline-block;width:3px;height:13px;margin-right:6px;vertical-align:-2px}
+#tabla .g{font-size:11px;width:18px}#tabla .up{color:var(--good)}#tabla .dn{color:#ff6a60}#tabla .l.ff{color:#cf9dff}
+#tabla em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:radial-gradient(circle,var(--ink) 0 2px,transparent 2.500px),conic-gradient(var(--c) var(--p),var(--off) 0)}
+#tabla td small{font-size:9.500px;color:var(--soft)}
+#tabla .b s{display:inline-block;width:24px;height:6px;background:var(--off);text-decoration:none}#tabla .b s u{display:block;height:100%;background:#8fd6ff}#tabla .b s.on u{background:#fff}
+#tabla .mine{background:#fff!important;color:var(--ink)}#tabla .mine td small{color:#4a4a55}#tabla .mine .b s u{background:#1580c4}#tabla .mine .up{color:#0a7a35}#tabla .mine .dn{color:#c4120c}
+#tabla .cur td:first-child{box-shadow:inset 3px 0 0 var(--red)}#tabla .dnf{opacity:.5}
+#msgs{left:auto!important;right:calc(6px + var(--sar))!important;top:var(--rcT,6px);bottom:auto!important;max-width:min(220px,calc(100% - var(--rcL,112px) - 8px))!important;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none!important;z-index:4}
+#msgs .mc{background:#0a0a0deb;border:0;border-right:4px solid var(--tc);padding:3px 8px 4px 9px;font-size:12.5px;font-weight:600;line-height:1.2;text-align:right;transition:opacity .3s;animation:mcIn .18s ease-out;max-width:100%}
+#msgs .mc b{font-weight:900}#msgs small{display:block;font-size:11px;color:var(--soft)}
 #msgs .my{background:#fff;color:var(--ink)}#msgs .my small{color:#4a4a55}
 #msgs .bad span{color:#ff6a60}#msgs .my.bad span{color:#c4120c}#msgs .fl span{color:#cf9dff}#msgs .my.fl span{color:#7a22c9}
+#msgs .fy{--tc:#ffc21a!important}#msgs .fr{background:var(--red);--tc:#fff!important}#msgs .fv{--tc:var(--good)!important}#msgs .fw{--tc:#6cc4ff!important}#msgs .fn{--tc:#fff!important}
 #msgs .end{opacity:0}
 @keyframes mcIn{from{transform:translateX(14px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#msgs .mc{animation:none}}
-#hCenter{position:absolute;right:10px;bottom:calc(var(--barH,150px) + 12px);height:42px;padding:0 14px 0 11px;background:#fff!important;color:var(--ink)!important;font:800 16px/1 var(--num)!important;display:flex;align-items:center;gap:7px}#hCenter .ic{width:20px;height:20px}
-#flash{top:calc(58px + var(--sat) + var(--topx))!important;left:auto!important;right:10px;transform:none!important;font:800 17px/1.15 var(--num)!important;letter-spacing:0!important;text-transform:none!important;background:var(--red)!important;border:0!important;padding:8px 16px 9px!important;text-shadow:none!important;max-width:calc(100% - var(--rcL,164px) - 10px);z-index:7}
+#hCenter{position:absolute;right:10px;bottom:calc(var(--barH,150px) + 12px);height:32px;padding:0 11px 0 9px;background:#fff!important;color:var(--ink)!important;font:800 13px/1 var(--num)!important;display:flex;align-items:center;gap:7px}#hCenter .ic{width:16px;height:16px}
+#flash{top:calc(6px + var(--sat) + var(--topx))!important;left:auto!important;right:6px;transform:none!important;font:800 14px/1.15 var(--num)!important;letter-spacing:0!important;text-transform:none!important;background:var(--red)!important;border:0!important;padding:5px 11px 6px!important;text-shadow:none!important;max-width:calc(100% - var(--rcL,112px) - 10px);z-index:7}
 #lights{top:42%!important;border:0!important;background:var(--ink)!important;gap:9px;z-index:8}
-#fmSkip{position:absolute;right:10px;bottom:calc(var(--barH,150px) + 14px);z-index:7;height:48px;padding:0 24px 0 18px;border:0;background:#fff;color:var(--ink);font:800 17px/1 var(--num);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);cursor:pointer}
+#fmSkip{position:absolute;right:10px;bottom:calc(var(--barH,150px) + 14px);z-index:7;height:38px;padding:0 18px 0 14px;border:0;background:#fff;color:var(--ink);font:800 14px/1 var(--num);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);cursor:pointer}
 /* barra de abajo */
-#hudBar{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-top:4px solid var(--red);padding-bottom:var(--sab);user-select:none;-webkit-user-select:none}
-#hudOrders{display:flex;flex-direction:column;gap:3px}
-.rb{display:flex;align-items:stretch;height:54px;background:var(--p1);gap:2px}
-.rb-d{flex:1;min-width:0;background:transparent;padding:0 6px 0 0;display:flex;align-items:center;gap:9px;text-align:left}
-.rb-p{flex:none;width:46px;height:54px;display:flex;align-items:center;justify-content:center;background:#3a3a46;font:900 26px/1 var(--num);box-shadow:inset 0 -4px 0 var(--tc)}
+#hudBar{position:absolute;left:0;right:0;bottom:0;background:var(--ink);border-top:3px solid var(--red);padding-bottom:var(--sab);user-select:none;-webkit-user-select:none}
+#hudOrders{display:flex;flex-direction:column;gap:2px}
+.rb{display:flex;align-items:stretch;height:43px;background:var(--p1);gap:2px}
+.rb-d{flex:1;min-width:0;background:transparent;padding:0 6px 0 0;display:flex;align-items:center;gap:8px;text-align:left}
+.rb-p{flex:none;width:36px;height:43px;display:flex;align-items:center;justify-content:center;background:#3a3a46;font:900 20px/1 var(--num);box-shadow:inset 0 -3px 0 var(--tc)}
 .rb.cur .rb-p{background:#fff;color:var(--ink)}
 .rb.hi{animation:rbHi 1.4s}@keyframes rbHi{0%,60%{background:var(--red)}}
-.rb-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rb-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .rb-n{display:flex;align-items:baseline;justify-content:space-between;gap:4px;white-space:nowrap}
-.rb-n b{font-size:18px;font-weight:900;line-height:1.1}
+.rb-n b{font-size:15px;font-weight:900;line-height:1.1}
 .rb-n sup{font-size:10px;font-weight:900;background:#fff;color:var(--ink);padding:0 3px;margin-left:3px;line-height:1.2}
-.rb-n time{font-size:14.500px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.rb-n time{font-size:12.5px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
 .rb-s{display:flex;gap:3px;padding:0 1px}
-.rb-s i{flex:1;height:6px;background:var(--off);transform:skewX(-14deg)}
+.rb-s i{flex:1;height:5px;background:var(--off);transform:skewX(-14deg)}
 .rb-s .sc-p{background:var(--purple)}.rb-s .sc-g{background:var(--good)}.rb-s .sc-y{background:#ffd12b}.rb-s .sc-x{background:#6d6e7a}
-.rb-t{flex:none;width:36px;height:36px;border-radius:50%;background:conic-gradient(var(--c) var(--p),var(--off) 0);display:flex;align-items:center;justify-content:center}
-.rb-t em{width:27px;height:27px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;font-style:normal;line-height:1}
-#hud .rb-b{flex:none;width:52px;background:var(--p2);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.500px;font-weight:700;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
-.rb-b .ic{width:23px;height:23px}
+.rb-t{flex:none;width:29px;height:29px;border-radius:50%;background:conic-gradient(var(--c) var(--p),var(--off) 0);display:flex;align-items:center;justify-content:center}
+.rb-t em{width:21px;height:21px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;font-style:normal;line-height:1}
+#hud .rb-b{flex:none;width:47px;background:var(--p2);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;font-weight:700;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+.rb-b .ic{width:18px;height:18px}
 #hud .rb-b.on{background:var(--red)}
 #hud .rb-b.set{background:#3a3a46}
 #hud .rb-b.open{background:#fff;color:var(--ink)}
 .rb-b.fa:not(.on):not(.open) .ic{color:#4db4ff}.rb-b.fd:not(.on):not(.open) .ic{color:#ff5a50}
 .rb-b.cl:not(.open) span{color:var(--good)}.rb-b.tr:not(.open) span{color:#ffd12b}
 .rb.out .rb-d{opacity:.6}.rb.out time{font-size:16px}
-#hudBtns{display:grid;grid-template-columns:48px minmax(120px,1.4fr) repeat(3,minmax(0,1fr));height:46px;margin-top:3px}
-#hudBtns button{background:transparent;font-size:13px;font-weight:600;color:var(--soft)!important;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;height:46px}
-#hudBtns .ic{width:21px;height:21px}
+#hudBtns{display:grid;grid-template-columns:48px minmax(120px,1.4fr) repeat(3,minmax(0,1fr));height:37px;margin-top:2px}
+#hudBtns button{background:transparent;font-size:13px;font-weight:600;color:var(--soft)!important;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;height:37px}
+#hudBtns .ic{width:18px;height:18px}
 #hudBtns button.on{color:#fff!important;box-shadow:inset 0 3px 0 var(--red)}
 #hPause{color:#fff!important}#hPause.on{background:var(--red)!important}
 .hsp{display:flex;align-items:center;justify-content:center;gap:0}
-.hsp button{width:42px;font-size:24px!important;font-weight:400!important;color:#fff!important}
-.hsp b{font:800 18px/1 var(--num);min-width:38px;text-align:center}
-@media (max-width:520px){#hHlQ,#hMine,#hMore{flex-direction:column;gap:1px!important;font-size:11.500px!important}#hudBtns .ic{width:20px;height:20px}}
+.hsp button{width:42px;font-size:21px!important;font-weight:400!important;color:#fff!important}
+.hsp b{font:800 15px/1 var(--num);min-width:38px;text-align:center}
+@media (max-width:520px){#hHlQ,#hMine,#hMore{flex-direction:column;gap:1px!important;font-size:10px!important}#hudBtns .ic{width:17px;height:17px}}
 /* avisos y hojas, encima de la barra */
 #hudAlert{position:absolute;left:0;right:0;bottom:calc(100% + 4px);display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none}
-.ha,.or-chal{background:var(--ink);font-size:13.500px;font-weight:600;line-height:1.2;padding:5px 12px 5px 9px;border-left:5px solid var(--soft);max-width:100%}
+.ha,.or-chal{background:var(--ink);font-size:12px;font-weight:600;line-height:1.2;padding:3px 9px 4px 7px;border-left:4px solid var(--soft);max-width:100%}
 .ha b,.or-chal b{font-weight:900}
 .ha.bad{border-color:var(--red)}.ha.warn{border-color:#ffc21a}.ha.go{border-color:var(--good)}.or-chal{border-color:var(--purple)}
 .ha.q{pointer-events:auto;align-self:stretch;background:#fff;color:var(--ink);border-color:var(--red);display:flex;align-items:center;gap:6px;padding:6px 8px 6px 10px;font-size:15px}
 .ha.q span{flex:1}.ha.q button{height:40px;min-width:54px;background:var(--ink);font-size:16px;font-weight:700}.ha.q button:first-of-type{background:var(--red)}
 #hudSheet{display:none}
-#hudSheet.on{display:block;position:absolute;left:0;right:0;bottom:calc(100% + 4px);background:#0a0a0df2;border-top:4px solid var(--red);padding:6px 6px 5px;max-height:calc(100dvh - var(--barH,150px) - 60px);overflow-y:auto;animation:shUp .14s ease-out;z-index:3}
+#hudSheet.on{display:block;position:absolute;left:0;right:0;bottom:calc(100% + 3px);background:#0a0a0df2;border-top:3px solid var(--red);padding:4px 4px 4px;max-height:calc(100dvh - var(--barH,150px) - 60px);overflow-y:auto;animation:shUp .14s ease-out;z-index:3}
 @keyframes shUp{from{transform:translateY(24px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#hudSheet.on,.rb.hi{animation:none}}
-#hudSheet h4{margin:8px 3px 4px;font:800 15px/1.1 var(--num)}
-#hudSheet p{margin:0 2px 4px;font-size:13.500px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hudSheet h4{margin:6px 3px 3px;font:800 13px/1.1 var(--num)}
+#hudSheet p{margin:0 2px 3px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hs-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #hud .hs-o{min-height:60px;background:var(--p2);display:flex;align-items:center;gap:12px;padding:6px 12px;text-align:left}
 #hud .hs-g.sm .hs-o{min-height:52px}
@@ -1609,42 +1621,42 @@ body.tabla aside{display:flex!important;position:absolute;z-index:9;right:0;top:
 .hs-o i{flex:none;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:5px solid var(--c);background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;font-style:normal}
 /* compactas */
 .hs-w{display:flex;gap:6px;align-items:stretch}.hs-w>div{flex:1;min-width:0}
-.hs-n{flex:none;width:38px;display:grid;place-items:center;font-size:14px;font-weight:900;background:var(--p2);border-bottom:4px solid var(--tc)}
+.hs-n{flex:none;width:34px;display:grid;place-items:center;font-size:12.5px;font-weight:900;background:var(--p2);border-bottom:4px solid var(--tc)}
 .hs-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.hs-k.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.hs-k.k2{grid-template-columns:repeat(2,minmax(0,1fr))}
-#hud .hs-c{min-height:42px;padding:2px 4px;background:var(--p2);font-size:14px;font-weight:700;line-height:1.05;text-align:center}
+#hud .hs-c{min-height:36px;padding:2px 4px;background:var(--p2);font-size:12.5px;font-weight:700;line-height:1.05;text-align:center}
 #hud .hs-c.on{background:#fff;color:var(--ink)}
 .hs-t5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-#hud .hs-ty{height:50px;background:var(--p2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-size:12px;font-weight:600;white-space:nowrap}
-.hs-ty i{width:25px;height:25px;box-sizing:border-box;border-radius:50%;border:4px solid var(--c);background:var(--ink);color:#fff;font:900 12px/17px 'Titillium Web';text-align:center}
+#hud .hs-ty{height:43px;background:var(--p2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;font-size:11px;font-weight:600;white-space:nowrap}
+.hs-ty i{width:21px;height:21px;box-sizing:border-box;border-radius:50%;border:4px solid var(--c);background:var(--ink);color:#fff;font:900 11px/13px 'Titillium Web';text-align:center}
 #hud .hs-ty.best{box-shadow:inset 0 3px 0 var(--good)}#hud .hs-ty.on{background:var(--red)}
 .hs-m{display:flex;gap:3px;margin-top:3px}#hud .hs-m .hs-c{flex:1;min-height:32px;font-size:13px;font-weight:600}
 .hs-q{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:3px}
-#hud .hs-t{height:54px;background:var(--p2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.500px;font-weight:600;line-height:1.05;text-align:center;padding:0 2px}
-.hs-t .ic{width:19px;height:19px;color:var(--soft)}
+#hud .hs-t{height:45px;background:var(--p2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:600;line-height:1.05;text-align:center;padding:0 2px}
+.hs-t .ic{width:16px;height:16px;color:var(--soft)}
 #hud .hs-t.on{box-shadow:inset 0 3px 0 var(--red);background:#3a3a46}.hs-t.on .ic{color:#fff}
 .mn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:4px}
 .mn-c{background:var(--p1);padding:5px 10px 6px}
-.mn-c h5{margin:0 0 4px;font:900 17px/1.1 var(--num);display:flex;justify-content:space-between}.mn-c h5 em{font-style:normal}
-.mn-c div{display:flex;justify-content:space-between;font-size:13px;line-height:1.38}.mn-c div span{color:var(--soft)}
+.mn-c h5{margin:0 0 2px;font:900 14px/1.1 var(--num);display:flex;justify-content:space-between}.mn-c h5 em{font-style:normal}
+.mn-c div{display:flex;justify-content:space-between;font-size:11.5px;line-height:1.32}.mn-c div span{color:var(--soft)}
 .mn-c .bad{color:#ff5a50}.mn-c .warn{color:#ffd12b}.mn-c .go{color:var(--good)}.mn-c .co{color:#7fc4ff}
 /* repeticiones y parte del tiempo */
-#view #replay{top:calc(48px + var(--sat) + var(--topx))!important;bottom:auto!important;left:auto!important;right:calc(10px + var(--sar))!important;width:min(300px,calc(100% - var(--rcL,164px) - 10px))!important;background:var(--ink);border:0;box-shadow:none;border-top:4px solid var(--red)}
+#view #replay{top:calc(6px + var(--sat) + var(--topx))!important;bottom:auto!important;left:auto!important;right:calc(6px + var(--sar))!important;width:min(300px,calc(100% - var(--rcL,112px) - 6px))!important;background:var(--ink);border:0;box-shadow:none;border-top:4px solid var(--red)}
 #wxPanel{display:none}
-#wxPanel.on{display:block;position:absolute;top:calc(48px + var(--sat) + var(--topx));right:10px;z-index:9;width:min(310px,calc(100% - 20px));background:var(--ink);border-top:4px solid var(--red);padding:10px 12px}
+#wxPanel.on{display:block;position:absolute;top:calc(6px + var(--sat) + var(--topx));right:10px;z-index:9;width:min(310px,calc(100% - 20px));background:var(--ink);border-top:4px solid var(--red);padding:10px 12px}
 #perfBox{bottom:calc(var(--barH,150px) + 8px)!important}
 /* pantallas anchas: la barra, al lado de la torre y con los dos pilotos en la misma línea */
 @media (min-width:640px){
-  #hudBar{left:calc(162px + var(--sal))}
+  #hudBar{left:calc(112px + var(--sal))}
   #hudOrders{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
   #hudSheet.on{left:auto;right:0;width:min(520px,100%)}
 }
 @media (min-width:900px){
-  #tower{width:176px;left:14px;top:14px}#tower.q{width:210px}#hudList .hg{width:46px}#hudList em{width:13px;height:13px}
+  #tower,#tower[class]{width:138px;left:12px;top:12px}#tower.q{width:168px}#hudList div{font-size:13.5px}#hudList b{width:22px}#hudList .hg{width:40px}#tower.q #hudList .hg{width:64px}#hudList em{width:10px;height:10px}
   #hudBar{left:50%;right:auto;transform:translateX(-50%);width:min(860px,calc(100% - 420px));bottom:0}
   #hud .rb-b{width:64px}
 }
-@media (max-width:360px){#hud .rb-b{width:47px;font-size:11.500px}.rb-p{width:40px}.rb-d{gap:6px}}
-.rb.out{height:30px}.rb.out .rb-p{height:30px;font-size:18px}.rb.out .rb-n b{font-size:16px}.rb.out time{font-size:14px}
+@media (max-width:360px){#hud .rb-b{width:43px;font-size:10px}.rb-p{width:32px}.rb-d{gap:5px}}
+.rb.out{height:25px}.rb.out .rb-p{height:25px;font-size:15px}.rb.out .rb-n b{font-size:13.5px}.rb.out time{font-size:12px}
 
 /* =====================================================================
    v1.43 · Menús: rojo, negro y blanco; cortes en diagonal; sin emojis
@@ -1920,12 +1932,96 @@ tr.mine td{background:#fff!important;color:#0a0a0d}
 .dv-plan small{grid-column:1/-1;font-size:13px;color:#b9bac6;padding-bottom:4px}
 .dv-plan div{background:#16161c;padding:9px 10px}.dv-plan b{display:block;font:italic 800 19px var(--num);color:#fff}.dv-plan b.dn{color:#ff6b61}
 .dv-plan span{font-size:12.5px;color:#b9bac6;line-height:1.25;display:block;margin-top:2px}
+
+/* =====================================================================
+   v1.44 · Menús compactos: todo a escala (--uz, se cambia en «Más») y en filas
+   ===================================================================== */
+:root{--uz:.79}
+#home>*,#mbox>*{zoom:var(--uz)}
+.pw-top{padding:8px 14px 7px;min-height:44px}.pw-top h1,.box h2{font-size:27px}.pw-top .back{width:38px;height:36px}
+.of-bud{font-size:20px}
+.nav5 button{height:56px;font-size:13.500px;gap:4px}.nav5 .ic{width:22px;height:22px}
+@media (min-width:600px){.nav5 button{height:54px}}
+.pw-chips.of-tabs{display:flex;flex-wrap:nowrap;gap:2px;padding:0 10px 8px;overflow-x:auto;scrollbar-width:none}
+.pw-chips.of-tabs .pw-chip{flex:1 1 auto;padding:0 8px;min-height:36px;font-size:15px;white-space:nowrap;position:relative}
+.pw-chip s{text-decoration:none;opacity:.6;font-size:.86em}.pw-chip u{position:absolute;right:3px;top:4px;width:6px;height:9px;background:var(--red);transform:skewX(-14deg)}
+.cta,.pw-go,.btn.big{height:52px}
+.btn.ghost,.seg .btn{min-height:38px;padding:6px 12px;font-size:14.500px}.seg.sg{width:100%;display:flex}.seg.sg .btn{flex:1;padding:6px 4px;text-align:center;justify-content:center}
+.of-sec h3,.rs-sec h3,.box h3,.er-sec h3,.lg-wrap h3{font-size:19px;margin:16px 0 7px}
+.of-card{padding:10px 12px}.of-act{margin-top:8px}.of-act .btn{min-height:40px;font-size:14.500px}
+.of-list{gap:4px}
+/* inicio */
+.mh-pic{height:min(430px,48vh)}.mh-hero{margin-top:calc(min(430px,48vh) - 226px)!important}.mh-map .pw-map{top:calc(min(430px,48vh) - 330px)}
+.mh-in{gap:10px;padding-top:12px}.mh-dr{gap:6px}.mh-dr button{height:84px;padding:7px 14px}.mh-dr img{width:52px}.mh-dr b{font-size:28px}.mh-dr span{font-size:16px}.mh-dr small{font-size:14px}
+.pend-it{min-height:38px;font-size:15px;padding:4px 10px}
+.mh-2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.mh-2 .mh-ct div{height:27px;font-size:15.500px}.mh-2 .mh-ct div b{width:22px;font-size:15px}.mh-2 .mh-ct div span{padding-left:8px}.mh-2 .slh{height:15px;width:4px}.mh-2 h3{font-size:18px}
+.mh-2 .me{background:#fff;color:#0a0a0d;margin:0 -6px;padding:0 6px}
+.mh-all{background:none;border:0;color:var(--mut);font:600 15px 'Titillium Web';padding:8px 0;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* más: dos columnas */
+.menu-l{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:2px 14px 12px}
+.menu-l button{background:var(--panel2);border:0;min-height:62px;padding:8px 11px;gap:11px}.menu-l .mi-ic{width:24px;flex:none}.menu-l .ic{width:22px;height:22px}.menu-l b{font-size:16px}.menu-l small{font-size:13px;line-height:1.22}
+.mn-set{padding:6px 14px 18px;font-size:15px;font-weight:600;display:grid;gap:7px}
+/* previa */
+.pw-hero.ph1{padding-top:170px}.pw-pic{height:290px}.pw-tile{min-height:46px;padding:5px 0}.pw-tile small{font-size:16px}.pw-tile em{font-size:13.500px}.pw-tile b{font-size:18px}.pw-th{height:60px}.pw-meters{margin-top:10px}
+.pw-tile .pm button{height:36px}
+/* coche */
+.cc>img{width:158px;left:-34px;top:-2px}.cc-l{margin-left:138px}.cc-l button{padding:5px 12px 8px}.cc-l b{font-size:22px}.cc-l button>i{top:10px}
+.cd h3{font-size:20px!important;margin:6px 0 2px!important}.cd p,.dv-tip{font-size:14.500px}.ups{margin:7px 0 6px;gap:6px}.ups .up{min-height:70px;padding:6px 14px}.ups .up b{font-size:21px}
+/* pilotos: los dos juntos */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0!important;padding:0 10px}.duo.one{grid-template-columns:1fr}
+.du{position:relative;height:158px;border:0;background:var(--panel2);color:#fff;overflow:hidden;text-align:left;padding:0;cursor:pointer;font-family:inherit;clip-path:var(--cut)}
+.du::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,#3a3a46,#1c1c23);clip-path:polygon(52% 0,100% 0,100% 100%,18% 100%)}
+.du.on::before{background:linear-gradient(160deg,#ff2a1f,var(--red) 45%,#7d0500)}
+.du::after{content:'';position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(to bottom,rgba(10,10,13,0),#0a0a0dd9)}
+.du>u{position:absolute;left:6px;top:14px;font:900 92px/.8 var(--num);letter-spacing:-.05em;text-decoration:none}
+.du>img{position:absolute;right:20px;top:-10px;width:66px;transform:rotate(24deg)}
+.du>b{position:absolute;right:0;top:0;background:#fff;color:#0a0a0d;font:900 24px/1 var(--num);padding:6px 10px 7px;z-index:1}
+.du-t{position:absolute;left:12px;right:8px;bottom:9px;z-index:1}.du-t strong{display:block;font:900 23px/1.05 var(--num)}.du-t small{font-size:13.500px;font-weight:600;white-space:nowrap}
+.of-pilotos .of-sec>.duo{margin:0!important}
+.ph-in{padding:8px 16px 6px}
+.cp{display:grid;grid-template-columns:32px 1fr 128px 1fr 32px;align-items:center;gap:8px;height:25px}
+.cp b{font:900 17px/1 var(--num)}.cp b:last-child{text-align:right}.cp .lo{color:var(--mut)}
+.cp span{text-align:center;font-size:14.500px;font-weight:600;white-space:nowrap}
+.cp em{height:5px;background:var(--off);display:flex}.cp em:first-of-type{justify-content:flex-end}.cp em u{height:5px;background:#fff;display:block}.cp em .top{background:var(--red)}
+.cp.tx{grid-template-columns:1fr 128px 1fr;border-top:1px solid var(--line);height:27px}.cp.tx b{font:700 15px 'Titillium Web'}.cp.tx span{color:var(--mut)}.cp i{font-style:normal;color:var(--gold)}
+.duo-t{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0;align-items:start}.duo-t .traits:last-child{justify-content:flex-end}.duo-t .rar{width:100%}.duo-t .traits:last-child .rar{text-align:right}
+.ph-a .btn{min-height:42px}.ph-a [data-reneg],.ph-a [data-renew]{min-height:46px;font-size:17px}
+/* filas de pilotos */
+.dr{background:var(--panel);border-left:4px solid var(--tc)}.of-list:has(>.dr){gap:2px}
+.dr summary{list-style:none;display:flex;align-items:center;gap:11px;min-height:44px;padding:0 11px 0 9px;cursor:pointer}.dr summary::-webkit-details-marker{display:none}
+.dr summary>b{font:900 21px/1 var(--num);width:30px;text-align:center;flex:none}
+.dr summary>span{flex:1;min-width:0}.dr strong{display:block;font-size:16px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr summary small{display:block;font-size:13px;line-height:1.25;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr summary>em{font-style:normal;font-weight:700;font-size:15.500px;text-align:right;white-space:nowrap}.dr summary i{font-style:normal;color:var(--gold)}
+.dr[open]{background:var(--panel2)}.dr-in{padding:2px 12px 11px}
+.dr-f{display:flex;flex-wrap:wrap;gap:3px 13px;font-size:14px;font-weight:600;margin-bottom:6px}
+.dr-st{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 16px;margin:7px 0}.dr-st div{display:flex;justify-content:space-between;align-items:baseline;font-size:13.500px;color:var(--mut)}.dr-st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr-st b{font:900 16px/1.35 var(--num);color:#fff}.dr-st .top{color:#ff6a60}
+/* sede */
+#campus{height:min(46vh,430px)}
+/* resultados y clasificaciones */
+.lr{min-height:36px;font-size:16px;padding:2px 0}.lr>b{font-size:16px;width:30px}.lr>span small{font-size:12.500px;line-height:1.15}.slh{height:17px;width:4px}.lr>u{font-size:16px}
+.lr.me{padding:2px 16px}
+table.res td,.lt2 td{padding:5px 6px}
+.news div{padding:6px 10px;font-size:14.500px}
+.qh{height:180px}.rs-hero .ph-bg{height:190px}.rs-hero::before{top:100px;height:90px}
+.pcar img{width:60px}.pcar.p1 img{width:72px}.pcars{padding-top:8px}
+.pw-sheet{padding:10px 14px calc(12px + var(--sab))}.pw-sheet .done{height:44px}
+.note{font-size:13.500px;line-height:1.38}
+
+.dr summary{color:#fff}.pw-chips.of-tabs .pw-chip{justify-content:center;text-align:center;display:flex;align-items:center;gap:4px}
+.campus-tip{animation:tipOut .5s 4.500s forwards;font-size:14px;bottom:10px}@keyframes tipOut{to{opacity:0}}
+details.of-hero{margin:0 0 6px}.of-fac details.of-hero,.of-sec~details.of-hero{margin:0 16px 6px}
+/* tarjetas con un solo botón: el botón, a la derecha */
+.of-list>.of-card:not(.offer):has(>.of-act>.btn:only-child){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+.of-list>.of-card:not(.offer):has(>.of-act>.btn:only-child)>*{grid-column:1}
+.of-list>.of-card:not(.offer):has(>.of-act>.btn:only-child)>.of-act{grid-column:2;grid-row:1/9;margin:0;max-width:128px}
+.of-list>.of-card>.of-act>.btn:only-child{white-space:normal;line-height:1.15;min-height:44px}
+.lg-unl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:7px 12px!important}.lg-unl>div>*{grid-column:1}.lg-unl .btn{grid-column:2;grid-row:1/4;width:auto!important;margin:0!important}.lg-unl b{font-size:15.500px}
 </style>
 </head>
 <body class="focus">
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.43 · FASE 43</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.44 · FASE 44</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -1977,7 +2073,7 @@ tr.mine td{background:#fff!important;color:#0a0a0d}
       <div id="hud">
         <div id="msgs"></div><button id="hCenter" style="display:none"></button>
         <div id="tower"><div id="hudTop"></div><div id="hudList"></div></div>
-        <div id="hudChip"></div>
+        <div id="tabla"></div>
         <div id="hudBar">
           <div id="hudAlert"></div>
           <div id="hudSheet"></div>
@@ -2061,7 +2157,7 @@ const P = {
   drag: 0.0011,     // arrastre por v²
   vmax: 98,
   carLen: 5.0,
-  carWid: 2.0,
+  carWid: 1.9, // (v1.44: el ancho de un coche de 2026)
 };
 const BM_BA = P.brakeMu / P.brakeAero;
 
@@ -2982,7 +3078,7 @@ class Car {
     this.off = undefined; this.sliding = undefined; this.contactCD = undefined; this.wallCD = undefined; this.contacts = undefined;
     this.offs = undefined; this.mistakes = undefined; this.overtakes = undefined; this.lostPlaces = undefined; this.lapStartT = undefined;
     this.lapTimes = undefined; this.best = undefined; this.last = undefined; this.lapsDone = undefined; this.tp = undefined; this.tpk = undefined;
-    this.finished = undefined; this.finishT = undefined; this.pos = undefined; this.gridPos = undefined; this.launchT = undefined;
+    this.fsK = undefined; this.fsLate = undefined; this.finished = undefined; this.finishT = undefined; this.pos = undefined; this.gridPos = undefined; this.launchT = undefined;
     this.launchF = undefined; this.decideT = undefined; this.dirty = undefined; this.slip = undefined; this.attackT = undefined;
     this.brain = undefined; this.brainTag = undefined; this.risk = undefined; this.riskSum = undefined; this.riskN = undefined;
     this.attOpp = undefined; this.attacks = undefined; this.defOpp = undefined; this.defends = undefined; this.defendHolds = undefined;
@@ -3055,6 +3151,7 @@ class Race {
     this.wearBase = 0.75 / (7 * T.L); // un medio llega al 75 % en ~7 vueltas
     this.wearMul = this.o.wear * (T.abr || 1); // v1.6.8: cada circuito gasta las gomas a su manera
     this.setupWeather();
+    this.chaos = this.o.chaos ?? 1; this.errK = 0.6 + 0.4 * this.chaos; // v1.44: cuántos incidentes (0,3 pocos · 1 normal · 2,2 muchos)
     // dos compuestos de seco obligatorios (también con tiempo variable; si llega a montar gomas de agua, queda libre)
     this.rule2 = !this.o.flying && !this.quali && this.o.weather !== 'lluvia' && this.o.laps >= 5;
     const nTP = Math.ceil(((this.o.laps + 1) * T.L) / this.tpStep) + 4;
@@ -4320,6 +4417,12 @@ class Race {
       const gap = mod(mod(o.sTot, L) - mod(c.sTot, L) + L / 2, L) - L / 2 - P.carLen, rel = c.v - o.v;
       if (gap < -1 || rel < 2) continue;
       const tt = Math.max(0.05, gap / rel); if (tt > 1.8) continue;
+      // v1.44: no siempre se calcula bien. En cada curva y con cada rival puede reaccionar tarde (más los agresivos, los irregulares y
+      // atacando); ahí nacen los toques. «Incidentes» lo multiplica
+      if (this.startT !== null && !this.sc && !this.vsc) {
+        const k = o.id * 100 + (T.nextCorner[idx] || 0) + 1; if (c.fsK !== k) { c.fsK = k; c.fsLate = this.rng() < this.chaos * (0.05 + 0.18 * c.p.aggr + 0.12 * (1 - c.p.cons) + (c.mode === 'attack' ? 0.06 : 0)); }
+        if (c.fsLate && tt > 0.28) continue;
+      }
       const io = this.idxOf(o), sep = P.carWid + 0.35;
       if (Math.abs(this.latAt(T, N, ds, c, idx, tt) - this.latAt(T, N, ds, o, io, tt)) > sep) continue;
       const vo = Math.max(0, o.v + Math.min(0, o.acc || 0) * Math.min(0.8, tt) * 0.5), vb = brakeReach(vo, Math.max(0, gap - 1.5), b * 0.9);
@@ -4707,7 +4810,7 @@ class Race {
         const battle = c.mode === 'defend' || c.mode === 'attack' || s.car.mode === 'attack';
         // v1.8.1: apretar deja el hueco justo (antes se metían encima y casi cada lucha acababa en choque lateral)
         const squeeze = battle && c.roll2 < p.aggr * 0.4 + (this.o.riv && this.o.riv[c.id] ? 0.2 * (this.o.riv[c.id][s.car.id] || 0) : 0);
-        let sep = P.carWid + 0.6 - (squeeze ? 0.55 : 0.2 * p.aggr);
+        let sep = P.carWid + 0.6 - (squeeze ? 0.55 : 0.2 * p.aggr) - 0.16 * Math.max(-0.5, this.chaos - 1);
         // echándole fuera: no le deja sitio; si va claramente por delante, ni lo mira (el otro tiene que apartarse), si no, roza
         if (c.duel && c.duel.squeeze && s.car.id === c.duel.id && s.car.squeezedBy && s.car.squeezedBy.id === c.id) { if (s.dsw < -1.2) continue; sep = P.carWid - 0.2; }
         if (s.dl >= 0) hi = Math.min(hi, s.car.d - sep);
@@ -5063,7 +5166,7 @@ class Race {
           const late = !this.quali && !this.o.flying && c.lapsDone + 2 >= this.o.laps && this.o.laps >= 4;
           const pressure = ((c.behind && c.behind.gap < 12 ? 0.6 : 0) + (c.mode === 'attack' ? 0.8 : 0) + (c.dirty > 0.1 ? 0.3 : 0) + (late ? (hot ? 0.5 : 0.2) : 0) + (hot && c.pos <= 3 ? 0.3 : 0)) * clamp(2.7 - 2.5 * p.pres, 0.25, 2);
           const cond = (1 + 2.2 * wetC * (1.15 - p.cons) * (1.6 - 1.25 * p.wetS)) * (1 + 2.5 * Math.max(0, c.wear - 0.7)) * (1 + 0.6 * c.flat) * (cpd.dry && wet > 0.4 && this.wetAt(cr.apex, w * T.dRL[cr.apex] + (1 - w) * c.dLane) - wet > 0.12 ? 2.2 : 1);
-          if (!c.finished && rng() < p.mistake * (this.o.riv && this.o.riv[c.id] ? 1 + 0.3 * Math.max(c.ahead && c.ahead.gap < 14 ? this.o.riv[c.id][c.ahead.car.id] || 0 : 0, c.behind && c.behind.gap < 14 ? this.o.riv[c.id][c.behind.car.id] || 0 : 0) : 1) * (c.paceK && c.paceK.mist ? c.paceK.mist : 1) * (1 + pressure) * cond * (1 + 2.5 * Math.max(0, c.brakeK || 0)) * (0.45 + 0.4 * c.risk + 0.9 * c.risk * c.risk) * (cr.drop > 15 ? 1 : 0.5)) {
+          if (!c.finished && rng() < p.mistake * this.errK * (this.o.riv && this.o.riv[c.id] ? 1 + 0.3 * Math.max(c.ahead && c.ahead.gap < 14 ? this.o.riv[c.id][c.ahead.car.id] || 0 : 0, c.behind && c.behind.gap < 14 ? this.o.riv[c.id][c.behind.car.id] || 0 : 0) : 1) * (c.paceK && c.paceK.mist ? c.paceK.mist : 1) * (1 + pressure) * cond * (1 + 2.5 * Math.max(0, c.brakeK || 0)) * (0.45 + 0.4 * c.risk + 0.9 * c.risk * c.risk) * (cr.drop > 15 ? 1 : 0.5)) {
             const rr = rng();
             const lock = cr.drop > 25 && rng() < 0.6;
             const sev = 0.75 + 0.6 * c.risk; // apretar: más errores, pero no mucho más gordos
@@ -7806,11 +7909,14 @@ const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a
 // ---------------- Sombreadores ----------------
 const U_V = `#version 300 es
 precision highp float; precision highp int;
-uniform vec3 uM0,uM1; uniform vec4 uSz; uniform vec2 uCen; uniform float uHc; uniform vec3 uSunS; uniform vec4 uFx;
+uniform vec3 uM0,uM1; uniform vec4 uSz; uniform vec2 uCen; uniform float uHc; uniform vec3 uSunS; uniform vec4 uFx; uniform vec4 uTl; uniform float uPx;
 vec4 proj(vec3 p, float dz){
 #ifdef SHADOW
   p.xy+=uSunS.xy*p.z*uSunS.z; p.z=0.0;
 #endif
+  if(uTl.y>0.0){ // v1.44: cámara inclinada (la sede): uTl = coseno, seno, lejos, cerca
+    vec2 g=(vec2(dot(uM0.xy,p.xy)+uM0.z,dot(uM1.xy,p.xy)+uM1.z)-uCen)*uPx; float z=p.z*uTl.x+g.y*uTl.y, w1=1.0-z/uHc;
+    vec2 n1=uCen*w1+vec2(g.x,g.y*uTl.x-p.z*uTl.y)/uPx; return vec4(n1.x*uSz.z*2.0-w1, w1-n1.y*uSz.w*2.0, ((uTl.z+uTl.w)*w1-2.0*uTl.z*uTl.w)/(uTl.z-uTl.w)+dz*.0006*w1, w1); }
   float k=uHc*0.6, h=p.z>0.0?k*(1.0-exp(-p.z/k)):p.z, w=1.0-h/uHc;
   vec2 d=vec2(dot(uM0.xy,p.xy)+uM0.z,dot(uM1.xy,p.xy)+uM1.z)-uCen;
   vec2 n=uCen*w+d;
@@ -8306,7 +8412,7 @@ function setDyn(D, M, names) { // lo que depende de los equipos: garajes, nombre
 }
 let W = 0, H = 0, V = null;
 function use(p) { const gl = G.gl, u = p.u; gl.useProgram(p.p); if (p.fr === V.fr) return u; p.fr = V.fr; const s3 = (n, v) => { if (u[n]) gl.uniform3fv(u[n], v); }, s4 = (n, v) => { if (u[n]) gl.uniform4fv(u[n], v); };
-  s3('uM0', V.m0); s3('uM1', V.m1); s4('uSz', [W, H, 1 / W, 1 / H]); if (u.uCen) gl.uniform2f(u.uCen, V.cen[0], V.cen[1]); if (u.uHc) gl.uniform1f(u.uHc, V.hc); s3('uSunS', [SUN[0], SUN[1], SLEN]); s4('uFx', V.fx); s3('uSunC', V.sun); s3('uAmb', V.amb); s3('uL', L3); s4('uBox', V.box); s4('uMisc', V.misc); if (u.uPx) gl.uniform1f(u.uPx, V.px);
+  s3('uM0', V.m0); s3('uM1', V.m1); s4('uSz', [W, H, 1 / W, 1 / H]); if (u.uCen) gl.uniform2f(u.uCen, V.cen[0], V.cen[1]); if (u.uHc) gl.uniform1f(u.uHc, V.hc); s3('uSunS', [SUN[0], SUN[1], SLEN]); s4('uFx', V.fx); s3('uSunC', V.sun); s3('uAmb', V.amb); s3('uL', L3); s4('uTl', V.tl); s4('uBox', V.box); s4('uMisc', V.misc); if (u.uPx) gl.uniform1f(u.uPx, V.px);
   ['uDet', 'uSha', 'uLgt', 'uMac', 'uMsk', 'uTre', 'uAds', 'uNam', 'uRaw'].forEach((n, i) => { if (u[n]) gl.uniform1i(u[n], i); }); return u; }
 const bindT = (i, t) => { const gl = G.gl; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
 function drawInst(I, idxN, quad) {
@@ -8326,10 +8432,11 @@ function draw(D, v) {
   const diag = Math.hypot(W, H) * 0.5 * v.px, sk = 1 - 0.86 * ov;
   V = { fr: (V ? V.fr : 0) + 1, m0: [v.co, -v.si, v.e], m1: [v.si, v.co, v.f], cen: v.cen, hc: Math.max(G.K * diag, 175), px: v.px, x0: v.x0, x1: v.x1, y0: v.y0, y1: v.y1, box: [D.minx, D.miny, 1 / D.W, 1 / D.H],
     fx: [v.t % 5000, v.wet || 0, night, ov], sun: night ? [0.05, 0.06, 0.10] : warm.map((c) => c * sk * 1.02), amb: night ? [0.085, 0.095, 0.14] : [0.27 + 0.26 * ov, 0.325 + 0.23 * ov, 0.43 + 0.16 * ov], misc: [clamp(0.35 / v.px, 1.2, 5), night ? 0 : 1 - ov, 0, 0] };
-  const low = v.q === 'ahorro' || G.lod > 0, zoom = 1 / v.px; // píxeles por metro
+  V.tl = v.tilt ? [v.tilt[0], v.tilt[1], 14, 0.1] : [1, 0, 1, 0]; if (v.tilt) { V.hc = v.hc; V.misc[1] = 0; }
+  const low = !v.tilt && (v.q === 'ahorro' || G.lod > 0), zoom = 1 / v.px; // píxeles por metro
   const FBo = G._fb, sdiv = low ? 3 : 2, sw = Math.max(8, Math.round(W / sdiv)), sh = Math.max(8, Math.round(H / sdiv));
   if (!FBo.v || FBo.v.w !== sw || FBo.v.h !== sh) { if (FBo.v) { gl.deleteFramebuffer(FBo.v.f); gl.deleteTexture(FBo.v.t); gl.deleteFramebuffer(FBo.v.f2); gl.deleteTexture(FBo.v.t2); } const t = G.tex({ w: sw, h: sh }), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); const t2 = G.tex({ w: sw, h: sh }), f2 = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f2); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t2, 0); FBo.v = { f, t, f2, t2, w: sw, h: sh }; }
-  const layers = low || zoom < 1.1 ? [[0.8, 1, 0, 0]] : zoom < 3 ? [[0.45, 1, 0, 1], [0.95, 0.74, 1.3, 2]] : [[0.32, 1, 0, 1], [0.62, 0.90, 1.1, 2], [1, 0.60, 2.3, 1]];
+  const layers = v.tilt ? [[0.2, 0.62, 0, 1], [0.34, 0.9, 0.6, 2], [0.48, 1, 1.2, 1], [0.62, 0.96, 1.9, 2], [0.76, 0.8, 2.6, 1], [0.89, 0.58, 3.3, 2], [1, 0.32, 4.1, 1]] : low || zoom < 1.1 ? [[0.8, 1, 0, 0]] : zoom < 3 ? [[0.45, 1, 0, 1], [0.95, 0.74, 1.3, 2]] : [[0.32, 1, 0, 1], [0.62, 0.90, 1.1, 2], [1, 0.60, 2.3, 1]];
   bindT(0, TX.det); bindT(5, TX.tre); bindT(1, null);
   gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
   if (!R.baked) { // el suelo con sus matices se prepara una vez
@@ -8350,7 +8457,7 @@ function draw(D, v) {
   // 2) todo lo que tiene altura
   if (!X.gen) { const u = use(P.gen); if (u.uFan) gl.uniform3fv(u.uFan, D.fan || (D.fan = fans([]))); if (R.dyn) drawCells(R.dyn, R.dyn.cells); if (R.mesh) drawCells(R.mesh, R.mesh.cells); }
   if (!X.box) use(P.box), drawInst(R.box, CUBE.n); if (zoom > 1.6 && !X.box) drawInst(R.boxS, CUBE.n);
-  if (R.ppl && zoom > 3 && v.q !== 'ahorro') { use(P.ppl); drawInst(R.ppl); }
+  if (R.ppl && (zoom > 3 || v.tilt) && v.q !== 'ahorro') { use(P.ppl); drawInst(R.ppl); }
   if (R.tree && !X.tre) { const u = use(P.tre); for (let k = layers.length - 1; k >= 0; k--) { gl.uniform4fv(u.uLay, layers[k]); drawInst(R.tree); } }
   // 3) terreno: solo se calcula donde no hay nada encima
   gl.depthMask(false);
@@ -11463,6 +11570,7 @@ function drawBody(g, model, col, col2, num, dmg, showNum, opts) {
 
 // ---------------- Monoplaza realista (dibujado una vez en alta resolución y reutilizado) ----------------
 const F1SPR = new Map();
+const F1W = 0.88; // v1.44: medido: el dibujo medía 2,16 m de ancho; un coche de 2026 mide 1,90
 const F1PX = 36; // píxeles por metro del dibujo
 function f1Sprite(col, col2, num, fwOk, rwOk, spOk, drs, tc) {
   const key = [col, col2, num, fwOk, rwOk, spOk, drs, tc].join('|');
@@ -11475,7 +11583,7 @@ function f1Sprite(col, col2, num, fwOk, rwOk, spOk, drs, tc) {
   const g = cv.getContext('2d');
   g.setTransform(F1PX, 0, 0, F1PX, -X0 * F1PX, -Y0 * F1PX);
   drawF1Real(g, col, col2, num, fwOk, rwOk, spOk, drs, tc);
-  sp = { cv, x: X0, y: Y0, w: X1 - X0, h: Y1 - Y0 };
+  sp = { cv, x: X0, y: Y0 * F1W, w: X1 - X0, h: (Y1 - Y0) * F1W };
   F1SPR.set(key, sp);
   return sp;
 }
@@ -13637,6 +13745,8 @@ function showPreRace() {
     ${suT ? sheet('sh-strat', 'Estrategia de carrera', stratSheetHTML(PT, PT.id || S.trackId, sprintNext() ? sprintLaps() : st.laps)) : ''}
     ${suT ? sheet('sh-setup', 'Reglaje del coche', setupSheetHTML(PT, PT.id || S.trackId, sprintNext() ? sprintLaps() : st.laps)) : ''}
     ${sheet('sh-more', 'Más ajustes', `
+      <div class="row"><span class="k">Incidentes en carrera <small class="muted">(despistes, toques y safety car)</small></span>${segH('incid', INCID, st.incid || 'normal')}</div>
+      <div class="row"><span class="k">Tamaño de los menús</span>${segH('uiz', UIZ, st.uiZ || 'p')}</div>
       <div class="row"><span class="k">Sonido</span><div class="seg"><button class="btn ${st.sound !== false ? 'on' : ''}" data-snd="1">🔊 Sí</button><button class="btn ${st.sound === false ? 'on' : ''}" data-snd="0">🔇 No</button></div><input type="range" min="0" max="100" value="${Math.round((st.vol ?? 0.7) * 100)}" id="mVol" style="flex:1;min-width:120px" title="Volumen"></div>
       <div class="row"><span class="k">Pantalla completa al empezar cada carrera</span><div class="seg"><button class="btn ${st.autoFull !== false ? 'on' : ''}" data-afull="1">⛶ Sí</button><button class="btn ${st.autoFull === false ? 'on' : ''}" data-afull="0">No</button></div></div>
       <div class="row"><span class="k">Cómo se marca el coche que sigues</span><div class="seg"><button class="btn ${(st.marker || 'led') === 'led' ? 'on' : ''}" data-mk="led">💡 Luz debajo</button><button class="btn ${st.marker === 'flecha' ? 'on' : ''}" data-mk="flecha">🔻 Flecha</button><button class="btn ${st.marker === 'circulo' ? 'on' : ''}" data-mk="circulo">⭕ Círculo</button></div></div>
@@ -13968,7 +14078,7 @@ function wxNote() {
 function equalNow(ex) { return ex ? !!ex.equal : S.raceMode === 'libre' && !!S.settings.equalCars; }
 function startRace(ex, pre) {
   if (!ex && !pre && S.settings.grid !== 'random' && S.settings.qMode !== 'rapida') { startQuali(); return; }
-  S.exhibition = ex || null;
+  S.exhibition = ex || null; S.tabla = false; S.sheet = null; $('#tabla').classList.remove('on'); // (v1.44: la tabla no se queda abierta de una carrera a otra)
   // duelo de eras: su propia parrilla solo para montar esta carrera (la de la temporada no se toca)
   const eras = !!(ex && ex.type === 'eras'), baseEntries = S.entries;
   if (eras) S.entries = ex.entries;
@@ -14000,6 +14110,7 @@ function startRace(ex, pre) {
   if (ex) S.sprintNow = false;
   const nLaps = ex ? ex.laps : S.sprintNow ? sprintLaps() : S.settings.laps;
   const opts = { laps: nLaps, seed: S.seed, grid, weather: useWx ? wxR.weather : 'seco', temp: useWx ? wxR.temp : undefined, wear: (WEARMUL[S.settings.wear] || 1) * wearLenK(nLaps) };
+  opts.chaos = (INCID[S.settings.incid] || INCID.normal)[1]; // v1.44
   if (equalNow(ex)) opts.equalCars = true;
   if (!ex) opts.setups = setupsFor(S.entries, S.T, S.trackId, nLaps); // v1.11: reglajes
   if (!ex) opts.plans = stratPlansFor(S.entries); // v1.13: estrategia elegida antes de la carrera
@@ -15108,7 +15219,7 @@ function updateView() {
 }
 $('#btnFull').addEventListener('click', enterFocus);
 $('#hPause').addEventListener('click', () => { setSpeed(0); renderHud(); });
-$('#hudTop').addEventListener('click', (e) => { if (e.target.closest('.wxp')) { showWeather(); return; } if (!e.target.closest('.hgm')) return; MORE.gap(); renderHud(); });
+$('#hudTop').addEventListener('click', (e) => { if (e.target.closest('.wxp')) { showWeather(); return; } if (!e.target.closest('.hgm')) return; if (S.race && (S.race.sc || S.race.scEnding)) { followSC(); return; } MORE.gap(); renderHud(); });
 const SPEEDS = [1, 2, 4, 8, 16];
 // v1.18: modo resumen: la carrera va a x4 y frena sola a x1 en lo importante (salida, última vuelta, tus pilotos peleando o
 // entrando a boxes, toques, trompos, safety car, adelantamientos de los tuyos), y se queda unos segundos en x1
@@ -15176,6 +15287,10 @@ function morphKids(a, b) {
   });
   for (let i = B.length; i < A.length; i++) A[i].remove();
 }
+// color de equipo que se vea sobre negro: si el principal es casi negro, el segundo; y si tampoco, gris claro
+const lumC = (c) => { const m = /^#?([0-9a-f]{6})/i.exec(c || ''); if (!m) return 128; const v = parseInt(m[1], 16); return 0.3 * (v >> 16) + 0.59 * ((v >> 8) & 255) + 0.11 * (v & 255); };
+const visC = (c, c2) => (lumC(c) >= 42 ? c : c2 && lumC(c2) >= 60 ? c2 : '#9a9ba8');
+const tmC = (t) => (t ? visC(t.color, t.carColor2 || t.color2) : '#9a9ba8');
 const noEmo = (s) => String(s).replace(EMO_RE, '').replace(EMO_ANY, '').replace(/\s{2,}/g, ' ').trim();
 const n1 = (x) => x.toFixed(1).replace('.', ',');
 const plz = (n) => `${n}.º`;
@@ -15206,7 +15321,7 @@ function carTip(r, c) {
 }
 function rowHTML(r, c, orders) {
   const sel = c.id === S.sel, hi = S.ordersHi && S.ordersHi.id === c.id && performance.now() - S.ordersHi.t < 1500;
-  const head = `<div class="rb${sel ? ' cur' : ''}${hi ? ' hi' : ''}${c.dnf || c.finished ? ' out' : ''}" data-car="${c.id}" style="--tc:${c.team.color}">`;
+  const head = `<div class="rb${sel ? ' cur' : ''}${hi ? ' hi' : ''}${c.dnf || c.finished ? ' out' : ''}" data-car="${c.id}" style="--tc:${tmC(c.team)}">`;
   const name = `<b>${esc(c.drv.short)}${c.prio ? '<sup>1</sup>' : ''}</b>`;
   const pos = `<span class="rb-p">${c.dnf ? '–' : c.pos}</span>`;
   const nav = `<button class="rb-b" data-nav="1">${icon('volver')}<span>Detrás</span></button><button class="rb-b" data-nav="-1">${icon('sig')}<span>Delante</span></button>`;
@@ -15254,7 +15369,7 @@ function sheetHTML() {
   if (sh.k === 'more') return moreHTML();
   if (sh.k === 'mine') return mineHTML();
   const c = r.cars[sh.id]; if (!c || c.dnf || c.finished) return '';
-  const who = (g, top) => `<div class="hs-w"><span class="hs-n" style="--tc:${c.team.color}">${esc(c.drv.short)}</span><div>${top ? `<p>${top}</p>` : ''}${g}</div></div>`;
+  const who = (g, top) => `<div class="hs-w"><span class="hs-n" style="--tc:${tmC(c.team)}">${esc(c.drv.short)}</span><div>${top ? `<p>${top}</p>` : ''}${g}</div></div>`;
   if (sh.k === 'pace') {
     const p = c.paceMode === 'atacar' ? 'agresivo' : c.paceMode || 'normal', o = (v, t) => optS(`data-os="pace" data-v="${v}"`, t, v === p);
     return who(`<div class="hs-k">${o('agresivo', 'Agresivo')}${o('normal', 'Normal')}${o('conservador', 'Sin riesgo')}${o('cuidar', 'Cuidar')}</div>`);
@@ -15299,19 +15414,35 @@ function mineHTML() {
 function moreHTML() {
   const L = $('#hudList').classList, t = (id, ic, txt, on) => `<button class="hs-t${on ? ' on' : ''}" data-mo="${id}">${icon(ic)}<span>${txt}</span></button>`;
   const ml = (MSG_LEVELS.find(([k]) => k === (S.settings.msgLevel || 'importantes')) || MSG_LEVELS[0])[1];
-  return `<div class="hs-q">${t('cen', 'diana', 'Coche centrado', S.cam.mode === 'seguir' && !S.settings.camLead)}${t('ade', 'sig', 'Mirar adelante', S.cam.mode === 'seguir' && !!S.settings.camLead)}${t('gen', 'mundo', 'Todo el circuito', S.cam.mode === 'general')}${t('rot', 'rotar', 'Girar la vista')}${t('rep', 'camara', RP.unseen && !RP.open ? `Repeticiones: ${RP.unseen}` : 'Repeticiones', RP.open)}${t('gap', 'crono', S.gapMode === 'lider' ? 'Al líder' : 'Intervalo')}${t('list', 'lista', L.contains('off') ? 'Sin torre' : L.contains('min') ? 'Torre corta' : 'Torre')}${t('table', 'grafica', 'Tabla', document.body.classList.contains('tabla'))}${t('names', 'etiqueta', 'Nombres', S.showNames)}${t('line', 'rotar', 'Trazada', S.showLine)}${t('corn', 'lista', 'Curvas', S.showCorners)}${t('msgs', 'mensaje', 'Mensajes: ' + esc(noEmo(ml)).toLowerCase(), S.showMsgs)}${t('snd', sndOn() ? 'sonido' : 'mudo', sndOn() ? 'Sonido' : 'Sin sonido', sndOn())}${t('full', 'ampliar', 'Pantalla', !!document.fullscreenElement)}</div><div class="hs-k k2">${optS('data-mo="skip"', 'Simular el resto')}${optS('data-mo="menu"', 'Menú del juego')}</div>`;
+  return `<div class="hs-q">${t('cen', 'diana', 'Coche centrado', S.cam.mode === 'seguir' && !S.settings.camLead)}${t('ade', 'sig', 'Mirar adelante', S.cam.mode === 'seguir' && !!S.settings.camLead)}${t('gen', 'mundo', 'Todo el circuito', S.cam.mode === 'general')}${t('rot', 'rotar', 'Girar la vista')}${t('rep', 'camara', RP.unseen && !RP.open ? `Repeticiones: ${RP.unseen}` : 'Repeticiones', RP.open)}${t('gap', 'crono', S.towerBat ? 'Batería' : S.gapMode === 'lider' ? 'Al líder' : 'Intervalo')}${t('list', 'lista', L.contains('off') ? 'Sin torre' : L.contains('min') ? 'Torre corta' : 'Torre')}${t('table', 'grafica', 'Tabla', !!S.tabla)}${t('names', 'etiqueta', 'Nombres', S.showNames)}${t('line', 'rotar', 'Trazada', S.showLine)}${t('corn', 'lista', 'Curvas', S.showCorners)}${t('msgs', 'mensaje', 'Mensajes: ' + esc(noEmo(ml)).toLowerCase(), S.showMsgs)}${t('snd', sndOn() ? 'sonido' : 'mudo', sndOn() ? 'Sonido' : 'Sin sonido', sndOn())}${t('full', 'ampliar', 'Pantalla', !!document.fullscreenElement)}</div><div class="hs-k k2">${optS('data-mo="skip"', 'Simular el resto')}${optS('data-mo="menu"', 'Menú del juego')}</div>`;
 }
 const MORE = {
   cen: () => { S.settings.camLead = false; saveAll(); follow(); return true; }, ade: () => { S.settings.camLead = true; saveAll(); follow(); return true; }, gen: () => { fitCam(false, true); return true; }, rot: () => rotateView(1), rep: () => { toggleReplay(); return true; },
-  gap: () => { S.gapMode = S.gapMode === 'lider' ? 'intervalo' : 'lider'; renderHud.last = null; updateButtons(); renderSide(); },
+  gap: () => { if (S.towerBat) { S.towerBat = false; S.gapMode = 'intervalo'; } else if (S.gapMode === 'lider') S.towerBat = true; else S.gapMode = 'lider'; renderHud.last = null; updateButtons(); renderSide(); },
   list: () => { const L = $('#hudList').classList; if (L.contains('off')) L.remove('off', 'min'); else if (L.contains('min')) { L.remove('min'); L.add('off'); } else L.add('min'); $('#hudList')._mh = null; },
-  table: () => { document.body.classList.toggle('tabla'); renderSide(true); return true; },
+  table: () => { showTabla(!S.tabla); return true; },
   names: () => { S.showNames = !S.showNames; updateButtons(); }, line: () => { S.showLine = !S.showLine; updateButtons(); }, corn: () => { S.showCorners = !S.showCorners; updateButtons(); },
   msgs: () => $('#tgMsgs').click(), snd: () => toggleSound(), full: () => { document.fullscreenElement ? exitFocus() : enterFocus(); return true; },
   skip: () => { if (S.race && !S.placeholder && S.race.phase !== 'done' && confirm('¿Simular lo que queda de carrera al instante?')) skipToEndSoft(); return true; },
   menu: () => { S.paused = true; updateButtons(); showMenu(); return true; },
 };
-function openSheet(id, k) { S.sheet = S.sheet && S.sheet.id === id && S.sheet.k === k ? null : { id, k }; renderOrders(true); renderSheet(); }
+// ---- tabla completa: encima de la pista, sin tapar la barra; se cierra con la X, con «Más» o tocando a un piloto
+function showTabla(v) { S.tabla = !!v; const el = $('#tabla'); el.classList.toggle('on', S.tabla); if (S.tabla) { renderTabla(true); el.scrollTop = 0; } renderHud(); }
+function renderTabla(force) {
+  const el = $('#tabla'), r = S.race; if (!S.tabla || !r) return; if (!force && performance.now() - (el._t || 0) < 400) return; el._t = performance.now();
+  const q = r.quali, ld = r.order[0], started = r.startT !== null, myT = mgrTeam() || (S.raceMode === 'libre' && !S.exhibition && seasonOn() && S.champ.season.manager), d3 = (x) => x.toFixed(x >= 100 ? 1 : 2).replace('.', ',');
+  const gp = (c, ref) => { const lb = r.lapsBehind(c, ref); if (lb >= 1) return `+${lb} v`; const g = r.gapBetween(c, ref); return g === null ? '' : d3(Math.max(0, g)); };
+  const rows = r.order.map((c, i) => {
+    const cp = SIM.COMPOUNDS[c.tyre], left = Math.max(0, Math.round((1 - Math.min(1, c.wearLine || 0)) * 100)), gn = started && !q && c.gridPos !== undefined ? c.gridPos - (i + 1) : 0;
+    const st = c.dnf ? 'Abandono' : c.pit ? 'En boxes' : c.finished ? 'En meta' : c.spin || c.recover ? 'Trompo' : c.punct ? 'Pinchazo' : '';
+    return `<tr data-id="${c.id}" class="${c.id === S.sel ? 'cur ' : ''}${myT && c.team.id === myT ? 'mine ' : ''}${c.dnf ? 'dnf' : ''}"><td class="p">${i + 1}</td><td class="n"><i style="background:${tmC(c.team)}"></i>${esc(c.drv.short)}</td>
+      <td class="g ${gn > 0 ? 'up' : gn < 0 ? 'dn' : ''}">${gn ? (gn > 0 ? '+' : '−') + Math.abs(gn) : ''}</td>${st && c.dnf ? `<td colspan="2" class="t">${st}</td>` : `<td class="t">${q ? (isFinite(c.best) ? fmtLap(c.best).replace('.', ',') : '–') : i && started ? gp(c, r.order[i - 1]) : ''}</td><td class="t">${st || (i && started ? (q ? (isFinite(c.best) ? '+' + d3(c.best - ld.best) : '') : gp(c, ld)) : '')}</td>`}
+      <td class="t l${r.fastest && r.fastest.car === c.id ? ' ff' : ''}">${c.last ? fmtLap(c.last).replace('.', ',') : '–'}</td><td class="y"><em style="--c:${cp.col};--p:${left}%"></em>${left}<small>%</small></td><td class="s">${c.stops || 0}</td><td class="b"><s class="${c.boostOn ? 'on' : ''}"><u style="width:${Math.round((c.bat || 0) * 100)}%"></u></s></td></tr>`;
+  }).join('');
+  morph(el, `<div class="tb-h"><b>Tiempos</b><button data-tbx="1" aria-label="Cerrar la tabla">${icon('equis')}</button></div><table><thead><tr><th></th><th>Piloto</th><th></th><th>${q ? 'Mejor' : 'Int.'}</th><th>Líder</th><th>Última</th><th>Goma</th><th>Par.</th><th>Bat.</th></tr></thead><tbody>${rows}</tbody></table>`);
+}
+$('#tabla').addEventListener('click', (e) => { if (e.target.closest('[data-tbx]')) { showTabla(false); return; } const d = e.target.closest('[data-id]'); if (d) { follow(+d.dataset.id); showTabla(false); } });
+function openSheet(id, k) { if (S.tabla) { S.tabla = false; $('#tabla').classList.remove('on'); if (k === 'more') { renderHud(); return; } } S.sheet = S.sheet && S.sheet.id === id && S.sheet.k === k ? null : { id, k }; renderOrders(true); renderSheet(); }
 function closeSheet() { if (S.sheet) { S.sheet = null; renderOrders(true); renderSheet(); } }
 function renderSheet() {
   const el = $('#hudSheet'); if (!el) return;
@@ -15355,43 +15486,47 @@ function renderHud() {
   const r = S.race, leader = r.order[0], q = r.quali;
   const lapNow = r.phase === 'done' || r.phase === 'finishing' ? r.o.laps : Math.min(r.o.laps, Math.max(1, leader.lapsDone + 1));
   const w = r.wx, wt = w.rain >= 0.1 ? 'llueve' : w.wet >= 0.12 ? `mojada ${Math.round(w.wet * 100)} %` : 'seco';
-  morph($('#hudTop'), `<b class="hgm" title="Cambiar entre intervalo y diferencia con el líder">${q ? 'Clasif.' : `${r.startT === null ? '–' : lapNow}/${r.o.laps}`}</b><span class="wxp" title="Parte meteorológico">${icon(w.rain >= 0.1 ? 'lluvia' : w.wet >= 0.12 ? 'nube' : 'sol')}${Math.round(w.temp)}° ${wt}</span>`);
   const ph = phaseInfo(), cap = (s) => s.charAt(0) + s.slice(1).toLowerCase();
-  const st = r.red ? ['red', 'Bandera roja'] : r.sc || r.scEnding ? ['sc', 'Safety car'] : r.vsc ? ['sc', 'Safety car virtual'] : r.phase === 'racing' && !q ? (ph.txt === 'ÚLTIMA VUELTA' ? ['last', 'Última vuelta'] : r.cars.some((c) => c.off > 0.6 && c.v < 12 && !c.pit) || (r.yellows && r.yellows.length) ? ['sc', 'Bandera amarilla'] : ['', 'Pista libre']) : ['off', cap(ph.txt)];
-  const fm = S.flagMsg && performance.now() - S.flagMsg.t < 6000 ? S.flagMsg : null;
-  morph($('#hudChip'), `<span class="hc ${st[0]}"><b>${st[1]}</b>${fm ? `<small>${fm.txt}</small>` : ''}</span>${S.paused ? '<span class="hc off">En pausa</span>' : ''}`);
-  const myT = mgrTeam() || (S.raceMode === 'temporada' && meDrv() ? meDrv().team : null);
+  // v1.44: el estado de la pista es el marco de la torre: amarillo con SC o VSC, rojo con bandera roja, fino y amarillo con amarilla local
+  const yel = r.phase === 'racing' && !q && ((r.yellows && r.yellows.length) || r.cars.some((c) => c.off > 0.6 && c.v < 12 && !c.pit));
+  const st = r.red ? ['red', 'ROJA'] : r.sc || r.scEnding ? ['sc', 'SC'] : r.vsc ? ['sc vs', 'VSC'] : yel ? ['yel', ''] : ['', ''];
+  const lp = q ? 'Clasif.' : r.startT === null ? (/FORMACI/.test(ph.txt) ? 'Form.' : 'Parrilla') : `${lapNow}/${r.o.laps}`;
+  morph($('#hudTop'), `<b class="hgm${/^\d/.test(lp) ? '' : ' tx'}" title="${st[1] ? 'Ver el coche de seguridad' : 'Cambiar la última columna'}">${st[1] ? `<u>${st[1]}</u>` : ''}${st[1] === 'VSC' || st[1] === 'ROJA' ? '' : lp}</b><span class="wxp" title="Parte meteorológico">${icon(w.rain >= 0.1 ? 'lluvia' : w.wet >= 0.12 ? 'nube' : 'sol')}${w.wet >= 0.12 ? Math.round(w.wet * 100) + ' %' : Math.round(w.temp) + '°'}</span>`);
+  { const tw = $('#tower'), k = st[0] || (r.phase === 'racing' && ph.txt === 'ÚLTIMA VUELTA' ? 'last' : ''); if (tw._fr !== k) { tw._fr = k; for (const x of ['sc', 'vs', 'red', 'yel', 'last']) tw.classList.toggle(x, k.split(' ').includes(x)); } }
+  const myT = mgrTeam() || (S.raceMode === 'libre' && !S.exhibition && seasonOn() && S.champ.season.manager) || (S.raceMode === 'temporada' && meDrv() ? meDrv().team : null);
+  const batM = S.towerBat && !q && r.startT !== null;
   const hl = r.order.map((c, i) => {
     let gap = '';
     if (q) gap = !isFinite(c.best) ? '–' : i === 0 ? fmtLap(c.best).replace('.', ',') : '+' + (c.best - leader.best).toFixed(2).replace('.', ',');
     else if (r.startT !== null && i > 0) {
       const ref = S.gapMode === 'lider' ? leader : r.order[i - 1], lb = r.lapsBehind(c, ref);
       if (lb >= 1) gap = `+${lb} v`; else { const gb = r.gapBetween(c, ref); gap = gb === null ? '' : n1(Math.max(0, gb)); }
-    } else if (r.startT !== null && i === 0) gap = 'Líder';
+    } else if (r.startT !== null && i === 0) gap = S.gapMode === 'lider' ? 'Líder' : 'Int.';
+    if (batM) gap = `<s class="${c.boostOn ? 'on' : ''}"><u style="width:${Math.round((c.bat || 0) * 10) * 10}%"></u></s>`;
     if (c.dnf) gap = 'Fuera'; else if (c.pit) gap = 'Box';
     const dm = c.dmg || {}, hurt = !c.dnf && (c.punct || dm.fw > 0.2 || dm.rw > 0.2 || dm.su > 0.25 || dm.sp >= 0.55);
     const pen = !c.dnf && ((c.pen || 0) > 0 || c.dtPending || (r.inquiries && r.inquiries.some((x) => x.blame === c.id)));
     const fl = r.fastest && r.fastest.car === c.id && !q, bad = !c.dnf && !c.pit && (c.spin || c.recover || c.off > 0.6);
     const cp = SIM.COMPOUNDS[c.tyre], left = Math.max(0, Math.round((1 - Math.min(1, c.wearLine || 0)) * 10) * 10);
-    return `<div data-id="${c.id}" class="${c.id === S.sel ? 'cur ' : ''}${myT && c.team.id === myT ? 'mine ' : ''}${c.dnf ? 'dnf ' : ''}${bad ? 'bad' : ''}"><b>${i + 1}</b><i style="background:${c.team.color}"></i><span class="hn">${esc(c.drv.short)}${pen ? '<u class="fp" title="Sanción pendiente o investigado"></u>' : ''}${hurt ? `<u class="fh${c.punct || dm.fw > 0.5 || dm.rw > 0.5 ? ' x' : ''}" title="Coche dañado"></u>` : ''}${fl ? '<u class="ff" title="Vuelta rápida"></u>' : ''}</span>${c.dnf ? '' : `<s class="${c.boostOn ? 'on' : ''}" title="Batería"><u style="height:${Math.round((c.bat || 0) * 10) * 10}%"></u></s>`}<em style="--c:${cp.col};--p:${left}%" title="${cp.name}"></em><span class="hg">${gap}</span></div>`;
+    return `<div data-id="${c.id}" class="${c.id === S.sel ? 'cur ' : ''}${myT && c.team.id === myT ? 'mine ' : ''}${c.dnf ? 'dnf ' : ''}${bad ? 'bad' : ''}"><b>${i + 1}</b><i style="background:${tmC(c.team)}"></i><span class="hn">${esc(c.drv.short)}${pen ? '<u class="fp" title="Sanción pendiente o investigado"></u>' : ''}${hurt ? `<u class="fh${c.punct || dm.fw > 0.5 || dm.rw > 0.5 ? ' x' : ''}" title="Coche dañado"></u>` : ''}${fl ? '<u class="ff" title="Vuelta rápida"></u>' : ''}</span><em style="--c:${cp.col};--p:${left}%" title="${cp.name}"></em><span class="hg">${gap}</span></div>`;
   }).join('');
   const L = $('#hudList'); $('#tower').classList.toggle('q', !!q);
   if (morph(L, hl)) renderHud.last = hl;
   // alto de cada fila: el que quepa (hasta 19 px en el móvil y 23 en pantallas grandes)
-  { const av = innerHeight - 34 - (innerWidth < 700 ? 190 : 60), rh = Math.max(12, Math.min(innerWidth >= 900 ? 24 : 19, Math.floor(av / r.order.length))); if (L._rh !== rh) { L._rh = rh; $('#tower').style.setProperty('--rh', rh + 'px'); } }
-  updateView(); renderOrders(); renderWeather(); if (S.sheet || $('#hudSheet').classList.contains('on')) renderSheet();
+  { const av = innerHeight - 34 - (innerWidth < 700 ? 170 : 60), rh = Math.max(11, Math.min(innerWidth >= 900 ? 20 : 15, Math.floor(av / r.order.length))); if (L._rh !== rh) { L._rh = rh; $('#tower').style.setProperty('--rh', rh + 'px'); } }
+  updateView(); renderOrders(); renderWeather(); renderTabla(); if (S.sheet || $('#hudSheet').classList.contains('on')) renderSheet();
   morph($('#hSpeed'), `${S.hlOn ? 'x' + (S.hlNow || 4) : 'x' + S.speed}`);
   morph($('#hPause'), icon(S.paused ? 'play' : 'pausa'));
   { const e = $('#hCenter'), c = S.cam.mode !== 'seguir' && S.sel !== null && r.cars[S.sel] ? r.cars[S.sel] : null; if (e._c !== (c ? c.id : -1)) { e._c = c ? c.id : -1; e.style.display = c ? '' : 'none'; if (c) e.innerHTML = icon('diana') + esc(c.drv.short); } }
   const on = (id, v) => { const e = $(id); if (e._on !== v) { e._on = v; e.classList.toggle('on', v); } };
-  on('#hHlQ', !!S.hlOn); on('#hMine', !!(S.sheet && S.sheet.k === 'mine')); on('#hMore', !!(S.sheet && S.sheet.k === 'more')); on('#hPause', !!S.paused);
+  on('#hHlQ', !!S.hlOn); on('#hMine', !!(S.sheet && S.sheet.k === 'mine')); on('#hMore', !!(S.tabla || (S.sheet && S.sheet.k === 'more'))); on('#hPause', !!S.paused);
   { const e = $('#hMine'), v = !!canOrder(); if (e._v !== v) { e._v = v; e.style.display = v ? '' : 'none'; } }
   { // lo que queda a la derecha de la torre: la franja de dirección de carrera, las repeticiones y los mensajes
     const rpE = $('#replay'), rpOn = !!(rpE && !rpE.classList.contains('hidden')), now = performance.now(), key = rpOn + '|' + L.className + '|' + !!q + '|' + innerWidth + 'x' + innerHeight;
     if (renderHud.lay !== key || now - (renderHud.layT || 0) > 1500) {
       renderHud.lay = key; renderHud.layT = now;
       const V = $('#view'), vr = V.getBoundingClientRect(), lr = $('#tower').getBoundingClientRect(), rr2 = rpOn ? rpE.getBoundingClientRect() : null;
-      const vars = { '--rcL': Math.round(lr.right - vr.left + 8) + 'px', '--rcT': (rr2 && rr2.height ? Math.round(rr2.bottom - vr.top + 6) : Math.round($('#hudChip').getBoundingClientRect().bottom - vr.top + 8)) + 'px', '--twB': Math.round(lr.bottom - vr.top) + 'px' };
+      const vars = { '--rcL': Math.round(lr.right - vr.left + 8) + 'px', '--rcT': (rr2 && rr2.height ? Math.round(rr2.bottom - vr.top + 6) : Math.round(lr.top - vr.top)) + 'px', '--twB': Math.round(lr.bottom - vr.top) + 'px' };
       V._vars = V._vars || {};
       for (const k in vars) if (V._vars[k] !== vars[k]) { V._vars[k] = vars[k]; V.style.setProperty(k, vars[k]); }
     }
@@ -15399,7 +15534,6 @@ function renderHud() {
 }
 $('#hudList').addEventListener('click', (e) => { const d = e.target.closest('[data-id]'); if (d) { follow(+d.dataset.id); renderSide(true); renderHud(); renderOrders(true); } });
 $('#hCenter').addEventListener('click', () => { follow(); renderHud(); });
-$('#hudChip').addEventListener('click', () => { if (S.race && (S.race.sc || S.race.scEnding)) followSC(); });
 
 // ---- mensajes: las banderas van en el cartel de arriba, con su motivo; lo de los pilotos, en tarjetas cortas debajo.
 // Como mucho dos a la vez; las de los tuyos, en blanco y con preferencia
@@ -15437,9 +15571,11 @@ function msgShort(r, e, full) {
 }
 function pushMsg(r, e, full, imp, now) {
   const m = msgShort(r, e, full); if (!m) return false;
-  if (m.flag) { S.flagMsg = { txt: m.t, t: now }; return false; }
+  if (m.flag) { // con su marco en la torre; aquí, el motivo en una tarjeta corta
+    const k = /^roja/.test(e.type) && e.type !== 'roja_fin' ? 'fr' : /^(verde|vsc_fin|roja_fin|relanzada|grua_fin)$/.test(e.type) ? 'fv' : /^(lluvia|pista)$/.test(e.type) ? 'fw' : /^(ultima|drs|formacion_fin)$/.test(e.type) ? 'fn' : 'fy';
+    S.msgs = S.msgs.filter((x) => !x.fg); S.msgs.push({ id: -1, ty: 'flag', fg: true, k, t: m.t, s: '', at: now, imp: 5, mine: false, col: '' }); return true; }
   const M = mgrTeam() || (meDrv() || {}).team, ids = [e.car, e.on, e.a, e.b, e.rear, e.front, e.victim].filter((x) => x !== undefined && x !== null && r.cars[x]);
-  m.mine = ids.some((id) => r.cars[id].team.id === M || (!M && id === S.sel)); if (m.id === undefined || m.id === null) m.id = ids[0]; m.imp = imp; m.t = m.t; m.at = now; m.col = r.cars[m.id] ? r.cars[m.id].team.color : '#b9bac6';
+  m.mine = ids.some((id) => r.cars[id].team.id === M || (!M && id === S.sel)); if (m.id === undefined || m.id === null) m.id = ids[0]; m.imp = imp; m.t = m.t; m.at = now; m.col = r.cars[m.id] ? tmC(r.cars[m.id].team) : '#b9bac6';
   // lo último de un mismo piloto sustituye a lo anterior del mismo tipo (tres adelantamientos seguidos = una tarjeta)
   const k = S.msgs.findIndex((x) => x.id === m.id && x.ty === e.type && now - x.at < 2500); m.ty = e.type; if (k >= 0) S.msgs.splice(k, 1); S.msgs.push(m); return true;
 }
@@ -15447,7 +15583,7 @@ function renderMsgs() {
   const box = $('#msgs'); if (!box) return;
   const now = performance.now(), life = 5200 / Math.max(1, Math.sqrt(S.speed || 1)) + 300;
   let L = S.showMsgs ? S.msgs.filter((m) => now - m.at < life + (m.mine ? 900 : 0)) : [];
-  if (L.length > 2) { const own = L.filter((m) => m.mine).slice(-2), oth = L.filter((m) => !m.mine).sort((a, b) => a.imp - b.imp || a.at - b.at).slice(-Math.max(own.length ? 1 : 2, 2 - own.length)); L = own.concat(oth).sort((a, b) => a.at - b.at).slice(-3); }
+  if (L.length > 2) { const fg = L.filter((m) => m.fg), own = L.filter((m) => m.mine).slice(-2), oth = L.filter((m) => !m.mine && !m.fg).sort((a, b) => a.imp - b.imp || a.at - b.at).slice(-Math.max(own.length ? 1 : 2, 2 - own.length)); L = fg.concat(own, oth).sort((a, b) => a.at - b.at).slice(-3); }
   morph(box, L.map((m) => `<div class="mc ${m.k}${m.mine ? ' my' : ''}${now - m.at > life - 350 ? ' end' : ''}" style="--tc:${m.col}"><span>${m.t}</span>${m.s ? `<small>${m.s}</small>` : ''}</div>`).join(''));
 }
 
@@ -15460,15 +15596,15 @@ function carImg(tm, num) {
   if (!tm) return '';
   const c1 = tm.carColor || tm.color, c2 = tm.carColor2 || tm.color2 || '#222', md = tm.model || 'f1', k = [c1, c2, num, md].join('|'); if (CARIMG.has(k)) return CARIMG.get(k);
   if (CARIMG.size > 60) CARIMG.clear();
-  const s = 96, cv = document.createElement('canvas'); cv.width = Math.round(2.64 * s); cv.height = Math.round(6 * s); const g = cv.getContext('2d');
-  g.setTransform(0, -s, s, 0, cv.width / 2, cv.height / 2 - 0.05 * s);
+  const s = 96, kw = md === 'f1' ? F1W : 1, cv = document.createElement('canvas'); cv.width = Math.round(2.64 * s * kw); cv.height = Math.round(6 * s); const g = cv.getContext('2d');
+  g.setTransform(0, -s, s * kw, 0, cv.width / 2, cv.height / 2 - 0.05 * s);
   let u = '';
   try { if (ERA_MODELS.includes(md) && !CUSTOM.models[md]) eraDraw(g, md, c1, c2, num, true, true, null); else if (md === 'f1' && !CUSTOM.models.f1) drawF1Real(g, c1, c2, num, true, true, true, false, '#ffd12b'); else drawBody(g, md, c1, c2, num, {}, true, {}); u = cv.toDataURL('image/png'); } catch (e) { console.warn('coche', e); }
   CARIMG.set(k, u); return u;
 }
 const tagH = (t) => `<span class="mt-tag"><span>${t}</span></span>`;
-const slash = (c) => `<i class="slh" style="background:${c}"></i>`;
-const lastNm = (d) => esc((d.name || '').split(' ').slice(-1)[0] || d.short);
+const slash = (c, c2) => `<i class="slh" style="background:${visC(c, c2)}"></i>`;
+const lastNm = (d) => esc((d.name || '').replace(/\s*\([^)]*\)\s*$/, '').split(' ').slice(-1)[0] || d.short);
 // ---- barra de abajo de los menús
 function navHTML(sel) {
   const ss = seasonOn() ? S.champ.season : null, mg = ss && ss.manager && teamById(ss.manager), off = mg && (ss.offers || []).some((o) => myOfferDrv(o.driver, mg.id));
@@ -15495,13 +15631,14 @@ function homeHTML() {
   const show = ix < 0 ? L.slice(0, 4) : ix < 3 ? L.slice(0, 4) : [L[0], ...L.slice(ix - 1, ix + 1), ...(L[ix + 1] ? [L[ix + 1]] : [])];
   const pend = pendingList();
   return `<div class="mh"><div class="mh-pic">${foto(id, 1) ? `<img src="${foto(id, 1)}" alt="">` : ''}</div>
-    <div class="mh-top"><span class="mh-team">${tm ? `<i class="slh" style="background:${tm.color}"></i>${esc(tm.name)}` : `Temporada ${ss.year}`}</span><span>${ss.manager ? money(ss.budgets[ss.manager] ?? 0) : ''}</span></div>
+    <div class="mh-top"><span class="mh-team">${tm ? `${slash(tm.color, tm.carColor2 || tm.color2)}${esc(tm.name)}` : `Temporada ${ss.year}`}</span><span>${ss.manager ? money(ss.budgets[ss.manager] ?? 0) : ''}</span></div>
     ${d && !done ? `<div class="mh-map">${trackMapSVGid(id)}</div>` : ''}
     <div class="mh-hero">${tagH(done ? `Temporada ${ss.year}` : `Carrera ${nR + 1} de ${ss.n}`)}<h1 style="${nm.length > 11 ? 'font-size:' + Math.max(30, Math.round(620 / nm.length)) + 'px' : ''}">${esc(nm)}</h1><p>${done ? 'Ya está todo decidido' : homeWx(id, wx)}</p></div>
     <div class="mh-in"><button class="cta" data-home="cont">${done ? 'Ver el final' : 'Ir a la carrera'}${icon('sig')}</button>
     ${pend.length ? `<div class="pend">${pend.slice(0, 3).map(([k, ic, t]) => `<button class="pend-it" data-pend="${k}"><span>${ic}</span>${esc(t)}</button>`).join('')}</div>` : ''}
     ${mine.length ? `<div class="mh-dr">${mine.slice(0, 2).map((x) => `<button data-drv="${x.id}"><img src="${carImg(tm, x.num)}" alt=""><span>${lastNm(x)}</span><b>${posD(x) ? plz(posD(x)) : '–'}</b><small>${ptsD(x)} ${ptsD(x) === 1 ? 'punto' : 'puntos'}</small></button>`).join('')}</div>` : ''}
-    <div class="mh-ct"><h3>Escuderías<button data-home="champ">Ver el mundial</button></h3>${show.map(([p, t, pt]) => `<div class="${tm && t.id === tm.id ? 'me' : ''}"><b>${p}</b>${slash(t.color)}<span>${esc(t.name)}</span><em>${pt}</em></div>`).join('')}</div></div></div>`;
+    <div class="mh-2">${[['Pilotos', st.drivers.map((x, i) => [i + 1, drvById(x.id), x.pts]).filter((x) => x[1]), (d2) => lastNm(d2), (d2) => teamById(d2.team), (d2) => tm && d2.team === tm.id], ['Escuderías', L, (t) => esc(t.short || t.name), (t) => t, (t) => tm && t.id === tm.id]].map(([h, A, nmF, tF, meF]) => { const own = A.filter((x) => meF(x[1])), top = A.slice(0, 7 + Math.max(0, Math.min(5, Math.floor((innerHeight / (UIZ[S.settings.uiZ] || UIZ.p)[1] - 850) / 27)))); for (const o of own) if (!top.includes(o)) { let q = top.length - 1; while (q >= 0 && meF(top[q][1])) q--; top.splice(q, 1); top.push(o); } top.sort((x, y) => x[0] - y[0]); return `<div class="mh-ct"><h3>${h}</h3>${top.map(([p, x, pt]) => { const t = tF(x) || {}; return `<div class="${meF(x) ? 'me' : ''}"><b>${p}</b>${slash(t.color || '#666', t.carColor2 || t.color2)}<span>${nmF(x)}</span><em>${pt}</em></div>`; }).join('')}</div>`; }).join('')}</div>
+    <button class="mh-all" data-home="champ">Ver el mundial completo</button></div></div>`;
 }
 // ---- filas de clasificación (resultados, parrilla, mundial)
 const listRow = (o) => `<div class="lr${o.me ? ' me' : ''}${o.dim ? ' dim' : ''}" ${o.attr || ''}><b>${o.pos}</b>${slash(o.col)}<span><strong>${o.name}</strong>${o.sub ? `<small>${o.sub}</small>` : ''}</span>${o.mid ? `<em class="lr-m">${o.mid}</em>` : ''}<em>${o.val}</em>${o.pts !== undefined ? `<u>${o.pts}</u>` : ''}</div>`;
@@ -15512,18 +15649,36 @@ function cocheTop(tm, rows, sel) {
 // ---- piloto a pantalla completa
 const KEY_ST = [['ritmo', 'Ritmo'], ['adelantar', 'Adelantar'], ['frenada', 'Frenada'], ['defender', 'Defender'], ['lluvia', 'Lluvia'], ['salidas', 'Salidas']];
 function pilHero(d, tm, mine, acts) {
-  const bar = ([k, n]) => `<div><span>${n}</span><b>${d.stats[k] ?? '–'}</b><em><u style="width:${d.stats[k] || 0}%" class="${(d.stats[k] || 0) >= 88 ? 'top' : ''}"></u></em></div>`;
-  return `<div class="ph"><div class="ph-bg"></div><div class="ph-n" aria-hidden="true">${d.num}</div><img src="${carImg(tm, d.num)}" alt=""><div class="ph-t"><div><h2>${esc(d.name)}</h2><p>${DATA.flagOf(d.nat)} ${d.age} años ${rarBadge(d)}</p></div><b>${DATA.overall(d.stats)}</b></div></div>
-    <div class="ph-in">${mine.length > 1 ? `<div class="ph-sw">${mine.map((x) => `<button data-drv="${x.id}" class="${x.id === d.id ? 'on' : ''}">${x.vacant ? 'Asiento libre' : lastNm(x)}</button>`).join('')}</div>` : ''}
-    <div class="ph-st">${KEY_ST.map(bar).join('')}</div>
-    <div class="ph-f"><div>Techo<b>${d.pot ? potTxt(d) : '–'}</b></div><div>Contrato<b>${(d.contract ?? 1) <= 1 ? 'Acaba ya' : `${d.contract} años`}</b></div><div>Ánimo<b>${noEmo(moralTxt(d.moral))}</b></div><div>Sueldo<b>${money(salaryOf(d))}</b></div><div>Nota media<b>${ratingAvg(d.id) !== null ? String(ratingAvg(d.id)).replace('.', ',') : '–'}</b></div><div>Trae<b>${d.pay ? money(d.pay) : 'Nada'}</b></div></div>
-    <div class="traits">${traitChips(d, true)}${d.tech ? '<span class="trait" title="Ayuda a los ingenieros: mejoras más baratas y reglaje más fino">Buen técnico</span>' : ''}</div>${statsDetails(d)}${acts}</div>`;
+  const two = mine.slice(0, 2), st = standings(), pd = (x) => { const k = st.drivers.findIndex((q) => q.id === x.id); return k < 0 ? '' : `${plz(k + 1)}, ${st.drivers[k].pts} ptos`; };
+  const card = (x) => x.vacant ? `<button data-drv="${x.id}" class="du${x.id === d.id ? ' on' : ''}"><span class="du-t"><strong>Asiento libre</strong></span></button>` : `<button data-drv="${x.id}" class="du${x.id === d.id ? ' on' : ''}"><u aria-hidden="true">${x.num}</u><img src="${carImg(tm, x.num)}" alt=""><b>${DATA.overall(x.stats)}</b><span class="du-t"><strong>${lastNm(x)}</strong><small>${DATA.flagOf(x.nat)} ${x.age} años${pd(x) ? `, ${pd(x)}` : ''}</small></span></button>`;
+  const A = two[0], B = two[1], val = (x, k) => (x && !x.vacant ? x.stats[k] : undefined);
+  const row = ([k, n]) => { const p = val(A, k), q = val(B, k); if (p === undefined && q === undefined) return ''; const b = (v, w) => `<em><u style="width:${v || 0}%" class="${v !== undefined && w !== undefined && v > w ? 'top' : ''}"></u></em>`; return `<div class="cp"><b class="${p < q ? 'lo' : ''}">${p ?? ''}</b>${b(p, q)}<span>${n}</span>${B ? b(q, p) : '<em></em>'}<b class="${q < p ? 'lo' : ''}">${q ?? ''}</b></div>`; };
+  const F = (n, f) => `<div class="cp tx"><b>${A && !A.vacant ? f(A) : ''}</b><span>${n}</span><b>${B && !B.vacant ? f(B) : ''}</b></div>`;
+  return `<div class="duo${B ? '' : ' one'}">${two.map(card).join('')}</div><div class="ph-in">${STAT_NAMES.map(row).join('')}
+    ${F('Techo', (x) => (x.pot ? potTxt(x) : '–'))}${F('Contrato', (x) => ((x.contract ?? 1) <= 1 ? '<i>Acaba ya</i>' : `${x.contract} años`))}${F('Sueldo', (x) => money(salaryOf(x)))}${F('Ánimo', (x) => noEmo(moralTxt(x.moral)))}${F('Nota media', (x) => (ratingAvg(x.id) !== null ? String(ratingAvg(x.id)).replace('.', ',') : '–'))}
+    ${two.some((x) => x.pay) ? F('Trae por carrera', (x) => (x.pay ? money(x.pay) : '–')) : ''}
+    <div class="duo-t">${two.map((x) => `<div class="traits">${x.vacant ? '' : rarBadge(x) + traitChips(x, true) + (x.tech ? '<span class="trait" title="Ayuda a los ingenieros: mejoras más baratas y reglaje más fino">Buen técnico</span>' : '')}</div>`).join('')}</div>
+    <h3>Qué hacer con ${lastNm(d)}</h3>${acts}</div>`;
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-drv]'); if (!b || !seasonOn()) return; S.ofDrv = b.dataset.drv; if (!S.champ.season.manager) { hideHome(); showChamp('pilotos', true); return; } hideHome(); S.ofTab = 'pilotos'; showOffice(); if ($('#mbox .pw-body')) $('#mbox .pw-body').scrollTop = 0; });
 
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.44', items: [
+    "📏 Los menús ocupan mucho menos: letra y botones más pequeños, filas en vez de tarjetas y casi todo visible sin bajar. En «Más» eliges el tamaño (mínimo, pequeño, medio o grande)",
+    "👥 Pilotos: tus dos pilotos se ven a la vez, comparados dato a dato. El mercado, los rivales y la cantera son listas; al tocar a uno se abren sus stats y lo que puedes hacer",
+    "🏠 Inicio: las clasificaciones de pilotos y de escuderías, juntas",
+    "📺 Carrera: la clasificación de la izquierda es un tercio más estrecha y las barras de abajo, más bajas",
+    "🟡 Fuera el cartel de «Pista libre». Con safety car la clasificación se enmarca en amarillo y pone SC o VSC; con bandera roja, en rojo. El motivo sale en un mensaje corto",
+    "🎬 Las repeticiones y los mensajes empiezan arriba del todo, a la altura de la clasificación",
+    "📊 La tabla de tiempos es nueva, caben los 24 pilotos y ya se cierra: con la X, con «Más» o tocando a un piloto. Antes se quedaba puesta incluso en la carrera siguiente",
+    "🔁 Tocando la cabecera de la clasificación cambia la última columna: intervalo, distancia al líder o batería",
+    "🏎 Los coches eran un 14 % más anchos de la cuenta: ahora tienen la proporción de un F1 de 2026 (1,90 m de ancho)",
+    "💥 «Incidentes en carrera» en Más ajustes: pocos, normal o muchos. Los pilotos se equivocan a veces al calcular, más los agresivos y los irregulares",
+    "🏢 La sede es nueva: en 3D con el mismo motor que los circuitos, con edificio de cristal, estanque, simulador, túnel de viento, fábrica, karting, aparcamientos, bosque y pista privada. Crece con cada nivel y se ven las obras",
+    "🎨 Los equipos de color negro ya se distinguen en listas y clasificaciones, y el ánimo ya no sale con mil decimales",
+  ] },
   { v: '1.43', items: [
     "🎨 Todas las pantallas son nuevas: negro, rojo y blanco, letra de carreras, el coche y el circuito como protagonistas y una barra de cinco botones abajo (Inicio, Coche, Pilotos, Sede y Más). Fuera los cascos y los dibujos del podio",
     "📺 Carrera a pantalla completa: sin la barra de arriba, clasificación compacta, aviso de bandera con su motivo y una barra fina por piloto con posición, sectores, última vuelta, gomas y en qué puesto saldría si para",
@@ -16924,28 +17079,33 @@ function pwWrap(back) {
   box.classList.add('pw-screen');
 }
 // ---------------- Menú con todas las opciones ----------------
+// v1.44: tamaño de los menús (escala de todo) y cuántos incidentes hay en carrera
+const UIZ = { mp: ['Mínimo', 0.7], p: ['Pequeño', 0.79], m: ['Medio', 0.9], g: ['Grande', 1] }, INCID = { pocos: ['Pocos', 0.3], normal: ['Normal', 1.6], muchos: ['Muchos', 3.5] };
+function uiZoom() { document.documentElement.style.setProperty('--uz', (UIZ[S.settings.uiZ] || UIZ.p)[1]); }
+document.addEventListener('click', (e) => { const z = e.target.closest && e.target.closest('[data-uiz]'), n = e.target.closest && e.target.closest('[data-incid]'); if (!z && !n) return; if (z) { S.settings.uiZ = z.dataset.uiz; uiZoom(); } else S.settings.incid = n.dataset.incid; saveAll(); (z || n).parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === (z || n))); });
+const segH = (attr, L, cur) => `<div class="seg sg">${Object.entries(L).map(([k, v]) => `<button class="btn ${k === cur ? 'on' : ''}" data-${attr}="${k}">${v[0]}</button>`).join('')}</div>`;
 function showMenu() {
   const inRace = S.race && !S.placeholder && S.race.phase !== 'done';
   const ss = seasonOn() && S.champ.season;
   const items = [
     inRace ? ['back', '▶', 'Seguir viendo la carrera', 'Cerrar el menú y volver a la pista'] : null,
     inRace ? ['race', '🏁', 'Dejar esta carrera y preparar otra', 'Lo que ha pasado en esta no cuenta'] : null,
-    ['free', '🏁', 'Carrera suelta', 'Cualquier circuito, sin contar para la temporada'],
-    ['champ', '🏆', 'Campeonato', 'Clasificación, calendario e historial'],
-    ['fama', '🏛', 'Salón de la fama', 'La historia de cada piloto y los récords de vuelta'],
-    ['eras', '⏳', 'Duelo de eras', 'Leyendas de la F1 contra los pilotos de hoy, con el mismo coche'],
+    ['free', '🏁', 'Carrera suelta', 'No cuenta para la temporada'],
+    ['champ', '🏆', 'Campeonato', 'Clasificación e historial'],
+    ['fama', '🏛', 'Salón de la fama', 'Pilotos y récords de vuelta'],
+    ['eras', '⏳', 'Duelo de eras', 'Leyendas contra los de hoy'],
     ['saves', '💾', 'Partidas', slotIdx().list.length > 1 ? `${slotIdx().list.length} partidas, jugando «${esc(slotCur().name)}»` : 'Guarda esta y empieza otra'],
-    ['leg', '⭐', 'Leyendas', 'Quién hay y cómo se desbloquea cada una para la temporada'],
-    ['school', '🏫', 'Escuela de pilotaje', 'Que aprendan cada circuito, del tirón: rápidos, limpios, gomas, lluvia, salidas y peleas'],
-    ['teams', '🎨', 'Escuderías y pilotos', 'Nombres, colores, stats, rasgos y estrategas'],
+    ['leg', '⭐', 'Leyendas', 'Cómo se desbloquean'],
+    ['school', '🏫', 'Escuela de pilotaje', 'Que aprendan cada circuito'],
+    ['teams', '🎨', 'Escuderías y pilotos', 'Nombres, colores y stats'],
     ['edit', '✏', 'Editor de circuitos', 'Dibuja tus propios circuitos'],
-    ['season', '🆕', 'Nueva temporada', 'Empezar otra desde el principio'],
+    ['season', '🆕', 'Nueva temporada', 'Empezar otra'],
     ['news', '📰', 'Novedades', 'Qué ha cambiado en cada versión'],
-    ['acad', '🧪', 'Avanzado: redes neuronales', 'La academia antigua (opcional): redes para decidir las peleas y estrategas. Lo de pilotar ya lo hace la escuela'],
+    ['acad', '🧪', 'Redes neuronales', 'La academia antigua, opcional'],
   ].filter(Boolean);
   hideHome();
   modal(`<div class="pw-top">${inRace ? '<button class="back" id="menuClose" title="Volver">‹</button>' : ''}<h1>Más</h1><span class="of-bud mv">${esc(($('#brand small') || {}).textContent || '').replace(/ · FASE.*/, '')}</span></div>
-    <div class="pw-body"><div class="menu-l">${items.map(([k, ic, t, d]) => `<button data-menu="${k}"><span class="mi-ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div>${navHTML('more')}`);
+    <div class="pw-body"><div class="menu-l">${items.map(([k, ic, t, d]) => `<button data-menu="${k}"><span class="mi-ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div><div class="mn-set"><span>Tamaño de los menús</span>${segH('uiz', UIZ, S.settings.uiZ || 'p')}</div></div>${navHTML('more')}`);
   $('#mbox').classList.add('pw-screen');
   if ($('#menuClose')) $('#menuClose').onclick = () => { closeModal(); S.paused = false; updateButtons(); };
   $$('#mbox [data-menu]').forEach((b) => (b.onclick = () => {
@@ -18992,19 +19152,142 @@ function campusInfoHTML(tm, b, id) {
   if (id === 'hq') return `<div class="of-card"><div class="of-ch"><span class="fl">🏢</span><div><b>Sede de ${esc(tm.name)}</b><small>Crece cuantas más instalaciones tienes (nivel ${M.L.hq} de 5; con el 5, helipuerto en el tejado).${M.partner ? ` Ondea la bandera de tu equipo B, ${esc(M.partner.name)}.` : ''}</small></div></div></div>`;
   return '';
 }
+// ---------------- v1.44 · La sede en 3D con el mismo motor de los circuitos (se incrusta en app.js) ----------------
+// Un recinto de verdad: edificio principal de cristal con atrio y estanque, simulador, túnel de viento con su circuito de aire,
+// fábrica con naves, motores, circuito de karts de la cantera, aparcamientos, bosque y una pista privada alrededor.
+const CP3 = { D: null, key: '', free: null };
+const CP_SPOT = { hq: [0, -22, 34, 66], sim: [-122, -34, 14, 34], tunel: [122, -30, 14, 46], fab: [-118, 58, 12, 48], eng: [122, 60, 14, 38], jr: [18, 100, 4, 48] }; // x, y, alto, radio
+function cpTrack() {
+  const P = [[-150, 142], [-40, 150], [70, 146], [150, 150], [204, 122], [212, 60], [190, 10], [208, -44], [196, -104], [140, -124], [60, -112], [-10, -126], [-90, -120], [-160, -128], [-206, -96], [-198, -30], [-214, 30], [-206, 104]], n = P.length, pts = [];
+  for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], d = P[(i + 2) % n]; for (let k = 0; k < 20; k++) { const t = k / 20, f = (q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t); pts.push([f(0), f(1)]); } }
+  let L = 0; const cu = [0]; for (let i = 0; i < pts.length; i++) { const q = pts[(i + 1) % pts.length]; L += Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]); cu.push(L); }
+  const N = Math.round(L / 2.4), ds = L / N, T = { N, ds, L, hw: 5.2, env: 'bosque', cx: new Float32Array(N), cy: new Float32Array(N), nx: new Float32Array(N), ny: new Float32Array(N), dRL: new Float32Array(N), kerb: new Uint8Array(N) };
+  for (let i = 0, j = 0; i < N; i++) { const s = i * ds; while (cu[j + 1] < s) j++; const t = (s - cu[j]) / (cu[j + 1] - cu[j]), a = pts[j], b = pts[(j + 1) % pts.length]; T.cx[i] = a[0] + (b[0] - a[0]) * t; T.cy[i] = a[1] + (b[1] - a[1]) * t; }
+  const an = []; for (let i = 0; i < N; i++) { const a = (i + N - 2) % N, b = (i + 2) % N, dx = T.cx[b] - T.cx[a], dy = T.cy[b] - T.cy[a], l = Math.hypot(dx, dy); T.nx[i] = -dy / l; T.ny[i] = dx / l; an.push(Math.atan2(dy, dx)); }
+  for (let i = 0; i < N; i++) { let d = an[(i + 5) % N] - an[(i + N - 5) % N]; d = Math.atan2(Math.sin(d), Math.cos(d)); const k = d / (10 * ds); T.kerb[i] = Math.abs(k) > 0.018 ? 1 : 0; T.dRL[i] = clampN(k * 130, -3.2, 3.2); }
+  return T;
+}
+function cpBuild(tm) {
+  const M0 = campusModel(tm), L = M0.L, T = cpTrack(), rng = GFX.rngOf(4242), X0 = -430, Y0 = -350, W = 860, H = 700;
+  const C = GFX.Collector({ R: 1, minx: X0, miny: Y0, maxx: X0 + W, maxy: Y0 + H, distAt: () => 100, hw: 5, RO: 5 }), M = C.mesh, dyn = GFX.MeshB();
+  const col = lumC(M0.col) < 26 ? '#1b1d22' : M0.col, col2 = M0.col2, glass = '#7fa3bd', white = '#e9ecef', occ = [], roads = [];
+  const add = (x, y, z, a, l, w, h, o) => { o = o || {}; C.add(x, y, z, a, l, w, h, o.rz || 0, o.in || 0, o.k ?? 0, o.s ?? rng(), o.c || '#c9ced3', o.w || o.c || '#dfe3e6', o.sm); };
+  const block = (x, y, r1, r2) => occ.push([x, y, r1, r2 ?? r1]);
+  const tdist = (x, y) => { let m = 1e9; for (let i = 0; i < T.N; i += 4) m = Math.min(m, (T.cx[i] - x) ** 2 + (T.cy[i] - y) ** 2); return Math.sqrt(m); };
+  const free = (x, y, r) => { for (const [a, b, c, d] of occ) if (Math.abs(x - a) < c + r && Math.abs(y - b) < d + r) return false; for (const [P, w] of roads) for (let i = 0; i + 1 < P.length; i++) { const [ax, ay] = P[i], [bx, by] = P[i + 1], dx = bx - ax, dy = by - ay, t = clampN(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1); if (Math.hypot(ax + dx * t - x, ay + dy * t - y) < w + r) return false; } return true; };
+  // ---- edificios
+  const roof = (x, y, z, a, l, w, n) => { const c = Math.cos(a), s = Math.sin(a); for (let k = 0; k < n; k++) { const u = (rng() - 0.5) * (l - 7), v = (rng() - 0.5) * (w - 6), q = rng(); add(x + u * c - v * s, y + u * s + v * c, z, a, q < 0.5 ? 2.4 : 4.2, q < 0.5 ? 1.8 : 2.2, q < 0.5 ? 1.1 : 1.6, { k: 13, c: '#cfd4d8', w: '#8f979f', sm: true }); } };
+  const solar = (x, y, z, a, l, w) => { const c = Math.cos(a), s = Math.sin(a); for (let v = -w / 2 + 1.6; v < w / 2 - 1; v += 3.6) for (let u = -l / 2 + 4; u < l / 2 - 3; u += 8) add(x + u * c - v * s, y + u * s + v * c, z + 0.3, a, 7.2, 2.1, 0.25, { k: 12, c: '#1a2a44', w: '#6d747c', sm: true }); };
+  const crane = (x, y, h) => { add(x, y, 0, 0, 1.5, 1.5, h, { k: 5, c: '#e8b21c', w: '#e0a812' }); const a = -0.5, c = Math.cos(a), s = Math.sin(a); add(x + c * 11, y + s * 11, h, a, 38, 1.1, 1.2, { k: 2, c: '#f0bb22', w: '#d99f10' }); add(x - c * 8, y - s * 8, h - 1.4, a, 4, 2, 2, { k: 2, c: '#8b8f94' }); add(x + c * 24, y + s * 24, 9, a, 0.2, 0.2, h - 9, { k: 2, c: '#555', sm: true }); };
+  const site = (x, y, l, w, name) => { // parcela libre u obra
+    block(x, y, l / 2 + 3, w / 2 + 3); const on = M0.build === name;
+    if (!on) { add(x, y, 0, 0, l, w, 0.05, { k: 9, c: '#7c9a4e' }); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) add(x + a * l / 2, y + b * w / 2, 0, 0, 0.4, 0.4, 1.3, { k: 2, c: '#d9dde0', sm: true }); return false; }
+    add(x, y, 0, 0, l, w, 0.05, { k: 4, c: '#a58c63' }); for (let u = -l / 2 + 4; u < l / 2 - 2; u += 6) for (const v of [-w / 4, w / 4]) add(x + u, y + v, 0, 0, 0.7, 0.7, 8, { k: 2, c: '#b9bdc2' }); add(x, y, 4, 0, l - 7, w * 0.62, 0.45, { k: 4, c: '#a9acaf' }); add(x - l * 0.1, y, 8, 0, l * 0.62, w * 0.6, 0.45, { k: 4, c: '#b5b8bb' });
+    crane(x + l * 0.32, y - w * 0.3, 27); add(x - l / 2 + 4, y + w / 2 - 3, 0, 0, 6, 2.5, 2.6, { k: 2, c: '#2f6db5' }); add(x - l / 2 + 12, y + w / 2 - 3, 0, 0, 7, 2.4, 2.6, { k: 7, c: '#e0a020' }); return true; };
+  const busy = (x, y, l, w, h) => { crane(x + l / 2 + 4, y - w / 2, h + 17); for (let u = -l / 2; u <= l / 2; u += 3) add(x + u, y + w / 2 + 1, 0, 0, 0.22, 1.6, h + 1, { k: 2, c: '#c98a2a', sm: true }); for (let z = 2.5; z < h; z += 2.8) add(x, y + w / 2 + 1, z, 0, l, 1.7, 0.18, { k: 2, c: '#b98b4c', sm: true }); };
+  // principal: tres cuerpos de cristal unidos por un atrio redondo
+  { const h = 9 + L.hq * 2.4, l = 92 + L.hq * 7; block(0, -34, l / 2 + 6, 22); add(0, -38, 0, 0, l, 24, h, { k: 1, c: '#4a7391', w: '#dde4e8', s: 0.31 }); add(0, -38, h - 0.9, 0, l + 1.6, 25.6, 0.9, { k: 2, c: '#eef1f3', w: col }); add(0, -38, h, 0, l - 3, 21, 0.25, { k: 0, c: '#b9bfc4' });
+    roof(l * 0.34, -38, h + 0.2, 0, l * 0.26, 18, 9);
+    for (const s of [-1, 1]) { if (s > 0 && L.hq < 2) continue; const h2 = h - 3.4, w2 = 30 + L.hq * 2; add(s * (l / 2 - 13), -26 + w2 / 2, 0, Math.PI / 2, w2, 18, h2, { k: 1, c: '#4a7391', w: '#dde4e8', s: 0.62 }); add(s * (l / 2 - 13), -26 + w2 / 2, h2 - 0.8, Math.PI / 2, w2 + 1.4, 19.4, 0.8, { k: 2, c: '#eef1f3', w: col }); add(s * (l / 2 - 13), -26 + w2 / 2, h2, Math.PI / 2, w2 - 2.6, 15.6, 0.22, { k: s < 0 ? 0 : 9, c: s < 0 ? '#b9bfc4' : '#7f9c55' }); if (s < 0) solar(s * (l / 2 - 13), -26 + w2 / 2 + 3, h2 + 0.2, Math.PI / 2, w2 - 8, 13); block(s * (l / 2 - 13), -26 + w2 / 2, 13, w2 / 2 + 3); }
+    M.lathe(0, -22, [[15, 0], [15, h + 2.4]], 40, 6, glass); M.lathe(0, -22, [[16.4, h + 2.4], [16.4, h + 3.3]], 40, 0, col); M.lathe(0, -22, [[16.4, h + 3.3], [9, h + 4.1]], 40, 0, '#eef1f3'); M.lathe(0, -22, [[9, h + 4.1], [6, h + 6.2], [0.05, h + 7]], 32, 6, '#9fc0d6');
+    add(0, 0, 0, 0, 30, 9, 0.3, { k: 2, c: '#d9d6cf' }); add(0, -3, 5, 0, 26, 8, 0.6, { k: 2, c: '#f3f5f6', w: col }); for (const u of [-11, 11]) add(u, 0, 0, 0, 0.6, 0.6, 5, { k: 2, c: '#e2e5e8', sm: true });
+    dyn.label(-l * 0.5 + 29, -38, h + 0.6, 0, 50, 12.5, 0, 15, '#e9ecef'); // el nombre, en el tejado
+    if (L.hq >= 5) { M.lathe(-l * 0.02 + 26, -38, [[8.6, h + 0.7], [0.05, h + 0.75]], 28, 0, '#3c4046'); add(26, -38, h + 0.8, 0, 1.3, 7, 0.06, { k: 2, c: '#fff', sm: true }); add(22.6, -38, h + 0.8, 0, 1.3, 7, 0.06, { k: 2, c: '#fff', sm: true }); add(24.3, -38, h + 0.8, 0, 3.4, 1.2, 0.07, { k: 2, c: '#fff', sm: true }); }
+    // plaza, banderas y coche expuesto
+    add(0, 17, 0, 0, 74, 24, 0.06, { k: 10, c: '#c9c4b8' }); block(0, 17, 38, 13);
+    const fl = [col, col2, M0.partner ? M0.partner.color : col, '#f2f3f4', col]; fl.forEach((f, i) => { const x = -34 + i * 5, y = 26; add(x, y, 0, 0, 0.22, 0.22, 12, { k: 2, c: '#eef0f2', sm: true }); dyn.quad([[x, y, 11.6], [x + 4, y - 1.6, 11.4], [x + 4, y - 1.6, 9], [x, y, 9.2]], [0.3, 0.6, 0.6], 0, f); });
+    for (let i = 0; i < 26; i++) C.person(-32 + rng() * 64, 9 + rng() * 17, rng() * 6.28, ['#f2f3f4', col, '#30343a', '#8a93a0', col2][Math.floor(rng() * 5)], rng());
+    for (const u of [-22, -12, 12, 22]) { add(u, 24, 0, 0, 5, 5, 0.6, { k: 9, c: '#6d8c42', w: '#bdb8ab' }); C.treeAt(u, 24, 2.8, 6.5, 'round', '#5c7a34', rng()); } }
+  // simulador
+  if (L.sim) { const [x, y] = CP_SPOT.sim, l = 26 + L.sim * 5, w = 24 + L.sim * 1.6, h = 7 + L.sim * 1.1; block(x, y, l / 2 + 4, w / 2 + 6); add(x, y, 0, 0, l, w, h, { k: 13, c: '#dfe3e6', w: '#aeb6be' }); add(x, y, h - 1.2, 0, l + 0.8, w + 0.8, 1.2, { k: 2, c: '#eef1f3', w: col }); add(x, y + w / 2 + 2, 0, 0, l * 0.6, 4.6, 4.4, { k: 1, c: '#4a7391', w: '#dde4e8' });
+    const nd = L.sim >= 4 ? 2 : 1; for (let q = 0; q < nd; q++) { const u = nd === 1 ? 0 : (q ? 1 : -1) * l * 0.24, r = nd === 1 ? 8.5 + L.sim * 0.5 : 8, pr = []; for (let k = 0; k <= 9; k++) { const t = (k / 9) * Math.PI / 2; pr.push([Math.max(0.05, r * Math.cos(t)), h + r * 0.85 * Math.sin(t)]); } M.lathe(x + u, y - 1, pr, 30, 0, '#f2f4f6'); M.lathe(x + u, y - 1, [[r + 0.5, h], [r + 0.5, h + 1.1], [r - 0.2, h + 1.1]], 30, 0, col); } roof(x, y - w / 2 + 3, h, 0, l, 7, 3); if (M0.build === 'sim') busy(x, y, l, w, h); }
+  else site(...CP_SPOT.sim.slice(0, 2), 36, 28, 'sim');
+  // túnel de viento: nave de ensayo y el tubo que devuelve el aire, con su ventilador
+  if (L.tunel) { const [x, y] = CP_SPOT.tunel, l = 52 + L.tunel * 5, h = 9 + L.tunel * 0.7, dw = 27; block(x, y, l / 2 + 9, 27); add(x, y - 12, 0, 0, l, 17, h, { k: 13, c: '#d3d8dc', w: '#b3bac1', rz: 1.6 }); add(x, y - 12, h - 1.4, 0, l + 0.7, 17.7, 1.3, { k: 2, c: '#eceff1', w: col });
+    const tube = (x0, y0, x1, y1, r0, r1) => { const n = 1, dx = x1 - x0, dy = y1 - y0, LL = Math.hypot(dx, dy), nx = -dy / LL, ny = dx / LL, S = 12, zc = 5.2; let P = null; for (let i = 0; i <= S; i++) { const t = (i / S) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), A = [x0 + nx * c * r0, y0 + ny * c * r0, zc + s * r0, 0, i], B = [x1 + nx * c * r1, y1 + ny * c * r1, zc + s * r1, LL, i]; if (P) M.quad([P[0], P[1], B, A], [nx * c, ny * c, s], 5, '#e6eaed'); P = [A, B]; } };
+    const xa = x - l / 2 - 1, xb = x + l / 2 + 1, yb = y + dw / 2 + 2; tube(xa, y - 6, xa, yb, 3.4, 3.4); tube(xa, yb, x + 4, yb, 3.4, 4.6); tube(x + 4, yb, xb, yb, 4.6, 3.8); tube(xb, yb, xb, y - 6, 3.8, 3.8); for (const [a, b, r] of [[xa, yb, 4.1], [xb, yb, 4.6]]) M.lathe(a, b, [[r, 1.2], [r, 9.4], [0.05, 9.8]], 20, 0, '#d9dee2');
+    M.lathe(x - 8, yb, [[5.6, 0], [5.6, 10.4], [4.6, 11.2], [0.05, 11.4]], 26, 0, '#cfd5da'); M.lathe(x - 8, yb, [[5.75, 7.4], [5.75, 8.8]], 26, 0, col); for (let u = -l / 2 + 6; u < l / 2; u += 11) add(x + u, yb, 0, 0, 1, 7, 2.4, { k: 2, c: '#9aa1a8' });
+    if (L.tunel >= 3) add(x + l * 0.2, y + 3, 0, 0, l * 0.42, 9, 6.5, { k: 1, c: '#4a7391', w: '#dde4e8' }); if (M0.build === 'tunel') busy(x, y - 12, l, 17, h); }
+  else site(...CP_SPOT.tunel.slice(0, 2), 56, 34, 'tunel');
+  // fábrica: naves con tejado en diente de sierra, muelles y camiones
+  if (L.fab) { const [x, y] = CP_SPOT.fab, nb = 3 + L.fab, bw = 11, l = nb * bw, w = 34 + L.fab * 1.6, h = 8.5; block(x, y, l / 2 + 4, w / 2 + 10); add(x, y, 0, 0, l, w, h, { k: 13, c: '#c9cfd4', w: '#d9dde0' }); for (let i = 0; i < nb; i++) { const xx = x - l / 2 + (i + 0.5) * bw; M.quad([[xx - bw / 2, y - w / 2, h, 0, 0], [xx - bw / 2, y + w / 2, h, w, 0], [xx + bw / 2 - 1.2, y + w / 2, h + 3.6, w, 9], [xx + bw / 2 - 1.2, y - w / 2, h + 3.6, 0, 9]], [-0.33, 0, 0.94], 5, '#e3e7ea'); M.quad([[xx + bw / 2 - 1.2, y - w / 2, h + 3.6, 0, 0], [xx + bw / 2 - 1.2, y + w / 2, h + 3.6, w, 0], [xx + bw / 2, y + w / 2, h, w, 4], [xx + bw / 2, y - w / 2, h, 0, 4]], [0.95, 0, 0.3], 6, '#8fb1c8'); for (const v of [-1, 1]) M.tri(M.v(xx - bw / 2, y + v * w / 2, h, [0, v, 0], 0, 0, 0, rgb3(white)), M.v(xx + bw / 2 - 1.2, y + v * w / 2, h + 3.6, [0, v, 0], 0, 0, 0, rgb3(white)), M.v(xx + bw / 2, y + v * w / 2, h, [0, v, 0], 0, 0, 0, rgb3(white))); }
+    add(x, y, h - 1.5, 0, l + 0.7, w + 0.7, 1.3, { k: 2, c: '#eef1f3', w: col }); add(x, y + w / 2 + 6, 0, 0, l + 4, 12, 0.06, { k: 4, c: '#8a8b89' }); for (let i = 0; i < nb; i++) { const xx = x - l / 2 + (i + 0.5) * bw; add(xx, y + w / 2 + 0.2, 0, 0, 5, 0.8, 4.4, { k: 2, c: '#5c646c' }); if (i % 2 === 0) { add(xx, y + w / 2 + 6.4, 0.9, Math.PI / 2, 9, 2.6, 2.9, { k: 2, c: i % 4 ? '#f1f3f4' : col, w: i % 4 ? '#dfe3e6' : col }); add(xx, y + w / 2 + 12, 0.4, Math.PI / 2, 2.3, 2.5, 2.7, { k: 2, c: col, w: '#2a2f36' }); } } if (M0.build === 'fab') busy(x, y, l, w, h + 3); }
+  else site(...CP_SPOT.fab.slice(0, 2), 48, 36, 'fab');
+  // motores: nave, chimeneas y depósitos
+  if (L.eng) { const [x, y] = CP_SPOT.eng, l = 38 + L.eng * 4, w = 28, h = 9 + L.eng * 0.8; block(x, y, l / 2 + 12, w / 2 + 6); add(x, y, 0, 0, l, w, h, { k: 0, c: '#c3c8cc', w: '#cdd3d8' }); add(x, y, h - 1.1, 0, l + 0.7, w + 0.7, 1.1, { k: 2, c: '#eef1f3', w: col }); roof(x, y, h, 0, l, w, 8); for (let q = 0; q < 1 + Math.ceil(L.eng / 2); q++) { const xx = x - l / 2 + 7 + q * 7; M.lathe(xx, y - 6, [[1.3, h], [1.1, h + 9]], 14, 0, '#dfe3e6'); M.lathe(xx, y - 6, [[1.35, h + 7], [1.3, h + 8.4]], 14, 0, col); } for (let q = 0; q < 3; q++) M.lathe(x + l / 2 + 6, y - 9 + q * 8, [[3, 0], [3, 6], [2, 7.2], [0.05, 7.5]], 18, 0, '#eef1f3'); if (M0.build === 'eng') busy(x, y, l, w, h); }
+  else site(...CP_SPOT.eng.slice(0, 2), 44, 32, 'eng');
+  // cantera: circuito de karts
+  const lane = (P, w, colr, k, z) => { const F = polyF(P, 3); M.strip(F, -w / 2, z, w / 2, z, k, colr, [0, 5]); return F; };
+  { const [x, y] = CP_SPOT.jr; block(x, y, 47, 17); if (L.jr) { const K = []; for (let i = 0; i <= 60; i++) { const t = (i / 60) * Math.PI * 2; K.push([x + 38 * Math.cos(t) + 4 * Math.sin(3 * t), y + (9.5 + 3 * Math.cos(2 * t + 0.6)) * Math.sin(t) + 2.5 * Math.cos(3 * t)]); } lane(K, 6.6, '#d9dcdf', 0, 0.03); lane(K, 5.8, '#4d5055', 16, 0.05);
+      add(x, y, 0, 0, 14 + L.jr * 3, 6, 4.4, { k: 13, c: white, w: col }); for (let i = 0; i < 4 + L.jr; i++) { const p = K[(i * 7 + 3) % 60], q = K[(i * 7 + 4) % 60]; add(p[0], p[1], 0.05, Math.atan2(q[1] - p[1], q[0] - p[0]), 1.9, 1.25, 0.6, { k: 7, c: [col, '#f2f3f4', '#e0a020', '#2f6db5'][i % 4], sm: true }); } if (M0.build === 'jr') crane(x + 24, y - 2, 20); } else site(x, y, 78, 26, 'jr'); }
+  // boxes de la pista privada
+  { const x = -104, y = 131; block(x, y, 24, 6); add(x, y - 3, 0, 0.06, 40, 9, 5, { k: 13, c: white, w: col }); add(x, y + 3.5, 0, 0.06, 42, 5, 0.06, { k: 4, c: '#8d8e90' }); }
+  // ---- calles, aparcamientos, estanque y arbolado
+  const RD = [[[-60, 168], [-60, 128], [-60, 78], [-58, 40], [-60, 8], [-74, -14], [-76, -60], [-60, -74], [0, -76], [60, -74], [76, -60], [74, -14], [60, 8], [58, 40], [64, 78], [40, 80], [0, 78], [-40, 80], [-60, 78]], [[-74, 6], [-100, 8], [-160, 8]], [[74, 6], [100, 8], [165, 8]], [[-60, 86], [-100, 94], [-160, 92]], [[64, 78], [100, 90], [160, 90]], [[-60, 168], [-90, 230], [-140, 360]]];
+  for (const P of RD) { roads.push([P, 6]); const F = polyF(P, 4); M.strip(F, -5.4, 0.03, 5.4, 0.03, 0, '#b4b1a7', [0, 1]); M.strip(F, -3.7, 0.05, 3.7, 0.05, 16, '#515459', [0, 5]); F.forEach((q, i) => { if (i % 2 === 0) add(q.x, q.y, 0.05, Math.atan2(-q.nx, q.ny), 1.8, 0.16, 0.02, { k: 2, c: '#e8e8e4', sm: true }); }); for (let i = 3; i < F.length; i += 3) for (const s of [-1, 1]) { const x = F[i].x + F[i].nx * s * 8.4, y = F[i].y + F[i].ny * s * 8.4; if (free(x, y, 1.5) && tdist(x, y) > 11) C.treeAt(x, y, 2.7 + rng(), 7 + rng() * 2.5, 'round', ['#4d6b2c', '#5c7a34', '#6b8238'][Math.floor(rng() * 3)], rng()); } }
+  const I = { rng, mark: () => {}, hw: 5, RO: 5 }; const lot = (x, y, l, w) => { block(x, y, l / 2 + 2, w / 2 + 2); const s = C3; C3 = C; try { lot3(I, x, y, l, w, 0, '#74736e', true); } finally { C3 = s; } };
+  lot(-24, -94, 84, 22); lot(66, -94, 60, 22); lot(-152, -76, 34, 30); lot(158, -80, 30, 30); if (L.hq >= 3) lot(-160, 118, 40, 16);
+  const pond = [[-27, 44], [-10, 40], [14, 41], [31, 45], [36, 55], [22, 64], [2, 66], [-20, 65], [-34, 57]]; block(0, 53, 39, 17);
+  add(0, 53, 0.25, Math.PI / 2, 29, 3, 0.3, { k: 13, c: '#b08f63' }); for (const s of [-1, 1]) add(s * 1.6, 53, 0.5, Math.PI / 2, 29, 0.12, 1, { k: 2, c: '#e6e8ea', sm: true });
+  const groves = Array.from({ length: 26 }, () => [(rng() - 0.5) * 380, (rng() - 0.5) * 250]);
+  for (let k = 0; k < 5200; k++) { const x = X0 + rng() * W, y = Y0 + rng() * H, d = tdist(x, y), ins = Math.abs(x) < 205 && Math.abs(y) < 125 && d > 9 && inPoly2(T, x, y); let p = 0; if (ins) { p = 0.035; for (const [a, b] of groves) if (Math.hypot(x - a, y - b) < 15) p = 0.55; } else if (d > 15) p = Math.min(0.96, (d - 13) / 24) * (0.55 + 0.45 * Math.sin(x * 0.021 + 1) * Math.cos(y * 0.027)); if (d < (ins ? 10 : 15) || rng() > p || !free(x, y, 3)) continue; const pine = rng() < (ins ? 0.12 : 0.34); C.treeAt(x, y, pine ? 2.4 + rng() * 1.4 : 3 + rng() * 2.6, pine ? 10 + rng() * 6 : 7 + rng() * 6, pine ? 'pine' : 'round', pine ? '#3b5a2c' : ['#4a672b', '#587531', '#647c35', '#506f33', '#74803a'][Math.floor(rng() * 5)], rng()); }
+  // suelo
+  const q = 1.5, mk = (f) => { const c = document.createElement('canvas'); c.width = W * q; c.height = H * q; const g = c.getContext('2d'); f(g); return c; }, path = (g) => { g.beginPath(); const P = pond.concat([pond[0], pond[1]]); g.moveTo(...[0, 1].map((k) => (P[0][k] + P[1][k]) / 2)); for (let i = 1; i < P.length - 1; i++) g.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2); g.closePath(); };
+  const mac = mk((g) => { g.fillStyle = '#5b7638'; g.fillRect(0, 0, W * q, H * q); g.setTransform(q, 0, 0, q, -X0 * q, -Y0 * q); const r2 = GFX.rngOf(9); for (let k = 0; k < 420; k++) { const x = X0 + r2() * W, y = Y0 + r2() * H, r = 14 + r2() * 46, a = g.createRadialGradient(x, y, 0, x, y, r); a.addColorStop(0, r2() < 0.5 ? 'rgba(66,92,40,.42)' : 'rgba(132,142,70,.34)'); a.addColorStop(1, 'rgba(90,110,50,0)'); g.fillStyle = a; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    g.beginPath(); for (let i = 0; i < T.N; i++) g[i ? 'lineTo' : 'moveTo'](T.cx[i], T.cy[i]); g.closePath(); g.save(); g.clip(); g.fillStyle = 'rgba(112,146,66,.55)'; g.fillRect(X0, Y0, W, H); g.fillStyle = 'rgba(255,255,220,.05)'; for (let x = X0; x < X0 + W; x += 12) g.fillRect(x, Y0, 6, H); g.restore(); path(g); g.lineWidth = 4; g.strokeStyle = '#b8ad92'; g.stroke(); });
+  const msk = mk((g) => { g.fillStyle = '#000'; g.fillRect(0, 0, W * q, H * q); g.setTransform(q, 0, 0, q, -X0 * q, -Y0 * q); path(g); g.fillStyle = 'rgb(255,130,0)'; g.fill(); g.save(); path(g); g.clip(); g.filter = 'blur(6px)'; g.translate(0, 53); g.scale(0.72, 0.6); g.translate(0, -53); path(g); g.fillStyle = 'rgb(255,235,0)'; g.fill(); g.restore(); });
+  C.water.push(1); const fl = (v) => [new Float32Array(T.N).fill(v), new Float32Array(T.N).fill(v)];
+  const D = { T, env: { sun: [1.13, 0.98, 0.78], verge: '#66803e', gravel: '#b9a27a', asp3: '#4a4c51', waterC: ['#173f4a', '#3a7f80'], kerbC: [lumC(col) > 200 || lumC(col) < 45 ? '#c62228' : col, '#eceff1'] }, C, RO: 3, mac, msk, lgt: null, minx: X0, miny: Y0, W, H, rO: fl(T.hw + 2.4), rM: fl(0), rP: fl(0), urban: false, pit: null, dyn };
+  D.names = GFX.atlas([[String(M0.title || tm.name || '').toUpperCase().slice(0, 20), null, lumC(col) > 205 ? '#30343a' : col]], 1024); return D;
+}
+const rgb3 = (c) => GFX.rgb(c);
+function inPoly2(T, x, y) { let o = false; for (let i = 0, j = T.N - 5 - ((T.N - 5) % 5); i < T.N; j = i, i += 5) { const a = T.cy[i], b = T.cy[j]; if (a > y !== b > y && x < ((T.cx[j] - T.cx[i]) * (y - a)) / (b - a) + T.cx[i]) o = !o; } return o; }
+// cámara: gira (yaw), se inclina (tilt), se acerca (k: píxeles por metro) y mira a un punto
+const CPC = { yaw: -0.42, tilt: 0.92, k: 0, x: 0, y: 6, to: null };
+function cpProj(cv, x, y, z) { const k = CPC.k, c = Math.cos(CPC.yaw), s = Math.sin(CPC.yaw), dx = x - CPC.x, dy = y - CPC.y, X = dx * c - dy * s, Y = dx * s + dy * c, ct = Math.cos(CPC.tilt), st = Math.sin(CPC.tilt), hc = cpHc(cv), w = 1 - (z * ct + Y * st) / hc; return [cv.width / 2 + (X * k) / w, cv.height * 0.54 + ((Y * ct - z * st) * k) / w, w]; }
+const cpHc = (cv) => Math.max(420, (Math.hypot(cv.width, cv.height) / CPC.k) * 1.25);
+function campus3(cv, tm, now) {
+  if (S.settings.gl === false || !GFX.init({ low: S.settings.quality === 'ahorro' }) || GFX.lost) return false;
+  const M = campusModel(tm), key = JSON.stringify([M.col, M.col2, M.name, M.L, M.build, M.title, M.partner && M.partner.color]);
+  if (CP3.key !== key || !CP3.D) { if (CP3.D) GFX.free(CP3.D); CP3.D = cpBuild(tm); CP3.key = key; cv._bk = ''; }
+  const D = CP3.D, dpr = cv._dpr || 1; if (!CPC.k) CPC.k = cv.width / 330;
+  if (CPC.to) { const a = Math.min(1, (now - CPC.to.t) / 520), e = a * a * (3 - 2 * a), f = CPC.to.f, g = CPC.to.g; CPC.x = f[0] + (g[0] - f[0]) * e; CPC.y = f[1] + (g[1] - f[1]) * e; CPC.k = f[2] * Math.pow(g[2] / f[2], e); if (a >= 1) CPC.to = null; }
+  const bk = [CPC.yaw, CPC.tilt, CPC.k, CPC.x, CPC.y, cv.width, cv.height, CAMPUS.sel].map((x) => (typeof x === 'number' ? x.toFixed(4) : x)).join('|'); if (cv._bk === bk && D.R && now - (cv._bt || 0) < 120) return true; cv._bk = bk; cv._bt = now;
+  if (D.R && !D.dynKey) { GFX.setDyn(D, D.dyn, D.names); D.dynKey = 'x'; }
+  const c = GFX.cv, W = cv.width, H = cv.height; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const co = Math.cos(CPC.yaw) * CPC.k, si = Math.sin(CPC.yaw) * CPC.k, cx = W / 2, cy = H * 0.54;
+  const first = !D.R, ok = GFX.draw(D, { W, H, co, si, e: cx - co * CPC.x + si * CPC.y, f: cy - si * CPC.x - co * CPC.y, cen: [cx, cy], x0: -9999, x1: 9999, y0: -9999, y1: 9999, px: 1 / CPC.k, wet: 0, rain: 0, dry: 0, rub: 0.5, t: now / 1000, q: 'alta', tilt: [Math.cos(CPC.tilt), Math.sin(CPC.tilt)], hc: cpHc(cv) }); GFX.bk = null; if (!ok) return false; if (first) cv._bk = '';
+  const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0);
+  // carteles: nombre y nivel de cada edificio
+  const nm = { hq: 'Sede', sim: 'Simulador', tunel: 'Túnel de viento', fab: 'Fábrica', eng: 'Motores', jr: 'Karting' }; CAMPUS.hits = []; const fs = 10 * dpr;
+  const T0 = Object.keys(CP_SPOT).map((id) => { const [x, y, z] = CP_SPOT[id], p = cpProj(cv, x, y, z + 6); return { id, p }; }).sort((a, b) => b.p[2] - a.p[2]);
+  for (const { id, p } of T0) { if (p[0] < -20 || p[0] > W + 20 || p[1] < -10 || p[1] > H + 40 * dpr) continue; const sel = CAMPUS.sel === id || (!CAMPUS.sel && id === 'hq'), bld = M.build === id, t = nm[id], lv = M.L[id]; g.font = `700 ${fs}px 'Titillium Web',system-ui,sans-serif`; const tw = g.measureText(t).width, bw = tw + (lv || bld ? 38 : 12) * dpr, bh = 16 * dpr, x = clampN(p[0] - bw / 2, 4, W - bw - 4), y = clampN(p[1] - bh, 4, H - bh - 4);
+    g.strokeStyle = sel ? '#e10f0a' : 'rgba(10,10,13,.8)'; g.lineWidth = 1.5 * dpr; const f = cpProj(cv, CP_SPOT[id][0], CP_SPOT[id][1], CP_SPOT[id][2]); g.beginPath(); g.moveTo(p[0], y + bh); g.lineTo(f[0], f[1]); g.stroke(); g.fillStyle = sel ? '#e10f0a' : 'rgba(10,10,13,.86)'; g.fillRect(x, y, bw, bh); g.fillStyle = lv || sel || bld ? '#fff' : '#b9bac6'; g.textBaseline = 'middle'; g.fillText(t, x + 6 * dpr, y + bh * 0.54);
+    if (bld) { g.fillStyle = '#ffd12b'; g.font = `800 ${fs * 0.9}px 'Titillium Web'`; g.fillText('Obra', x + tw + 12 * dpr, y + bh * 0.54); } else if (lv) for (let i = 0; i < 5; i++) { g.fillStyle = i < lv ? '#fff' : 'rgba(255,255,255,.3)'; g.fillRect(x + tw + 11 * dpr + i * 4.6 * dpr, y + 5 * dpr, 3 * dpr, 6 * dpr); }
+    CAMPUS.hits.push({ id, b: [x, y, x + bw, y + bh] }); }
+  return true;
+}
+function campusPick(cv, x, y) {
+  for (const h of (CAMPUS.hits || []).slice().reverse()) if (h.b && x >= h.b[0] - 6 && x <= h.b[2] + 6 && y >= h.b[1] - 6 && y <= h.b[3] + 6) return h.id;
+  let best = null, bd = 1e9; for (const id in CP_SPOT) { const [a, b, z, r] = CP_SPOT[id], p = cpProj(cv, a, b, z * 0.4), d = Math.hypot(p[0] - x, (p[1] - y) * 1.4) / ((r * CPC.k) / p[2]); if (d < 0.8 && d < bd) { bd = d; best = id; } } return best;
+}
+function campusLook(cv, id) { const s = CP_SPOT[id]; if (!s) return; const now = performance.now(), k = clampN(cv.width / (id === 'hq' ? 190 : s[3] * 3.1), cv.width / 330, cv.width / 60); CPC.to = { t: now, f: [CPC.x, CPC.y, CPC.k], g: [s[0], s[1] + 4, k] }; }
+function campusWide(cv) { CPC.to = { t: performance.now(), f: [CPC.x, CPC.y, CPC.k], g: [0, 6, cv.width / 330] }; }
+
 function campusMount(tm) {
   const cv = $('#campus'); if (!cv) return; const dpr = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect();
-  cv._dpr = dpr; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); CAMPUS.k = 0;
-  cancelAnimationFrame(CAMPUS.raf);
-  const loop = (t) => { if (!cv.isConnected) return; campusDraw(cv, tm, t); CAMPUS.raf = requestAnimationFrame(loop); }; CAMPUS.raf = requestAnimationFrame(loop);
-  let drag = null, pinch = null, moved = 0;
-  const pt = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr]; };
-  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, yaw: CAMPUS.yaw, id: e.pointerId }; moved = 0; });
-  cv.addEventListener('pointermove', (e) => { if (!drag || drag.id !== e.pointerId || pinch) return; const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx) + Math.abs(e.clientY - drag.y)); CAMPUS.yaw = drag.yaw + dx * 0.008; });
-  cv.addEventListener('pointerup', (e) => { if (drag && moved < 8 && !pinch) { const [x, y] = pt(e), id = campusHit(x, y); if (id) { CAMPUS.sel = id; const box = $('#campusInfo'); if (box) { box.innerHTML = campusInfoHTML(tm, S.champ.season.budgets[tm.id] ?? 0, id); campusWire(tm); } } } drag = null; });
-  cv.addEventListener('wheel', (e) => { e.preventDefault(); CAMPUS.k = clampN(CAMPUS.k * (e.deltaY < 0 ? 1.1 : 0.9), 0.8, 8); }, { passive: false });
-  cv.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pinch = { d, k: CAMPUS.k }; } }, { passive: true });
-  cv.addEventListener('touchmove', (e) => { if (pinch && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); CAMPUS.k = clampN(pinch.k * (d / pinch.d), 0.8, 8); } }, { passive: true });
+  cv._dpr = dpr; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); CAMPUS.k = 0; CPC.k = 0; CPC.x = 0; CPC.y = 6; CPC.to = null; if (CAMPUS.sel && CAMPUS.sel !== 'hq') { CPC.k = cv.width / 330; campusLook(cv, CAMPUS.sel); }
+  cancelAnimationFrame(CAMPUS.raf); let old = false;
+  const loop = (t) => { if (!cv.isConnected || cv.offsetParent === null) { GFX.bk = null; return; } if (!old) { let ok = false; try { ok = campus3(cv, tm, performance.now()); } catch (e) { console.warn('sede 3D', e); } if (!ok) { old = true; cv._bk = ''; } } if (old) campusDraw(cv, tm, t); CAMPUS.raf = requestAnimationFrame(loop); }; CAMPUS.raf = requestAnimationFrame(loop);
+  let drag = null, pinch = null, moved = 0; const kLim = (k) => clampN(k, cv.width / 480, cv.width / 45);
+  const pt = (e) => { const b = cv.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * cv.width, ((e.clientY - b.top) / b.height) * cv.height]; };
+  cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); if (drag) return; drag = { x: e.clientX, y: e.clientY, yaw: CPC.yaw, tilt: CPC.tilt, id: e.pointerId }; moved = 0; });
+  cv.addEventListener('pointermove', (e) => { if (!drag || drag.id !== e.pointerId || pinch) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved = Math.max(moved, Math.abs(dx) + Math.abs(dy)); if (moved < 6) return; CPC.yaw = drag.yaw - dx * 0.007; CPC.tilt = clampN(drag.tilt - dy * 0.004, 0.25, 1.05); CAMPUS.yaw = CPC.yaw; });
+  const up = (e) => { if (drag && moved < 8 && !pinch && e.type === 'pointerup') { const [x, y] = pt(e), id = old ? campusHit(x, y) : campusPick(cv, x, y); if (id) { const same = CAMPUS.sel === id; CAMPUS.sel = id; if (!old) same && CPC.k > cv.width / 300 ? campusWide(cv) : campusLook(cv, id); const box = $('#campusInfo'); if (box) { box.innerHTML = campusInfoHTML(tm, S.champ.season.budgets[tm.id] ?? 0, id); campusWire(tm); } } else if (!old) campusWide(cv); } drag = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); CPC.to = null; CPC.k = kLim(CPC.k * (e.deltaY < 0 ? 1.1 : 0.9)); }, { passive: false });
+  cv.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pinch = { d, k: CPC.k }; CPC.to = null; } }, { passive: true });
+  cv.addEventListener('touchmove', (e) => { if (pinch && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); CPC.k = kLim(pinch.k * (d / pinch.d)); } }, { passive: true });
   cv.addEventListener('touchend', (e) => { if (e.touches.length < 2) setTimeout(() => (pinch = null), 50); }, { passive: true });
 }
 let campusWire = () => {};
@@ -19098,7 +19381,7 @@ function rivalHTML(tm, b, mine, drvCard) {
     ${preCards}
     <div class="of-list">${rs.map((d) => { const t = teamById(d.team), bl = rivalBlock(d, tm), cl = clauseOf(d), pf = preFee(d), exp = (d.contract ?? 1) <= 1;
       return drvCard(d, `<div class="muted" style="font-size:14px">${esc(t ? t.name : '')} · ${exp ? '<b style="color:var(--gold)">acaba contrato esta temporada</b>' : `contrato hasta ${(ss.year || 2027) + (d.contract ?? 1) - 1}`} · ${buybackOk(d) ? `<b style="color:var(--go)">🔁 tienes cláusula de recompra: ${money(cl)}</b>` : `cláusula ${money(cl)}`}</div>
-        <div class="of-act">${bl ? `<span class="muted">${bl}</span>` : `<button class="btn ghost" data-rbuy="${d.id}" ${cl > b ? 'disabled' : ''}>Fichar ya · ${money(cl)}</button>${exp ? `<button class="btn ghost" data-rpre="${d.id}" ${pf > b ? 'disabled' : ''}>Para ${nextY} · ${money(pf)}</button>` : ''}`}</div>`); }).join('')}</div>`;
+        <div class="of-act">${bl ? `<span class="muted">${bl}</span>` : `<button class="btn ghost" data-rbuy="${d.id}" ${cl > b ? 'disabled' : ''}>Fichar ya · ${money(cl)}</button>${exp ? `<button class="btn ghost" data-rpre="${d.id}" ${pf > b ? 'disabled' : ''}>Para ${nextY} · ${money(pf)}</button>` : ''}`}</div>`, bl ? 'No viene' : money(cl)); }).join('')}</div>`;
 }
 // ---------------- v1.26 · Motores: proveedores con contrato (1-3 temporadas, se negocia) o motor propio ----------------
 // La potencia del coche va atada al motor: al empezar cada temporada se acerca a la del motor que lleve. Los proveedores
@@ -21855,17 +22138,17 @@ function showOffice() {
   // v1.8.1: oficina en pantalla completa con el estilo del muro: arriba el dinero y el objetivo; debajo, una pestaña cada vez
   const tab = S.ofTab || 'coche';
   const prevBody = $('#mbox.pw-screen .of-sec') ? $('#mbox .pw-body').scrollTop : null, prevTab = S.ofTabShown;
-  const drvCard = (d, extra) => { const ov = DATA.overall(d.stats), t = d.team ? teamById(d.team) : null; return `<div class="of-card dc" style="--tc:${t ? t.color : 'var(--off)'}"><div class="of-ch"><span class="of-ov">${ov}</span><div><b>${esc(d.name)}</b><small>${DATA.flagOf(d.nat)} ${d.age} años${d.pot ? `, techo ${potTxt(d)}` : ''}</small><small>${money(salaryOf(d))} por carrera${ratingAvg(d.id) !== null ? ', nota ' + String(ratingAvg(d.id)).replace('.', ',') : ''}</small></div>${rarBadge(d)}</div>
-    ${d.team ? `<div class="of-cm">${moralTxt(d.moral)} (${d.moral ?? 70}), ${(d.contract ?? 1) <= 1 ? '<b style="color:var(--gold)">acaba contrato esta temporada</b>' : `contrato de ${d.contract} temporadas`}</div>` : ''}
-    <div class="traits">${traitChips(d, true)}${d.pay ? `<span class="trait" title="Sus patrocinadores pagan por cada carrera que corre">Trae ${money(d.pay)}/carrera</span>` : ''}${d.tech ? '<span class="trait" title="Ayuda a los ingenieros: mejoras más baratas y reglaje más fino">Buen técnico</span>' : ''}</div>${statsDetails(d)}${extra || ''}</div>`; };
+  // v1.44: cada piloto en una fila; al tocarla se abre con sus stats y lo que se puede hacer
+  const drvCard = (d, extra, rt) => { const t = d.team ? teamById(d.team) : null, nt = ratingAvg(d.id), ends = d.team && (d.contract ?? 1) <= 1; return `<details class="dr" data-dc="${d.id}" style="--tc:${t ? tmC(t) : 'var(--off)'}"${S.dcOpen === d.id ? ' open' : ''}><summary><b>${DATA.overall(d.stats)}</b><span><strong>${esc(d.name)}</strong><small>${DATA.flagOf(d.nat)} ${d.age} años${t ? `, ${esc(t.short || t.name)}` : ''}${d.pot ? `, techo ${potTxt(d)}` : ''}</small></span><em>${rt || money(salaryOf(d))}<small>${ends ? '<i>acaba contrato</i>' : rt ? `sueldo ${money(salaryOf(d))}` : d.team ? `${d.contract} ${d.contract === 1 ? 'año' : 'años'}` : 'libre'}</small></em></summary>
+    <div class="dr-in"><div class="dr-f">${rarBadge(d)}${nt !== null ? `<span>Nota ${String(nt).replace('.', ',')}</span>` : ''}${d.team ? `<span>${moralTxt(d.moral)}</span>` : ''}${d.pay ? `<span>Trae ${money(d.pay)}/carrera</span>` : ''}${d.tech ? '<span>Buen técnico</span>' : ''}</div>${(d.rasgos || []).length ? `<div class="traits">${traitChips(d, true)}</div>` : ''}<div class="dr-st">${STAT_NAMES.map(([k, l]) => (d.stats[k] === undefined ? '' : `<div><span>${l}</span><b class="${d.stats[k] >= 90 ? 'top' : ''}">${d.stats[k]}</b></div>`)).join('')}</div>${extra || ''}</div></details>`; };
   const jefeCard = (j, extra) => `<div class="of-card"><div class="of-ch"><span class="fl">🎧</span><div>${jefeBadge(j)}<small>sueldo ${money(jefeSalary(j))}/carrera</small></div><span class="of-ov">${DATA.stratOverall(j)}</span></div>${jefeBars(j)}${extra || ''}</div>`;
   const inc = ss.income[tm.id], goal = ss.goals && ss.goals[tm.id], pos = standings().teams.findIndex((x) => x.id === tm.id) + 1;
   const offers = (ss.offers || []).filter((o) => myOfferDrv(o.driver, tm.id));
   // v1.23: cuatro apartados (antes ocho pestañas sueltas) y dentro, sus pestañas
   const groups = [
     ['coche', 'Coche', [['coche', 'Desarrollo'], ['motor', 'Motor']]],
-    ['pilotos', 'Pilotos', [['pilotos', 'Tus pilotos'], ['mercado', `Mercado${offers.length ? ' · 📨' : ''}`], ['rivales', `Otros equipos${(ss.pre || []).length ? ' · ✍' : ''}`], ['cantera', `Cantera (${acad().filter((q) => !isYoung(q)).length})`], ['jovenes', `Jóvenes (${acad().filter(isYoung).length})${youthOffers().length ? ' · 📨' : ''}`], ['leyendas', `Leyendas (${nLegOn()})`]]],
-    ['fac', 'Sede', [['fac', 'Instalaciones'], ['personal', 'Personal'], ['muro', 'Estratega'], ['patro', `Patrocinio${ss.sponsor ? '' : ' ⚠'}`], ['negocio', 'Negocios']]],
+    ['pilotos', 'Pilotos', [['pilotos', 'Equipo'], ['mercado', `Mercado${offers.length ? '<u></u>' : ''}`], ['rivales', `Rivales${(ss.pre || []).length ? '<u></u>' : ''}`], ['cantera', `Cantera <s>${acad().filter((q) => !isYoung(q)).length}</s>`], ['jovenes', `Jóvenes <s>${acad().filter(isYoung).length}</s>${youthOffers().length ? '<u></u>' : ''}`], ['leyendas', `Leyendas <s>${nLegOn()}</s>`]]],
+    ['fac', 'Sede', [['fac', 'Edificios'], ['personal', 'Personal'], ['muro', 'Estratega'], ['patro', `Marcas${ss.sponsor ? '' : '<u></u>'}`], ['negocio', 'Negocios']]],
   ];
   const grp = groups.find((g) => g[2].some(([k]) => k === tab)) || groups[0];
   const tabs = grp[2]; S.ofLast = Object.assign(S.ofLast || {}, { [grp[0]]: tab });
@@ -21908,7 +22191,7 @@ function showOffice() {
   else if (tab === 'personal') sec = staffHTML(tm, b);
   else if (tab === 'negocio') sec = bizHTML(tm, b); // v1.36
   else if (tab === 'jovenes') sec = youthHTML(tm, b, drvCard); // v1.38
-  else if (tab === 'fac') { sec = `<div class="campus-wrap"><canvas id="campus"></canvas><div class="campus-tip">Arrastra para girar · dos dedos para acercar · toca un edificio</div></div><div id="campusInfo">${campusInfoHTML(tm, b, CAMPUS.sel || 'hq')}</div><h3>Todas las instalaciones</h3>` + facHTML(tm, b); pendDrop('fac'); } // v1.38: tu sede en 3D
+  else if (tab === 'fac') { sec = `<div class="campus-wrap"><canvas id="campus"></canvas><div class="campus-tip">Arrastra para girar, dos dedos para acercar, toca un edificio</div></div><div id="campusInfo">${campusInfoHTML(tm, b, CAMPUS.sel || 'hq')}</div><h3>Todas las instalaciones</h3>` + facHTML(tm, b); pendDrop('fac'); } // v1.38: tu sede en 3D
   else if (tab === 'patro') {
     sec = ss.sponsor ? `<div class="of-card offer"><b>💼 ${esc(ss.sponsor.name)}</b><div class="muted" style="font-size:14.5px;margin-top:4px">${sponsorTxt(ss.sponsor)}</div></div><div class="note">El patrocinador se elige al empezar cada temporada; las ofertas son mejores cuanto mejor es tu equipo.</div>`
       : `<div class="note">Elige patrocinador para esta temporada. Cuanto mejor es tu equipo, mejores ofertas. (Nombres reales, solo como texto.)</div><div class="of-list">${sponsorOffers().map((o, i) => `<div class="of-card"><b>💼 ${esc(o.name)}</b><div class="muted" style="font-size:14.5px;margin:4px 0 8px">${sponsorTxt(o)}</div><div class="of-act"><button class="btn ghost" data-spons="${i}">Firmar con ${esc(o.name)}</button></div></div>`).join('')}</div>`;
@@ -21936,14 +22219,14 @@ function showOffice() {
   }
   else if (tab === 'pilotos') sec = `${[mine.find((q) => q.id === S.ofDrv) || mine[0]].filter(Boolean).map((d) => d.vacant ? `<div class="of-card"><div class="of-ch"><div><b>Asiento libre</b><small>Sin piloto no puedes correr la próxima carrera</small></div></div><div class="of-act"><button class="btn" data-oftab="mercado">Fichar en el mercado</button><button class="btn ghost" data-oftab="leyendas">Leyendas</button>${mine.filter((q) => q !== d).map((q) => `<button class="btn ghost" data-drv="${q.id}">Ver a ${lastNm(q)}</button>`).join('')}</div></div>` : pilHero(d, tm, mine, `<div class="of-act ph-a">${d.legend && legById(d.id) ? `<button class="btn ghost" data-legback="${d.id}" title="Vuelve a la lista de leyendas y recuperas parte de lo que pagaste">↩ Devolver a las leyendas · +${money(legRefund(d))}</button>` : `<button class="btn ghost" data-cut="${d.id}" ${buyoutOf(d) > b ? 'disabled' : ''} title="Pagas parte de lo que le queda de contrato y se va">✂ Rescindir · ${money(buyoutOf(d))}</button>${d.teamOpt && (d.contract ?? 1) <= 1 ? `<button class="btn ghost" data-optx="${d.id}" title="Un año más con el mismo sueldo">📎 Ejercer la opción · +1 año</button>` : ''}`}${(d.contract ?? 1) <= 1 ? `<button class="btn ghost" data-renew="${d.id}" ${renewCost(d) > b ? 'disabled' : ''}>✍ Renovar</button>` : `<button class="btn ghost" data-reneg="${d.id}">✍ Renegociar</button>`}<button class="btn ghost" data-sell="${d.id}">💰 Ofrecer a otros equipos</button>${(() => { const R = acad().find((q) => q.id === ss.reserve); return R && (R.benched || slOf(R) >= SL_NEED) ? `<button class="btn ghost" data-bench="${d.id}" title="Sigue en el equipo, cobrando, y corre si hace falta">🦺 A reserva · sube ${esc(R.short || R.name)}</button>` : ''; })()}<button class="btn ghost" data-oftab="mercado">🔁 Sustituirlo</button></div>`)).join('')}
     <div class="note">Puedes cambiar de piloto en cualquier momento: fichar a uno nuevo en «🔁 Mercado» (el que sale pasa al mercado), venderlo a otro equipo, renegociar su contrato o pasarlo a reserva (sigue cobrando y sube tu reserva).</div>
-    <h3>El resto de la parrilla</h3><div class="note">Para comparar: media, nota en carrera y stats de cada uno (toca «📊 Stats»).</div>
-    <div class="of-list">${raceTeams().filter((t) => t.id !== tm.id).map((t) => DATA.DRIVERS.filter((d) => d.team === t.id).map((d) => drvCard(d, `<div class="muted" style="font-size:14px">${esc(t.name)}</div>`)).join('')).join('')}</div>`;
+    <h3>El resto de la parrilla</h3><div class="note">Toca un piloto para ver sus stats.</div>
+    <div class="of-list">${raceTeams().filter((t) => t.id !== tm.id).map((t) => DATA.DRIVERS.filter((d) => d.team === t.id).map((d) => drvCard(d)).join('')).join('')}</div>`;
   else if (tab === 'muro') sec = `<h3>Tu jefe de estrategia</h3><div class="of-list">${tm.jefe ? jefeCard(tm.jefe) : '<div class="muted">Sin jefe de estrategia.</div>'}</div>
     <h3>Estrategas libres</h3><div class="of-list">${(ss.staffPool || []).map((j, i) => jefeCard(j, `<div class="of-act"><button class="btn ghost" data-jefe="${i}" ${jefeFee(j) > b ? 'disabled' : ''}>Fichar · ${money(jefeFee(j))}</button></div>`)).join('') || '<div class="muted">No hay estrategas libres ahora mismo.</div>'}</div>
     <div class="note">Los estrategas legendarios (Brawn, Newey…) están en la pestaña Leyendas.</div>`;
   else if (tab === 'mercado') sec = `${offers.map((o) => { const d = myOfferDrv(o.driver, tm.id), t = teamById(o.team); return d && t ? `<div class="of-card offer"><b>📨 ${esc(t.name)} ofrece ${money(o.amount)} por ${esc(d.name)}</b><div class="muted" style="font-size:14px">Si aceptas, ${esc(t.name)} te manda a su peor piloto para el asiento. La oferta caduca en ${Math.max(1, o.until - S.champ.races.length)} carrera(s).</div><div class="of-act">${o.counter ? `<span class="muted">Les has pedido ${money(o.ask)}: contestan tras la próxima carrera</span>` : `<button class="btn ghost" data-offer="${o.driver}|1">Aceptar</button><button class="btn ghost" data-offer="${o.driver}|2" title="Pedir un 25 % más: pueden aceptar o retirarse">Pedir ${money(Math.round(o.amount * 1.25 * 10) / 10)}</button><button class="btn ghost" data-offer="${o.driver}|0">Rechazar</button>`}</div></div>` : ''; }).join('')}
     <div class="note">Ordenados por media. Los buenos piden más para venir a un equipo flojo y algunas estrellas ni se lo plantean. El nuevo ocupa el asiento del piloto que elijas y el otro pasa al mercado.</div>
-    <div class="of-list">${ss.pool.map((d, i) => [d, i]).sort((a, c) => DATA.overall(c[0].stats) - DATA.overall(a[0].stats)).map(([d, i]) => { const dm = demand(d, tm); return drvCard(d, dm.refuse ? '<div class="of-act"><span class="muted">🙅 No quiere venir a un equipo de la mitad baja</span></div>' : `<div class="of-act">${mine.map((m) => `<button class="btn ghost" data-sign="${i}" data-out="${m.id}" ${dm.fee > b ? 'disabled' : ''}>${m.vacant ? 'Al asiento libre' : 'Por ' + esc(m.short)} · ${money(dm.fee)}</button>`).join('')}${dm.k > 1.05 ? '<span class="muted" style="font-size:14px">pide más por venir a un equipo flojo</span>' : ''}</div>`); }).join('')}</div>`;
+    <div class="of-list">${ss.pool.map((d, i) => [d, i]).sort((a, c) => DATA.overall(c[0].stats) - DATA.overall(a[0].stats)).map(([d, i]) => { const dm = demand(d, tm); return drvCard(d, dm.refuse ? '<div class="of-act"><span class="muted">No quiere venir a un equipo de la mitad baja</span></div>' : `<div class="of-act">${mine.map((m) => `<button class="btn ghost" data-sign="${i}" data-out="${m.id}" ${dm.fee > b ? 'disabled' : ''}>${m.vacant ? 'Al asiento libre' : 'Por ' + esc(m.short)} · ${money(dm.fee)}</button>`).join('')}${dm.k > 1.05 ? '<span class="muted" style="font-size:14px">pide más por venir a un equipo flojo</span>' : ''}</div>`, dm.refuse ? 'No viene' : money(dm.fee)); }).join('')}</div>`;
   else if (tab === 'rivales') sec = rivalHTML(tm, b, mine, drvCard); // v1.24
   else if (tab === 'motor') sec = engHTML(tm, b); // v1.26
   else sec = officeLegendsHTML(tm, b, mine);
@@ -21951,7 +22234,7 @@ function showOffice() {
     <div class="pw-body of-${tab}">
       ${tabs.length > 1 ? `<div class="pw-chips of-tabs of-wrap">${tabs.map(([k, l]) => `<button class="pw-chip ${tab === k ? 'on' : ''}" data-oftab="${k}">${l}</button>`).join('')}</div>` : ''}
       ${S.ofNote ? `<div class="note of-note">${esc(S.ofNote)}</div>` : ''}${top}
-      ${grp[0] !== 'fac' ? '' : `<details class="of-hero" style="--tc:${tm.color}" ${S.ofHeroOpen ? 'open' : ''}><summary><span class="of-team"><i></i>${esc(tm.name)}</span><span class="of-mini">${pos ? pos + '.º' : '—'} · <b class="${inc === undefined ? '' : inc >= 0 ? 'up' : 'dn'}">${inc !== undefined ? (inc >= 0 ? '+' : '') + money(inc) : '—'}</b>${goal ? ` · 🎯 ${pos && pos <= goal ? '✓' : '✗'}` : ''}</span></summary>
+      ${grp[0] !== 'fac' ? '' : `<details class="of-hero" style="--tc:${tmC(tm)}" ${S.ofHeroOpen ? 'open' : ''}><summary><span class="of-team"><i></i>${esc(tm.name)}</span><span class="of-mini">${pos ? pos + '.º' : '—'} · <b class="${inc === undefined ? '' : inc >= 0 ? 'up' : 'dn'}">${inc !== undefined ? (inc >= 0 ? '+' : '') + money(inc) : '—'}</b>${goal ? ` · 🎯 ${pos && pos <= goal ? '✓' : '✗'}` : ''}</span></summary>
         <div class="of-money"><b>${money(b)}</b><span>de presupuesto</span></div>
         <div class="of-facts"><div><b class="${inc === undefined ? '' : inc >= 0 ? 'up' : 'dn'}">${inc !== undefined ? (inc >= 0 ? '+' : '') + money(inc) : '—'}</b>última carrera</div><div><b>${money(salaries)}</b>sueldos por carrera</div><div><b>${pos ? pos + '.º' : '—'}</b>en escuderías</div></div>
         ${goal ? `<div class="of-goal ${pos && pos <= goal ? 'ok' : ''}">🎯 Objetivo: ${goalTxt(goal)}. Si se cumple, +12 M€; si no, −8 M€.</div>` : ''}
@@ -21964,6 +22247,7 @@ function showOffice() {
   S.ofNote = null; S.ofTabShown = tab;
   if (prevBody !== null) $('#mbox .pw-body').scrollTop = prevBody;
   $('#ofOk').onclick = () => showPreRace();
+  $$('#mbox details.dr').forEach((x) => (x.ontoggle = () => { if (x.open) { S.dcOpen = x.dataset.dc; $$('#mbox details.dr[open]').forEach((y) => { if (y !== x) y.open = false; }); } else if (S.dcOpen === x.dataset.dc) S.dcOpen = null; }));
   $$('#mbox [data-ofstat]').forEach((x) => (x.onclick = () => { S.ofStat = x.dataset.ofstat; showOffice(); }));
   { const h = $('#mbox details.of-hero'); if (h) h.ontoggle = () => { S.ofHeroOpen = h.open; }; } // v1.40
   $$('#mbox [data-oftab]').forEach((x) => (x.onclick = () => { S.ofTab = x.dataset.oftab; showOffice(); }));
@@ -22202,11 +22486,11 @@ async function boot() {
   if (ct && Array.isArray(ct.tracks)) S.customTracks = ct.tracks;
   const se = await Store.load('ajustes.json');
   if (se && se.laps) S.settings = Object.assign(S.settings, { laps: se.laps, grid: se.grid || 'quali', brain: se.brain || 'reglas', weather: se.wxV === 2 ? se.weather || 'real' : 'real', temp: se.wxV === 2 ? se.temp || 'real' : 'real', wxV: 2, wear: se.wear || 'normal', circuit: se.circuit || 'aleatorio', cars: Math.max(2, Math.min(MAX_CARS, se.cars || 8)), qMode: se.qMode || 'ver1', mode: se.mode || 'temporada', trackPool: Array.isArray(se.trackPool) ? se.trackPool : null, equalCars: !!se.equalCars, manualPits: !!se.manualPits, gl: se.glV === 3 ? se.gl !== false : true, glV: 3, // v1.12: WebGL por defecto (si el aparato no puede, se usa el dibujo normal)
-    camLead: !!se.camLead, autoFull: se.autoFull !== false, marker: ['led', 'flecha', 'circulo'].includes(se.marker) ? se.marker : 'led', perfBox: !!se.perfBox, msgLevel: MSG_MIN[se.msgLevel] !== undefined ? se.msgLevel : 'importantes', cores: ['uno', 'dos', 'cuatro'].includes(se.cores) ? se.cores : se.coresV === 13 && se.cores === 'todos' ? 'todos' : 'cuatro', coresV: 13, plugOnly: !!se.plugOnly, autoBest: se.autoBest !== false, sprints: se.sprints !== false, camOpen: !!se.camOpen, camMode: se.camMode === 'rep' ? 'rep' : 'live', autoRep: se.autoRep !== false, sound: se.sound !== false, vol: typeof se.vol === 'number' ? se.vol : 0.7, celebrate: se.celebrate !== false, dif: ['normal', 'dificil', 'muydificil'].includes(se.dif) ? se.dif : 'dificil' });
+    camLead: !!se.camLead, autoFull: se.autoFull !== false, marker: ['led', 'flecha', 'circulo'].includes(se.marker) ? se.marker : 'led', perfBox: !!se.perfBox, msgLevel: MSG_MIN[se.msgLevel] !== undefined ? se.msgLevel : 'importantes', cores: ['uno', 'dos', 'cuatro'].includes(se.cores) ? se.cores : se.coresV === 13 && se.cores === 'todos' ? 'todos' : 'cuatro', coresV: 13, plugOnly: !!se.plugOnly, autoBest: se.autoBest !== false, sprints: se.sprints !== false, camOpen: !!se.camOpen, camMode: se.camMode === 'rep' ? 'rep' : 'live', autoRep: se.autoRep !== false, uiZ: UIZ[se.uiZ] ? se.uiZ : 'p', incid: INCID[se.incid] ? se.incid : 'normal', sound: se.sound !== false, vol: typeof se.vol === 'number' ? se.vol : 0.7, celebrate: se.celebrate !== false, dif: ['normal', 'dificil', 'muydificil'].includes(se.dif) ? se.dif : 'dificil' });
   // v0.9.1: circuitos nuevos del calendario actual → entran en la selección guardada
   if (se && (se.poolV || 0) < 2 && Array.isArray(S.settings.trackPool)) S.settings.trackPool = Array.from(new Set(S.settings.trackPool.concat(['jeddah', 'miami', 'zandvoort', 'madrid', 'baku', 'lasvegas', 'lusail'])));
   S.settings.poolV = 2;
-  glSet(S.settings.gl === true); perfBox(); S.showMsgs = (S.settings.msgLevel || 'importantes') !== 'ninguno';
+  uiZoom(); glSet(S.settings.gl === true); perfBox(); S.showMsgs = (S.settings.msgLevel || 'importantes') !== 'ninguno';
   // de fondo, un circuito real mientras se prepara la carrera
   const bootId = trackDef(S.settings.circuit) && S.settings.circuit !== 'aleatorio' ? S.settings.circuit : 'silverstone';
   S.trackId = bootId;
