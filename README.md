@@ -17,3 +17,9 @@ Se juega en el navegador y se puede **instalar como app** (pantalla completa, si
 ## Actualizar el juego
 
 Sustituye `index.html` y `sw.js` por los nuevos. La app instalada baja la versión nueva en segundo plano y la usa la siguiente vez que la abras.
+
+## Créditos de los datos
+
+- Entorno real de los circuitos: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Los datos ya convertidos van dentro de `index.html` (constante `MAPAS`) con esa misma licencia.
+- Relieve: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), datos abiertos.
+- Trazados: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), licencia MIT.
