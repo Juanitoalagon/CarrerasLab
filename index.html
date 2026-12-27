@@ -1551,7 +1551,7 @@ aside{display:none!important}
 #tabla .b s{display:inline-block;width:24px;height:6px;background:var(--off);text-decoration:none}#tabla .b s u{display:block;height:100%;background:#8fd6ff}#tabla .b s.on u{background:#fff}
 #tabla .mine{background:#fff!important;color:var(--ink)}#tabla .mine td small{color:#4a4a55}#tabla .mine .b s u{background:#1580c4}#tabla .mine .up{color:#0a7a35}#tabla .mine .dn{color:#c4120c}
 #tabla .cur td:first-child{box-shadow:inset 3px 0 0 var(--red)}#tabla .dnf{opacity:.5}
-#msgs{left:auto!important;right:calc(6px + var(--sar))!important;top:var(--rcT,6px);bottom:auto!important;max-width:min(220px,calc(100% - var(--rcL,112px) - 8px))!important;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none!important;z-index:4}
+#msgs{left:auto!important;right:calc(6px + var(--sar))!important;top:var(--rcT,6px);bottom:auto!important;max-width:min(220px,calc(100% - var(--rcL,112px) - 8px))!important;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none!important;z-index:4}#msgs [data-id]{pointer-events:auto;cursor:pointer}
 #msgs .mc{background:#0a0a0deb;border:0;border-right:4px solid var(--tc);padding:3px 8px 4px 9px;font-size:12.5px;font-weight:600;line-height:1.2;text-align:right;transition:opacity .3s;animation:mcIn .18s ease-out;max-width:100%}
 #msgs .mc b{font-weight:900}#msgs small{display:block;font-size:11px;color:var(--soft)}
 #msgs .my{background:#fff;color:var(--ink)}#msgs .my small{color:#4a4a55}
@@ -1590,8 +1590,8 @@ aside{display:none!important}
 .rb-b.fa:not(.on):not(.open) .ic{color:#4db4ff}.rb-b.fd:not(.on):not(.open) .ic{color:#ff5a50}
 .rb-b.cl:not(.open) span{color:var(--good)}.rb-b.tr:not(.open) span{color:#ffd12b}
 .rb.out .rb-d{opacity:.6}.rb.out time{font-size:16px}
-#hudBtns{display:grid;grid-template-columns:48px minmax(120px,1.4fr) repeat(3,minmax(0,1fr));height:37px;margin-top:2px}
-#hudBtns button{background:transparent;font-size:13px;font-weight:600;color:var(--soft)!important;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;height:37px}
+#hudBtns{display:grid;grid-template-columns:48px minmax(120px,1.4fr) repeat(3,minmax(0,1fr));height:47px;margin-top:6px}
+#hudBtns button{background:transparent;font-size:13px;font-weight:600;color:var(--soft)!important;display:flex;align-items:center;justify-content:center;gap:6px;padding:0;height:47px}
 #hudBtns .ic{width:18px;height:18px}
 #hudBtns button.on{color:#fff!important;box-shadow:inset 0 3px 0 var(--red)}
 #hPause{color:#fff!important}#hPause.on{background:var(--red)!important}
@@ -1642,7 +1642,7 @@ aside{display:none!important}
 .mn-c div{display:flex;justify-content:space-between;font-size:11.5px;line-height:1.32}.mn-c div span{color:var(--soft)}
 .mn-c .bad{color:#ff5a50}.mn-c .warn{color:#ffd12b}.mn-c .go{color:var(--good)}.mn-c .co{color:#7fc4ff}
 /* repeticiones y parte del tiempo */
-#view #replay{top:calc(6px + var(--sat) + var(--topx))!important;bottom:auto!important;left:auto!important;right:calc(6px + var(--sar))!important;width:min(300px,calc(100% - var(--rcL,112px) - 6px))!important;background:var(--ink);border:0;box-shadow:none;border-top:4px solid var(--red)}
+#view #replay{top:calc(6px + var(--sat) + var(--topx))!important;bottom:auto!important;left:auto!important;right:calc(6px + var(--sar))!important;width:min(228px,calc(100% - var(--rcL,112px) - 6px))!important;background:var(--ink);border:0;box-shadow:none;border-top:4px solid var(--red)}
 #wxPanel{display:none}
 #wxPanel.on{display:block;position:absolute;top:calc(6px + var(--sat) + var(--topx));right:10px;z-index:9;width:min(310px,calc(100% - 20px));background:var(--ink);border-top:4px solid var(--red);padding:10px 12px}
 #perfBox{bottom:calc(var(--barH,150px) + 8px)!important}
@@ -2018,12 +2018,19 @@ details.of-hero{margin:0 0 6px}.of-fac details.of-hero,.of-sec~details.of-hero{m
 .of-list>.of-card:not(.offer):has(>.of-act>.btn:only-child)>.of-act{grid-column:2;grid-row:1/9;margin:0;max-width:128px}
 .of-list>.of-card>.of-act>.btn:only-child{white-space:normal;line-height:1.15;min-height:44px}
 .lg-unl>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:7px 12px!important}.lg-unl>div>*{grid-column:1}.lg-unl .btn{grid-column:2;grid-row:1/4;width:auto!important;margin:0!important}.lg-unl b{font-size:15.500px}
+
+/* v1.46: podio en 3D */
+#celGl{position:absolute;left:0;top:0;width:100%;height:74%;display:block}
+#celeb.d3::before{top:52%;height:23%;background:linear-gradient(to bottom,rgba(10,10,13,0),#0a0a0d 82%)}
+.cel-y{font-size:15px;color:var(--soft);margin-top:2px}
+@media (orientation:landscape) and (max-height:640px){#celGl{width:62%;height:100%}#celeb.d3::before{display:none}#celeb.d3 .cel-cap{width:38%}}
+@media (min-width:900px) and (min-height:641px){#celGl{height:80%}#celeb.d3::before{top:58%}}
 </style>
 </head>
 <body class="focus">
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.45 · FASE 45</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.48 · FASE 48</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -2597,6 +2604,8 @@ function buildTrack(def) {
   {
     const nC = corners.length, good = corners.map((c) => T.drs.some((z) => z.corner === c.idx) || (c.drop > 30 && c.approach > 220));
     if (!good.some(Boolean) && nC) { let b = 0; corners.forEach((c, k) => { if (c.drop * Math.min(1, c.approach / 300) > corners[b].drop * Math.min(1, corners[b].approach / 300)) b = k; }); good[b] = true; }
+    // v1.48: la mejor frenada del circuito para tirarse (recta larga y frenada fuerte)
+    { let b = 0; const vz = (c) => Math.min(60, c.drop) * Math.min(1.4, c.approach / 500); corners.forEach((c, k) => { if (vz(c) > vz(corners[b])) b = k; }); T.atkBest = nC ? b : -1; }
     corners.forEach((c, k) => { const cn = corners[(k + 1) % nC]; c.opp = cn !== c && cn.side !== c.side && mod(cn.apex - c.apex, N) * ds < 220; c.good = good[k]; let j = 0; while (j < nC && !good[(k + j) % nC]) j++; c.toGood = j; });
   }
   // para cada índice, la próxima curva cuyo vértice no se ha pasado
@@ -2971,6 +2980,10 @@ const PIT_LOSS = 11;
 const PITK_EXP = +(typeof process !== 'undefined' && process.env && process.env.PITK_EXP || 1);
 const WET_W = 0.7; // v1.24: desde aquí, gomas de lluvia extrema (por debajo, intermedios)
 // ---- batería (como la F1 de 2026): se recarga en las frenadas y se gasta con el «boost»; el modo adelantamiento sustituye al DRS ----
+// v1.48: la orden «Atacar», medida con unas 1.100 carreras. Antes solo hacía que el piloto lo intentara más veces y no ganaba nada: lo que de
+// verdad hace pasar es salir de la curva anterior con toda la potencia eléctrica en la mejor recta, seguirle de cerca en las curvas y rematar para
+// que no se la devuelva. A cambio, la batería se vacía el doble de rápido, se gasta algo más de goma y hay algún error más
+const ATK = { near: 1.25, far: 1.6, zone: 60, boost: 3, drain: 1, grip: 1.008, dirty: 0.5, wear: 1.03, mist: 1.15, z: 0.3, hold: 14 };
 const BAT = { boost: 0.11, ovt: 0.09, drain: 1 / 11, regen: 0.034, trickle: 0.002, start: 0.7 };
 // cuándo «pide el cuerpo» gastar batería (lo usan las reglas y es el punto de partida de la red)
 // ganas de abrirse por fuera hasta salirse y de echar al otro de la pista (logit), según el carácter; la red lo ajusta
@@ -3116,7 +3129,7 @@ class Car {
     this.off = undefined; this.sliding = undefined; this.contactCD = undefined; this.wallCD = undefined; this.contacts = undefined;
     this.offs = undefined; this.mistakes = undefined; this.overtakes = undefined; this.lostPlaces = undefined; this.lapStartT = undefined;
     this.lapTimes = undefined; this.best = undefined; this.last = undefined; this.lapsDone = undefined; this.tp = undefined; this.tpk = undefined;
-    this.fsK = undefined; this.fsLate = undefined; this.brkT = undefined; this.finished = undefined; this.finishT = undefined; this.pos = undefined; this.gridPos = undefined; this.launchT = undefined;
+    this.fsK = undefined; this.fsLate = undefined; this.brkT = undefined; this.tuck = undefined; this.noAttK = undefined; this.pSide = undefined; this.relV = undefined; this.leanT = undefined; this.lastJ = undefined; this.finished = undefined; this.finishT = undefined; this.pos = undefined; this.gridPos = undefined; this.launchT = undefined;
     this.launchF = undefined; this.decideT = undefined; this.dirty = undefined; this.slip = undefined; this.attackT = undefined;
     this.brain = undefined; this.brainTag = undefined; this.risk = undefined; this.riskSum = undefined; this.riskN = undefined;
     this.attOpp = undefined; this.attacks = undefined; this.defOpp = undefined; this.defends = undefined; this.defendHolds = undefined;
@@ -3151,7 +3164,7 @@ class Car {
     this.runT = undefined; this.save = undefined; this.saveSum = undefined; this.scDodge = undefined; this.sec3 = undefined; this.secBad = undefined;
     this.secClearAt = undefined; this.secCol = undefined; this.secPB = undefined; this.secT0 = undefined; this.secTime = undefined;
     this.seekT = undefined; this.slowT = undefined; this.squeezedBy = undefined; this.squeezes = undefined; this.stall = undefined;
-    this.stallNow = undefined; this.stintAt = undefined; this.swapT = undefined; this.tactic = undefined; this.teamOrders = undefined;
+    this.stallNow = undefined; this.atkGo = undefined; this.atkZ = undefined; this.atkX = undefined; this.atkRem = undefined; this.atkTg = undefined; this.atkTt = undefined; this.stintAt = undefined; this.swapT = undefined; this.tactic = undefined; this.teamOrders = undefined;
     this.wObsK = undefined; this.wSh = undefined; this.warns = undefined; this.wearLine = undefined; this.weaving = undefined;
     this.wetOff = undefined; this.wideOffT = undefined; this.wides = undefined; this.yCause = undefined; this.yFor = undefined;
     this.ySide = undefined; this.yellow = undefined; this.yellowNear = undefined; this.yieldLap = undefined; this.yieldMate = undefined;
@@ -3191,7 +3204,7 @@ class Race {
     this.setupWeather();
     this.chaos = this.o.chaos ?? 1; this.errK = 0.6 + 0.4 * this.chaos; // v1.44: cuántos incidentes (0,3 pocos · 1 normal · 2,2 muchos)
     // dos compuestos de seco obligatorios (también con tiempo variable; si llega a montar gomas de agua, queda libre)
-    this.rule2 = !this.o.flying && !this.quali && this.o.weather !== 'lluvia' && this.o.laps >= 5;
+    this.rule2 = !this.o.flying && !this.quali && this.o.weather !== 'lluvia' && this.o.laps >= 5 && !this.o.sprint; // (v1.46: al sprint, como en la F1, no le obliga)
     const nTP = Math.ceil(((this.o.laps + 1) * T.L) / this.tpStep) + 4;
     const grid = this.o.grid || entries.map((_, i) => i);
     this.teamWet = {};
@@ -3263,7 +3276,8 @@ class Race {
         c.launchT = (0.13 + 0.26 * (1 - (p.start ?? p.cons)) * this.rng() + 0.07 * this.rng()) * (p.tr.has('cohete') ? 0.6 : 1);
         c.mode = 'start'; c.w = 0; c.wT = 0; c.dLane = c.d * 1.15;
         if (c.kn && c.kn.glob.st0) { const cr1 = T.corners[T.nextCorner[0]]; if (cr1) c.dLane = clamp(c.dLane + c.kn.glob.st0 * 2.4 * cr1.side, -(T.hw - 1.2), T.hw - 1.2); } // v1.21: hacia dónde se abre en la salida
-        c.launchF = p.tr.has('cohete') ? 0.99 : 0.85 + 0.05 * (p.start ?? p.cons) + 0.1 * this.rng() * (0.5 + 0.5 * (p.start ?? p.cons));
+        c.launchF = p.tr.has('cohete') ? 0.99 : 0.88 + 0.055 * (p.start ?? p.cons) + 0.05 * this.rng(); // (v1.46: menos lotería y más mano del piloto)
+        if (gp % 2) c.launchF *= 0.976; // v1.46: los puestos pares salen por el lado sucio de la recta, como en la realidad (por ahí no pasa la trazada)
         // fallos en la salida: calarse (a veces sin remedio) o salir antes de tiempo
         if (!this.o.noStall && !p.tr.has('cohete')) {
           if (this.rng() < 0.004 + 0.012 * (1 - (p.start ?? p.cons))) c.stall = { extra: 2.5 + this.rng() * 6, fatal: this.rng() < 0.18, told: false };
@@ -3873,7 +3887,7 @@ class Race {
     if (!c.dnf && rng() < 0.2 + 0.5 * sev) this.damage(c, 'rw', sev * (0.3 + 0.7 * rng()));
     if (!c.dnf) this.damage(c, 'su', sev * sev * (0.9 + 0.8 * rng()) + (sev > 0.2 ? 0.08 : 0));
     if (c.dnf) return;
-    if (rng() < clamp((sev - 0.42) / 0.33, 0, 1)) { this.retire(c, 'accidente'); return; } // fuerte: fin de carrera
+    if (rng() < clamp((sev - 0.24) / 0.3, 0, 1)) { this.retire(c, 'accidente'); return; } // fuerte: fin de carrera (v1.46: a partir de unos 60 km/h contra el muro casi nunca se sigue)
     if (sev > 0.25 && rng() < 0.15 + 0.45 * sev) this.puncture(c, 'golpe contra las barreras');
     if (sev > 0.5) { const q = rng(); if (q < 0.25) this.deploySC('restos en la pista tras el golpe de ' + c.drv.name); else if (q < 0.37) this.deployVSC('restos en la pista'); }
   }
@@ -3886,124 +3900,132 @@ class Race {
   startSpin(c, why) {
     if (c.spin || c.dnf || c.pit) return;
     const dir = this.rng() < 0.5 ? -1 : 1;
-    c.spin = { t: 0, why };
+    this.loose(c, why);
     for (const q of this.inquiries) if (q.vic === c.id) q.spunAfter = true;
-    c.recover = null; c.avoid = null;
     c.yawV = dir * (3.2 + this.rng() * 3.2) * Math.min(1.3, 0.45 + c.v / 45);
     c.wear = Math.min(1.1, c.wear + 0.015 + 0.03 * this.rng()); // plano en el neumático
-    c.mode = 'normal'; c.wT = 1;
     this.ev({ type: 'trompo', car: c.id, why });
   }
-  // coche trompeando o dándose la vuelta para volver a la pista
+  // v1.46: coche suelto (trompo, choque o recto): deja de ir «por raíles» y sigue por inercia con la velocidad y la dirección que llevaba
+  loose(c, why) {
+    const a0 = Math.atan2(c.dd, Math.max(c.v, 3)) * Math.min(1, c.v / 8); // lo que ya se veía girado: sin saltos al empezar
+    c.spin = { t: 0, why, h: this.T.ang[this.idxOf(c)] + Math.atan2(c.dd, Math.max(c.v, 1)) };
+    c.v = Math.hypot(c.v, c.dd); c.yaw = wrapA((c.yaw || 0) + a0); c.dd = 0;
+    c.recover = null; c.avoid = null; c.tuck = null; c.duel = null; c.escape = null; c.mode = 'normal'; c.wT = 1;
+  }
+  // golpe de un coche suelto contra las barreras: rebota según el ángulo, el morro o la zaga que toca lo hace girar y se queda sin velocidad
+  // si le da de frente. La gravedad sale de la velocidad con la que entra contra el muro, no de la que llevaba en la recta
+  bodyWall(c, sp, idx) {
+    const T = this.T, sd = Math.sign(c.d) || 1, rel = wrapA(sp.h - T.ang[idx]), vn = c.v * Math.sin(rel) * sd, vt = c.v * Math.cos(rel);
+    if (vn <= 0.3) { if (vn > 0) { sp.h = T.ang[idx] + (Math.cos(rel) < 0 ? Math.PI : 0); c.v = Math.abs(vt); } return; }
+    const sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), front = Math.abs(sy), end = sy * sd >= 0 ? 1 : -1; // qué toca: morro (1) o zaga (-1)
+    const e = 0.14 + 0.1 * this.rng(), n2 = -e * vn, t2 = vt * Math.max(0.12, 1 - 0.62 * front - 0.03 * vn);
+    c.v = Math.hypot(n2, t2); sp.h = T.ang[idx] + Math.atan2(n2 * sd, t2);
+    c.yawV = clamp(c.yawV * 0.35 - sd * end * cy * vn * (0.2 + 0.12 * this.rng()), -6, 6);
+    sp.hits = (sp.hits || 0) + 1; sp.vn = Math.max(sp.vn || 0, vn);
+    if (vn > 1.6 && !c.dnf) { const sev = clamp((vn - 2) / 16, 0, 1) * (0.85 + 0.3 * front); sp.sev = Math.max(sp.sev || 0, sev); this.wallHit(c, Math.min(1, sev)); }
+    else if (vn > 5) this.ev({ type: 'barrera', car: c.id, sev: clamp((vn - 2) / 16, 0, 1) });
+  }
+  // coche trompeando, chocando o maniobrando para volver a la pista
   spinStep(c, dt) {
-    const T = this.T, hw = T.hw, rng = this.rng, lim = hw + T.runoff, L = T.L;
-    const old = c.sTot;
+    const T = this.T, hw = T.hw, rng = this.rng, L = T.L, idx = this.idxOf(c), old = c.sTot, kF = Math.max(0.5, 1 - T.kc[idx] * c.d);
+    const wall = hw + T.runoff + P.carWid / 2; // las barreras; el coche ocupa más de ancho cuanto más cruzado va
     let prog;
     if (c.spin) {
-      const sp = c.spin;
-      sp.t += dt;
-      const idx = this.idxOf(c);
-      // el coche sigue recto por inercia: si la pista gira, se sale
-      if (sp.h === undefined) sp.h = T.ang[idx] + clamp(Math.atan2(c.dd, Math.max(c.v, 5)), -0.3, 0.3);
-      const off = Math.abs(c.d) > hw + 0.5;
-      const gravel = off && gravelAt(T, idx, c.d);
+      const sp = c.spin; sp.t += dt;
+      let rel = wrapA(sp.h - T.ang[idx]);
+      if (c.dd) { const vs = c.v * Math.cos(rel), vd = c.v * Math.sin(rel) + c.dd; c.v = Math.hypot(vs, vd); sp.h = T.ang[idx] + Math.atan2(vd, vs); rel = wrapA(sp.h - T.ang[idx]); c.dd = 0; } // otro coche le ha dado
+      const off = Math.abs(c.d) > hw + 0.5, gravel = off && gravelAt(T, idx, c.d), grass = off && !gravel && T.roType === 'gravel';
       if (gravel && sp.gravelV === undefined) sp.gravelV = c.v;
-      c.yaw += c.yawV * dt;
-      c.yawV *= Math.pow(gravel ? 0.15 : off ? 0.3 : 0.45, dt);
-      c.v = Math.max(0, c.v - (gravel ? 20 : off ? 13 : 10) * dt);
-      const rel = wrapA(sp.h - T.ang[idx]);
-      c.d += c.v * Math.sin(rel) * dt;
-      c.dd = 0;
-      c.wear = Math.min(1.1, c.wear + dt * 0.01);
-      prog = Math.max(0, c.v * Math.cos(rel));
-      if (Math.abs(c.d) >= lim && !sp.hit) {
-        // contra las barreras
-        sp.hit = true;
-        const vn = Math.abs(c.v * Math.sin(rel));
-        const sev = clamp((vn + 0.25 * c.v - 5) / 28, 0, 1);
-        c.d = Math.sign(c.d) * lim; sp.h = T.ang[idx];
-        c.v *= Math.max(0.08, 0.5 - 0.5 * sev); c.yawV *= 0.4;
-        this.wallHit(c, sev);
-        if (c.dnf) return;
-      }
-      if (c.v < 1.2 || sp.t > 6) {
-        c.spin = null; c.yawV = 0; c.yaw = wrapA(c.yaw); c.dd = 0;
-        if (rng() < 0.03) { c.sTot += prog * dt; this.timing(c, old, Math.max(prog, 0.1)); this.retire(c, 'motor calado tras el trompo'); return; }
-        if (sp.gravelV !== undefined && sp.gravelV > 20 && Math.abs(c.d) > hw + 1 && rng() < 0.08 + 0.006 * (sp.gravelV - 20)) {
-          c.sTot += prog * dt; this.timing(c, old, Math.max(prog, 0.1)); this.retire(c, 'atascado en la grava'); return;
+      // frenada según el suelo y lo cruzado que vaya: de lado las gomas arrastran más; en la hierba, casi nada; en la grava se clava
+      const slip = Math.abs(Math.sin(rel - c.yaw)), wetK = 1 - 0.35 * this.wx.wet, dec = gravel ? 13 + 6 * slip : grass ? 5.5 + 2 * slip : (sp.straight ? 13 : 8 + 5 * slip) * wetK;
+      c.yaw = wrapA(c.yaw + c.yawV * dt); c.yawV *= Math.pow(gravel ? 0.12 : grass ? 0.5 : 0.4, dt);
+      if (c.v < 9) c.yawV *= Math.pow(0.12, dt); // casi parado, deja de girar
+      c.v = Math.max(0, c.v - dec * dt); c.d += c.v * Math.sin(rel) * dt;
+      if (!c.dnf) c.wear = Math.min(1.1, c.wear + dt * 0.01);
+      prog = (c.v * Math.cos(rel)) / kF;
+      const lim = wall - carExt(c)[1];
+      if (Math.abs(c.d) >= lim) { c.d = Math.sign(c.d) * lim; this.bodyWall(c, sp, idx); if (sp.told === undefined && sp.straight && !c.dnf) sp.told = 1; }
+      if ((c.v < 0.9 && Math.abs(c.yawV) < 0.6) || sp.t > 9) {
+        c.spin = null; c.yawV = 0; c.v = 0; c.dd = 0;
+        if (c.dnf) prog = 0;
+        else {
+          const nose = Math.abs(Math.sin(c.yaw)) > 0.55 && Math.abs(c.d) > lim - 2.5;
+          let why = null;
+          if ((sp.sev || 0) > 0.1 && rng() < (nose ? 0.3 : 0.08) + 0.9 * sp.sev) why = nose ? 'atascado contra las barreras' : 'accidente';
+          else if (rng() < 0.03) why = 'motor calado tras el trompo';
+          else if (sp.gravelV > 20 && Math.abs(c.d) > hw + 1 && rng() < 0.08 + 0.006 * (sp.gravelV - 20)) why = 'atascado en la grava';
+          if (why) { this.retire(c, why); return; }
+          if (Math.abs(c.yaw) > 0.3 || Math.abs(c.d) > hw + 0.8) c.recover = { t: 0, dir: 0, wait: 0, gear: 0, k: 0, rev: 0, hold: 0.5 + 1.1 * rng() };
         }
-        if (Math.abs(c.yaw) > 0.3 || Math.abs(c.d) > hw + 0.8) c.recover = { t: 0, dir: 0, wait: 0 };
-        else c.v = Math.min(c.v, 3);
       }
     } else {
-      // volver a la pista: girar hacia ella, salir en diagonal despacio y esperar hueco
-      const rc = c.recover;
-      rc.t += dt;
-      const idx = this.idxOf(c);
-      const outside = Math.abs(c.d) > hw + 0.3;
-      const gravel = outside && gravelAt(T, idx, c.d);
-      // ¿viene alguien? al llegar al borde de la pista, esperar
-      // v1.6.4: se mira con tiempo (quién llega en los próximos segundos, con más margen si es el compañero), y también
-      // cuando el coche ha quedado cruzado dentro de la pista: no se gira ni se incorpora hasta que hay hueco
-      // v1.25: solo cuentan los que pasan por su lado de la pista (los demás le dejan sitio por el otro) y menos margen:
-      // antes esperaba a que pasara media parrilla
+      // v1.46: volver a la pista maniobrando de verdad: mete primera o marcha atrás, gira lo que da la dirección (o quemando rueda en el
+      // asfalto) y no atraviesa el muro ni gira sobre sí mismo. Si da con el morro en las barreras, primero recula
+      const rc = c.recover; rc.t += dt; if (rc.hold > 0) rc.hold -= dt;
+      const outside = Math.abs(c.d) > hw + 0.3, gravel = outside && gravelAt(T, idx, c.d), sd = Math.sign(c.d) || 1, sy = Math.sin(c.yaw);
+      // ¿viene alguien? (v1.6.4) quién llega en los próximos segundos por su lado de la pista; hasta que no hay hueco no se incorpora
       let traffic = false;
-      if (!outside || Math.abs(c.d) < hw + 3) {
-        const edgeD = Math.sign(c.d || 1) * (hw - 1.5);
+      if (!outside || Math.abs(c.d) < hw + 3.5) {
+        const edgeD = sd * (hw - 1.5);
         for (const o of this.cars) {
           if (o === c || o.ghost || o.pit || o.dnf || o.spin || o.recover) continue;
           const dsw = mod(mod(c.sTot, L) - mod(o.sTot, L) + L / 2, L) - L / 2; // >0: o viene por detrás
           if (dsw < 3 || o.v < 10) continue;
-          const tArr = (dsw - 3) / o.v, lim = 2.0 + (o.team.id === c.team.id ? 0.5 : 0);
-          if (tArr < lim && (outside ? Math.abs(o.d - edgeD) < 4.2 : Math.abs(o.d - c.d) < 7)) { traffic = true; break; }
+          const tArr = (dsw - 3) / o.v, tl = 2.0 + (o.team.id === c.team.id ? 0.5 : 0);
+          if (tArr < tl && (outside ? Math.abs(o.d - edgeD) < 4.2 : Math.abs(o.d - c.d) < 7)) { traffic = true; break; }
         }
       }
-      // fuera de la pista y con tráfico: rueda en paralelo por la escapatoria (sin pararse) hasta que hay hueco
-      const tgt = outside ? (traffic && !gravel ? 0 : -Math.sign(c.d) * 0.45) : 0; // orientación deseada
-      // sentido de giro: el más corto, salvo que dé la espalda a la pista
-      const dNow = wrapA(tgt - c.yaw);
-      if (Math.abs(dNow) < Math.PI / 2) rc.dir = dNow >= 0 ? 1 : -1;
+      const tgt = outside ? (traffic && !gravel ? 0 : -sd * 0.45) : 0, err = wrapA(tgt - c.yaw), ae = Math.abs(err);
+      // sentido de giro: el más corto, salvo que dé la espalda a la pista; una vez elegido, no cambia de idea
+      if (ae < Math.PI / 2) rc.dir = err >= 0 ? 1 : -1;
       else if (!rc.dir) {
-        let diff = dNow;
-        if (Math.abs(diff) > Math.PI / 2 && Math.abs(c.d) > 1.5) {
-          const mid = c.yaw + diff / 2;
-          if (Math.sign(Math.sin(mid)) !== -Math.sign(c.d)) diff = diff > 0 ? diff - 2 * Math.PI : diff + 2 * Math.PI;
-        }
+        let diff = err;
+        if (Math.abs(c.d) > 1.5) { const mid = c.yaw + diff / 2; if (Math.sign(Math.sin(mid)) !== -sd) diff = diff > 0 ? diff - 2 * Math.PI : diff + 2 * Math.PI; }
         rc.dir = diff >= 0 ? 1 : -1;
       }
-      const vMax = gravel ? 4.5 : outside ? (traffic ? 9 : 11) : 7;
-      const aligned = Math.abs(wrapA(tgt - c.yaw)) < 0.25;
-      if (traffic && !outside && rc.wait < 8) { c.v = Math.max(0, c.v - 7 * dt); rc.wait += dt; rc.waited = true; }
-      else if (traffic && outside && gravel && aligned && rc.wait < 8) { c.v = Math.max(0, c.v - 7 * dt); rc.wait += dt; rc.waited = true; }
-      else c.v = Math.min(vMax, c.v + (outside && !gravel ? 4 : 2.5) * dt);
-      if (traffic && outside) { rc.wait += dt * 0.5; rc.waited = true; }
-      const rate = Math.max(0.35, c.v / 4.5); // giro cerrado, a paso de peatón
-      const left = Math.abs(wrapA(tgt - c.yaw));
-      if (!aligned || left > 0.02) c.yaw = wrapA(c.yaw + rc.dir * Math.min(rate * dt, left));
-      const lat = c.v * Math.sin(c.yaw);
-      c.d = clamp(c.d + lat * dt, -lim, lim);
-      if (traffic && outside && Math.abs(c.d) < hw + 0.6) c.d = Math.sign(c.d) * (hw + 0.6); // espera fuera de la línea blanca
-      prog = Math.max(0, c.v * Math.cos(c.yaw));
+      const toWall = sd * c.d, H = P.carLen / 2 + 0.9, fwdBad = sd * sy > 0.12 && toWall + sd * sy * H > wall, revBad = sd * sy < -0.12 && toWall - sd * sy * H > wall;
+      const shift = (g) => { rc.gear = g; rc.hold = 0.35 + 0.3 * rng(); rc.rev = 0; rc.k++; c.v = 0; };
+      if (!rc.gear) { rc.gear = fwdBad || (sd * sy > 0.3 && toWall + sd * sy * (H + 5.5) > wall && ae > 0.8) ? -1 : 1; c.v = 0; } // (con el muro cerca y mirando hacia él, primero marcha atrás)
+      else if (rc.gear > 0 && fwdBad && ae > 0.3) shift(-1);
+      else if (rc.gear < 0 && (revBad || ae < 0.75 || rc.rev > 8 || (rc.rev > 4 && !fwdBad && sd * sy < 0.2))) shift(1);
+      const tight = rc.gear > 0 && ae > 1.2 && !gravel, R = tight ? 3.4 : 7; // en asfalto, cruzado del todo: gira derrapando de atrás
+      let vT = rc.gear < 0 ? (gravel ? 1.6 : 3.2) : gravel ? 4.5 : tight ? 5 : ae > 0.5 ? 6 : outside ? (traffic ? 9 : 12) : 14;
+      if (rc.hold > 0) vT = 0;
+      if (traffic && rc.wait < 8 && (!outside || (ae < 0.3 && (gravel || Math.abs(c.d) < hw + 1.4)))) { vT = outside && !gravel ? Math.min(vT, 9) : 0; rc.wait += dt; rc.waited = true; }
+      c.v += clamp(vT - c.v, -7 * dt, (rc.gear < 0 ? 2.2 : gravel ? 1.8 : 4) * dt); c.v = Math.max(0, c.v);
+      const u = rc.gear * c.v; if (rc.gear < 0) rc.rev += c.v * dt;
+      c.yaw = wrapA(c.yaw + rc.dir * Math.min((c.v / R) * dt, ae < Math.PI / 2 ? ae : 9));
+      c.d += u * Math.sin(c.yaw) * dt; prog = (u * Math.cos(c.yaw)) / kF;
+      if (traffic && outside && Math.abs(c.d) < hw + 0.9) c.d = Math.sign(c.d) * Math.max(Math.abs(c.d), Math.min(hw + 0.9, Math.abs(c.d) + 1.5 * dt)); // espera fuera de la línea blanca
+      const lim = wall - carExt(c)[1]; if (Math.abs(c.d) > lim) c.d = Math.sign(c.d) * Math.max(lim, Math.abs(c.d) - 1.5 * dt);
       c.wear = Math.min(1.1, c.wear + (gravel ? 0.004 : 0) * dt);
-      const back = !outside && Math.abs(c.yaw) < 0.3;
-      if (back || rc.t > 25) { c.recover = null; c.yaw = clamp(c.yaw, -0.3, 0.3); c.dd = 0; c.w = 0; c.wT = 1; c.dLane = clamp(c.d, -(hw - 1.2), hw - 1.2); c.dLs = c.dLane; }
+      if (rc.k > 6 && gravel) { this.retire(c, 'atascado en la grava'); return; }
+      if (!outside && rc.gear > 0 && Math.abs(c.yaw) < 0.3 && c.v > 2) {
+        // ya va hacia delante: sigue con la velocidad y el ángulo que lleva y coge la trazada poco a poco
+        c.recover = null; c.dd = c.v * Math.sin(c.yaw); c.v *= Math.cos(c.yaw); c.yaw -= Math.atan2(c.dd, Math.max(c.v, 3)) * Math.min(1, c.v / 8);
+        c.w = 0; c.wT = 1; c.dLane = clamp(c.d, -(hw - 1.2), hw - 1.2); c.dLs = c.dLane; c.relV = undefined;
+      } else if (rc.t > 45) { this.retire(c, 'no puede volver a la pista'); return; }
     }
-    if (Math.abs(c.d) > lim) c.d = Math.sign(c.d) * lim;
-    c.sTot += prog * dt;
-    this.timing(c, old, Math.max(prog, 0.1));
+    { let nx = c.sTot + prog * dt; if (prog < 0 && Math.floor(nx / L) < Math.floor(old / L)) nx = old; c.sTot = nx; } // (marcha atrás sin volver a cruzar la meta)
+    if (!c.dnf) this.timing(c, old, Math.max(prog, 0.1));
   }
   retire(c, reason) {
     if (c.dnf || c.finished) return;
     c.dnf = { reason, lap: c.lapsDone + 1, t: this.t };
-    c.mode = 'normal'; c.pitPlan = null; c.spin = null; c.recover = null; c.yawV = 0;
+    // v1.46: en un accidente el coche no se para en seco ni se va de lado solo hasta la cuneta: sigue deslizándose hasta donde le lleve la inercia
+    if (reason === 'accidente' && !c.pit && !this.quali && !c.spin && c.v > 4) { const y0 = c.yawV; this.loose(c, reason); c.yawV = y0 + (this.rng() - 0.5) * Math.min(5, 1 + c.v / 12); }
+    c.crashed = !!c.spin || /accidente|atascado|calado|no puede/.test(reason);
+    c.mode = 'normal'; c.pitPlan = null; c.recover = null; if (!c.spin) c.yawV = 0;
     const side = Math.abs(c.d) > 1 ? Math.sign(c.d) : (this.T.gravel[this.idxOf(c)] || 1);
     c.parkD = side * (this.T.hw + Math.max(1.5, Math.min(8, this.T.runoff - 1.5)));
+    if (c.crashed && !c.spin && Math.abs(c.d) > this.T.hw + 0.6) c.parkD = c.d;
     this.ev({ type: 'abandono', car: c.id, reason });
     // accidente: casi siempre safety car (a veces basta con el virtual); coche parado: virtual o solo bandera amarilla y grúa
     const q = this.rng();
     if (reason === 'accidente' && this.maybeRedFlag(c)) { /* bandera roja: no hace falta safety car */ }
     else if (reason === 'accidente') { if (q < 0.78) this.deploySC('accidente de ' + c.drv.name); else this.deployVSC('accidente de ' + c.drv.name); } // v1.15: más safety car (antes 65 %)
-    else if (q < 0.25 && !/boxes/.test(reason)) this.deployVSC('coche parado de ' + c.drv.name);
+    else if (q < (/contra las barreras/.test(reason) ? 0.6 : 0.25) && !/boxes/.test(reason)) this.deployVSC('coche parado de ' + c.drv.name);
     this.checkDone();
   }
   // ---------------- bandera roja: accidente grande → todos a boxes, se repara, gomas nuevas y salida parada desde la parrilla ----------------
@@ -4044,7 +4066,7 @@ class Race {
         c.sTot = k * L - (9 + gp * 8); c.d = gp % 2 === 0 ? -3 : 3; c.v = 0; c.acc = 0; c.dd = 0; c.yaw = 0; c.yawV = 0;
         c.mode = 'start'; c.w = 0; c.wT = 0; c.dLane = c.d * 1.15; c.dLs = c.dLane; c.seekT = undefined; c.modeCorner = -1; c.target = -1; c.pulled = false;
         c.launchT = (0.13 + 0.26 * (1 - (p.start ?? p.cons)) * rng() + 0.07 * rng()) * (p.tr.has('cohete') ? 0.6 : 1);
-        c.launchF = p.tr.has('cohete') ? 0.99 : 0.85 + 0.05 * (p.start ?? p.cons) + 0.1 * rng() * (0.5 + 0.5 * (p.start ?? p.cons));
+        c.launchF = p.tr.has('cohete') ? 0.99 : 0.88 + 0.055 * (p.start ?? p.cons) + 0.05 * rng();
         c.stall = null; c.stallNow = false; c.jump = false; c.jumpTold = false;
         c.pit = null; c.pitPlan = null; c.manualPit = null; c.inLane = false; c.hidden = false; c.spin = null; c.recover = null; c.avoid = null; c.obst = null;
         c.duel = null; c.giveBack = null; c.squeezedBy = null; c.yieldMate = false; c.letPass = false; c.yieldLap = false; c.blue = null; c.drsOn = false; c.boostOn = false; c.mistake = null; c.sliding = false; c.off = 0;
@@ -4250,13 +4272,16 @@ class Race {
         const o = cars[j];
         if (!pairNear(sMod[i], sMod[j], L, 181)) continue; // v1.40: nada de lo que sigue mira más allá de 180 m
         if (o.ghost || o.inLane !== c.inLane) continue;
-        const dsw = mod(sMod[j] - sMod[i] + L / 2, L) - L / 2; // >0: o va delante
+        let dsw = mod(sMod[j] - sMod[i] + L / 2, L) - L / 2; // >0: o va delante
+        if (dsw < 26 && dsw > -26) dsw *= clamp(1 - T.kc[ix[i]] * (c.d + o.d) / 2, 0.45, 1.5); // v1.47: metros de verdad: por dentro de una horquilla el de delante está más cerca de lo que dice la línea central
         const dl = o.d - c.d, dp = dsw > P.carLen + 1 && dsw < 70 ? dl - wC * (KDc[ix[j]] - dC) : dl; // (dp: lo separado que quedará de él al llegar a donde está)
         const mixed = !!o.pit !== !!c.pit; // uno va a boxes y el otro no: no se cierran el paso
         if (Math.abs(dsw) < P.carLen + 1.2 && !mixed) c.side.push({ car: o, dsw, dl });
         if (Math.abs(dsw) < P.carLen + 3.5 && !mixed && Math.abs(dl) < P.carWid + 4) c.nearL.push(o); // v1.19: para no cerrarse encima de nadie
         if (o.lame && !o.dnf && dsw > -P.carLen && dsw < 160 && dsw < bo && Math.abs(dl) < P.carWid + 2.4) { bo = dsw; c.obst = { car: o, dsw }; }
         else if (o.dnf && !o.parked && dsw > -P.carLen && dsw < 160 && dsw < bo && Math.abs(dl) < P.carWid + 2.4) { bo = dsw; c.obst = { car: o, dsw }; }
+        // v1.47: uno trompeando o cruzado: se le ve venir desde lejos (tras el momento de reacción), aunque ahora vaya por otro carril
+        else if ((o.spin ? o.spin.t > 0.22 + 0.35 * (1 - (c.p.cons ?? 0.7)) : o.recover) && !c.pit && dsw > -P.carLen && dsw < Math.min(150, 25 + c.v * 1.7) && dsw < bo) { const pd = this.predD(o, dsw / Math.max(8, c.v)); if (Math.abs(pd - c.d) < P.carWid + 6 && Math.abs(pd) < T.hw + 4) { bo = dsw; c.obst = { car: o, dsw }; } }
         if (dsw > P.carLen * 0.8 && dsw < 80 && !mixed && !c.pit && c.v - o.v > 2.5) c.foreL.push(o); // v1.43: a los que se va a echar encima
         if (dsw > 0 && dsw < 70) {
           if (dsw < ba && !o.finished) { ba = dsw; c.ahead = { car: o, gap: dsw - P.carLen, dsw }; }
@@ -4274,8 +4299,20 @@ class Race {
     }
   }
   // v1.40 (parte de «step»): choques y toques entre coches
+  // v1.47: choques entre coches como dos cuerpos con su masa y su inercia. Antes cada tipo de toque tenía su receta (se separaban de golpe, el
+  // giro salía al azar, y un coche cruzado se atravesaba). Ahora se mira dónde se tocan de verdad, con qué velocidad y en qué punto, y de ahí
+  // sale todo lo demás: quién sale empujado, quién gira y hacia dónde, qué se rompe y si el piloto lo salva o hace un trompo
+  bodyOf(c, o) {
+    const T = this.T, q = poseAt(T, c.sTot, c.d), loose = c.spin || c.recover || c.dnf, ca = Math.cos(q.a), sa = Math.sin(q.a);
+    o.x = q.x; o.y = q.y; o.a = q.a; o.h = q.a + (c.yaw || 0) + (loose ? 0 : Math.atan2(c.dd, Math.max(c.v, 3)) * Math.min(1, c.v / 8));
+    if (c.spin) { o.vx = c.v * Math.cos(c.spin.h); o.vy = c.v * Math.sin(c.spin.h); }
+    else if (c.recover) { const u = c.v * (c.recover.gear < 0 ? -1 : 1); o.vx = u * Math.cos(o.h); o.vy = u * Math.sin(o.h); }
+    else { const dl = c.dnf ? 0 : c.dd; o.vx = c.v * ca - dl * sa; o.vy = c.v * sa + dl * ca; }
+    o.w = c.yawV || 0; o.ch = Math.cos(o.h); o.sh = Math.sin(o.h); return o;
+  }
   contacts(dt, T, L, cars, n, rng, t, started, wet, sMod, incidents) {
-    const sNow = sMod; for (let i = 0; i < n; i++) sNow[i] = mod(cars[i].sTot, L);
+    const sNow = sMod, HL = P.carLen / 2, HW = P.carWid / 2, IZ = 1.7; for (let i = 0; i < n; i++) sNow[i] = mod(cars[i].sTot, L);
+    const A = this._bA || (this._bA = {}), B = this._bB || (this._bB = {});
     for (let i = 0; i < n; i++) {
       for (let j = i + 1; j < n; j++) {
         const a = cars[i], b = cars[j];
@@ -4284,140 +4321,100 @@ class Race {
         if (a.inLane && b.inLane) continue; // en la calle de boxes no hay choques (van a 80 y con cuidado)
         if (a.pit && (a.pit.phase === 'stop' || a.pit.phase === 'ready')) continue;
         if (b.pit && (b.pit.phase === 'stop' || b.pit.phase === 'ready')) continue;
-        if (!pairNear(sNow[i], sNow[j], L, P.carLen + P.carWid + 0.01)) continue; // v1.40: demasiado lejos para tocarse (se miraba todo con todos)
-        const dsw = mod(mod(b.sTot, L) - mod(a.sTot, L) + L / 2, L) - L / 2;
-        const dl = b.d - a.d;
-        // v1.34: el tamaño real según hacia dónde mira cada coche: uno cruzado (tras un trompo) ocupa casi todo su largo de lado
-        const eA = carExt(a), eB = carExt(b), effL = eA[0] + eB[0], effW = eA[1] + eB[1];
-        // rueda con rueda en curva: a veces se tocan (más si son agresivos o van deslizando)
-        let forced = false;
-        if (started && !this.quali && Math.abs(dsw) < P.carLen * 0.7 && Math.abs(dl) < P.carWid + 1.3 && a.contactCD <= 0 && b.contactCD <= 0 && !a.pit && !b.pit && a.v > 15) {
+        if (!pairNear(sNow[i], sNow[j], L, P.carLen * 2)) continue; // v1.40: demasiado lejos para tocarse (se miraba todo con todos)
+        const dsw = mod(sNow[j] - sNow[i] + L / 2, L) - L / 2, dl = b.d - a.d;
+        const kF = clamp(1 - T.kc[this.idxOf(a)] * (a.d + b.d) / 2, 0.35, 1.7), dsA = dsw * kF; // (por dentro de una horquilla, 6 m de pista son 4 de verdad)
+        // rueda con rueda en curva: a veces uno se echa encima (más si son agresivos o van deslizando). Si hay sitio, se queda en un susto
+        if (started && !this.quali && Math.abs(dsA) < P.carLen * 0.7 && Math.abs(dl) < P.carWid + 1.5 && a.contactCD <= 0 && b.contactCD <= 0 && !a.pit && !b.pit && a.v > 15 && !a.spin && !b.spin && !a.recover && !b.recover && !a.dnf && !b.dnf) {
           const ia = this.idxOf(a);
           if (Math.abs(T.kc[ia]) > 0.012) {
-            const ag = (a.p.aggr + b.p.aggr) / 2;
-            const calm = t - this.startT < 25 ? 0.25 : 1; // en la salida se respetan algo más
-            const kam = (a.p.tr.has('kamikaze') ? 1 : 0) + (b.p.tr.has('kamikaze') ? 1 : 0);
-            // v1.8.1: la mitad que antes (había toques en casi cada curva que iban rueda con rueda); los buenos se tocan menos
-            const clean = 1.35 - 0.5 * (a.p.cons + b.p.cons) / 2;
-            if (!(this.sc || this.vsc || this.scEnding) && rng() < dt * 0.038 * ag * clean * calm * (1 + kam) * (1 + ((a.sliding || b.sliding) ? 2 : 0) + wet)) forced = true; // v1.18: con safety car o VSC nadie va rueda con rueda
+            const ag = (a.p.aggr + b.p.aggr) / 2, calm = t - this.startT < 25 ? 0.25 : 1; // en la salida se respetan algo más
+            const kam = (a.p.tr.has('kamikaze') ? 1 : 0) + (b.p.tr.has('kamikaze') ? 1 : 0), clean = 1.35 - 0.5 * (a.p.cons + b.p.cons) / 2;
+            if (!(this.sc || this.vsc || this.scEnding) && rng() < dt * 0.05 * ag * clean * calm * (1 + kam) * (1 + ((a.sliding || b.sliding) ? 2 : 0) + wet)) { // v1.18: con safety car o VSC nadie va rueda con rueda
+              const x = rng() * (a.p.aggr + b.p.aggr) < a.p.aggr ? a : b, sg = (x === a ? 1 : -1) * (dl >= 0 ? 1 : -1);
+              x.leanT = t + 0.45; x.dd = sg * Math.max(sg * x.dd, 0.9 + 1.5 * rng());
+            }
           }
         }
-        if (forced || (Math.abs(dsw) < effL * 0.95 && Math.abs(dl) < effW * 0.95)) {
-          const front = dsw > 0 ? b : a, rear = dsw > 0 ? a : b;
-          const fresh = a.contactCD <= 0 || b.contactCD <= 0;
-          const sg = dl >= 0 ? 1 : -1; // b está hacia +d respecto a a
-          const early = this.startT !== null && t - this.startT < 20; // primera curva: algo más de cuidado
-          let sev = 0, blame = null, kind, victim = null;
-          // v1.34: golpe contra un coche cruzado (en T): mucho más fuerte, y los dos salen peor parados
-          const sideA = Math.abs(Math.sin(a.yaw || 0)) > 0.6, sideB = Math.abs(Math.sin(b.yaw || 0)) > 0.6, tbone = !forced && (sideA !== sideB) && Math.abs(dsw) > effL * 0.35;
-          if (forced || Math.abs(dsw) < effL * 0.6) {
-            // ---- lado a lado: se empujan y el que se ha echado encima tiene la culpa ----
-            kind = 'lateral';
-            const closing = forced ? 0.6 + 1.6 * rng() : Math.max(0, sg * (a.dd - b.dd)); // velocidad lateral de aproximación (v1.8.1: rueda con rueda suele ser un roce)
-            sev = clamp((0.07 + 0.2 * closing) * ((a.v + b.v) / 90), 0, 1) * (0.55 + 0.8 * rng()) * (early ? 0.6 : 1);
-            const towardA = sg * a.dd, towardB = -sg * b.dd; // >0: se mueve hacia el otro
-            const push = (effW - Math.abs(dl)) / 2 + 0.05;
-            b.d += sg * push; a.d -= sg * push;
-            const bounce = 0.8 + 0.6 * closing;
-            // el que empuja apenas se mueve; el empujado sale despedido hacia fuera
-            const aHits = towardA >= towardB;
-            a.dd = -sg * bounce * (aHits ? 0.5 : 1.3); b.dd = sg * bounce * (aHits ? 1.3 : 0.5);
-            a.v *= 1 - 0.02 * (0.5 + sev); b.v *= 1 - 0.02 * (0.5 + sev);
-            if (fresh) {
-              // rueda delantera de uno contra la parte trasera del otro: coletazo
-              const lead = dsw > 0 ? b : a, trail = dsw > 0 ? a : b;
-              const off = Math.abs(dsw) / P.carLen; // 0 = emparejados, 0.6 = uno algo adelantado
-              lead.yawV += (lead === b ? sg : -sg) * (0.5 + 4.5 * off) * (0.4 + sev);
-              trail.yawV += (trail === b ? -sg : sg) * (0.3 + 1.2 * sev);
-              if (sev > 0.2 && !incidents.length && Math.abs(towardA - towardB) > 0.6) { blame = aHits ? a : b; victim = blame === a ? b : a; }
-              else victim = aHits ? b : a;
-            }
-          } else if (Math.abs(dl) > effW * 0.42 && !tbone) {
-            // ---- rueda contra rueda: el alerón o la rueda delantera del de atrás pisa la trasera del de delante ----
-            kind = 'rueda';
-            const rel = Math.max(0, rear.v - front.v);
-            const ov = effL * 0.95 - Math.abs(dsw);
-            rear.sTot -= ov * 0.7;
-            sev = clamp((rel + 1.5) / 11, 0, 1) * (0.6 + 0.8 * rng()) * (early ? 0.65 : 1);
-            const sgF = front === b ? sg : -sg; // hacia dónde queda el de delante respecto al de atrás
-            if (fresh) {
-              front.yawV += -sgF * (1.5 + 6 * sev); // le empujan la trasera: gira
-              rear.yawV += sgF * (0.5 + 1.5 * sev);
-              front.v = Math.max(front.v, front.v + rel * 0.25); rear.v = Math.max(0, rear.v - rel * 0.6);
-              rear.dd = -sgF * (1 + 2 * sev); front.dd = sgF * (0.5 + sev);
-              if (rel > 2.5 && sev > 0.2 && !front.spin && !front.dnf && front.acc > -18 && !incidents.length) blame = rear;
-              victim = front;
-            }
-          } else {
-            // ---- por detrás, de lleno ----
-            kind = tbone ? 'lateral_t' : 'alcance';
-            const rel = Math.max(0, rear.v - front.v);
-            const ov = effL * 0.95 - Math.abs(dsw);
-            rear.sTot -= ov;
-            sev = clamp((rel - 2) / 12, 0, 1) * (0.6 + 0.8 * rng()) * (early ? 0.65 : 1) * (tbone ? 1.3 : 1);
-            if (fresh) {
-              // reparto del golpe: el de delante sale empujado, el de atrás se frena en seco
-              // v1.34: como dos coches del mismo peso: casi toda la velocidad que trae el de atrás pasa al de delante (golpe poco elástico)
-              const fv = front.v;
-              front.v = fv + rel * (tbone ? 0.5 : 0.42);
-              rear.v = Math.max(0, fv + rel * (tbone ? 0.12 : 0.08)) * 0.95;
-              // gira hacia el lado contrario de donde le dan (si le dan descentrado, gira más)
-              const offC = clamp((front.d - rear.d) / (P.carWid * 0.5), -1, 1);
-              front.yawV += (Math.abs(offC) > 0.15 ? Math.sign(offC) : (rng() < 0.5 ? -1 : 1)) * (0.4 + 3 * sev) * (0.6 + 0.8 * Math.abs(offC));
-              if (tbone) front.dd += Math.sign(front.d - rear.d || 1) * (1 + 3 * sev);
-              if (rel > 4 && sev > 0.2 && !front.spin && !front.dnf && front.off < 0.6 && front.acc > -18 && !incidents.length) blame = rear;
-              victim = front;
-            } else rear.v = Math.min(rear.v, front.v);
+        const eA = carExt(a), eB = carExt(b);
+        if (Math.abs(dsA) > eA[0] + eB[0] + 0.5 || Math.abs(dl) > eA[1] + eB[1] + 0.5) continue;
+        this.bodyOf(a, A); this.bodyOf(b, B);
+        // ¿se tocan? Los dos rectángulos, con su ángulo: el lado por el que menos se han metido uno en otro
+        const dx = B.x - A.x, dy = B.y - A.y; let pen = 1e9, nx = 0, ny = 0;
+        for (let q = 0; q < 4; q++) {
+          const X = q < 2 ? A : B, ux = q % 2 ? -X.sh : X.ch, uy = q % 2 ? X.ch : X.sh;
+          const r = HL * (Math.abs(ux * A.ch + uy * A.sh) + Math.abs(ux * B.ch + uy * B.sh)) + HW * (Math.abs(uy * A.ch - ux * A.sh) + Math.abs(uy * B.ch - ux * B.sh));
+          const d = dx * ux + dy * uy, o = r - Math.abs(d); if (o <= 0) { pen = 0; break; }
+          if (o < pen) { pen = o; const s = d >= 0 ? 1 : -1; nx = ux * s; ny = uy * s; }
+        }
+        if (!pen) continue;
+        // punto de contacto: las esquinas de uno que están dentro del otro
+        let px = 0, py = 0, m = 0;
+        for (let q = 0; q < 2; q++) { const X = q ? B : A, Y = q ? A : B; for (let k = 0; k < 4; k++) { const lx = k & 1 ? HL : -HL, ly = k & 2 ? HW : -HW, wx = X.x + lx * X.ch - ly * X.sh, wy = X.y + lx * X.sh + ly * X.ch, ex = wx - Y.x, ey = wy - Y.y; if (Math.abs(ex * Y.ch + ey * Y.sh) <= HL + 0.06 && Math.abs(ey * Y.ch - ex * Y.sh) <= HW + 0.06) { px += wx; py += wy; m++; } } }
+        if (m) { px /= m; py /= m; } else { px = (A.x + B.x) / 2; py = (A.y + B.y) / 2; }
+        // separarlos poco a poco (nada de saltos): cada uno la mitad
+        const fix = Math.min(0.16, pen * 0.5) / 2;
+        for (let q = 0; q < 2; q++) {
+          const c = q ? b : a, X = q ? B : A, k = q ? fix : -fix, ca = Math.cos(X.a), sa = Math.sin(X.a), s1 = c.sTot + (k * (nx * ca + ny * sa)) / Math.max(0.4, 1 - T.kc[this.idxOf(c)] * c.d);
+          if (Math.floor(s1 / L) === Math.floor(c.sTot / L)) c.sTot = s1; c.d += k * (ny * ca - nx * sa);
+        }
+        // el golpe
+        const rax = px - A.x, ray = py - A.y, rbx = px - B.x, rby = py - B.y;
+        const vx = B.vx - B.w * rby - (A.vx - A.w * ray), vy = B.vy + B.w * rbx - (A.vy + A.w * rax), vn = vx * nx + vy * ny;
+        if (vn >= -0.02) continue;
+        const cA = rax * ny - ray * nx, cB = rbx * ny - rby * nx, tx = -ny, ty = nx, vt = vx * tx + vy * ty, tA = rax * ty - ray * tx, tB = rbx * ty - rby * tx;
+        const J = (-1.14 * vn) / (2 + (cA * cA + cB * cB) / IZ), Jt = clamp(-vt / (2 + (tA * tA + tB * tB) / IZ), -0.3 * J, 0.3 * J);
+        const rear = dsw > 0 ? a : b, front = dsw > 0 ? b : a, preR = rear.v, preF = front.v, sg = dl >= 0 ? 1 : -1, towA = sg * (a.spin ? 0 : a.dd), towB = -sg * (b.spin ? 0 : b.dd), looseA = !!(a.spin || a.recover || a.dnf), looseB = !!(b.spin || b.recover || b.dnf);
+        const cross = Math.abs(Math.sin(A.h - B.h)), end = Math.abs(nx * Math.cos((A.a + B.a) / 2) + ny * Math.sin((A.a + B.a) / 2)); // cruzados · de frente (1) o de lado (0)
+        const hits = [];
+        for (let q = 0; q < 2; q++) {
+          const c = q ? b : a, X = q ? B : A, s = q ? 1 : -1, dvx = s * (J * nx + Jt * tx), dvy = s * (J * ny + Jt * ty), dw = (s * (J * (q ? cB : cA) + Jt * (q ? tB : tA))) / IZ;
+          const Vx = X.vx + dvx, Vy = X.vy + dvy, ca = Math.cos(X.a), sa = Math.sin(X.a), dv = Math.hypot(dvx, dvy); c.yawV = clamp((c.yawV || 0) + dw, -7.5, 7.5);
+          const rx = q ? rbx : rax, ry = q ? rby : ray; hits.push({ c, lx: rx * X.ch + ry * X.sh, ly: ry * X.ch - rx * X.sh, dv, dw });
+          if (c.spin) { c.v = Math.hypot(Vx, Vy); c.spin.h = Math.atan2(Vy, Vx); continue; }
+          if (looseA && c === a || looseB && c === b) { if (dv > 0.5) { this.loose(c, 'toque'); c.v = Math.hypot(Vx, Vy); c.spin.h = Math.atan2(Vy, Vx); if (c.dnf) { c.parked = false; c.stillT = 0; } } continue; }
+          // el piloto intenta salvarlo: lo que aguanta depende de lo bueno que es, del agarre y de si ya iba resbalando
+          const hold = (1.75 + 0.85 * (c.p.cons ?? 0.7) + 0.3 * c.p.atk) * (1 - 0.38 * wet) * (c.sliding ? 0.72 : 1) * (Math.abs(T.kRL[this.idxOf(c)]) > 1 / 160 ? 0.85 : 1) * (this.sc || this.vsc ? 1.3 : 1), vs = Vx * ca + Vy * sa, vd = Vy * ca - Vx * sa;
+          if (c.v > 6 && !this.o.flying && (Math.abs(c.yawV) > hold || Math.abs(vd - c.dd) > 3.4)) {
+            const w0 = c.yawV; this.loose(c, 'toque de ' + (q ? a : b).drv.short); c.yawV = w0; c.v = Math.hypot(Vx, Vy); c.spin.h = Math.atan2(Vy, Vx);
+            c.wear = Math.min(1.1, c.wear + 0.02); this.ev({ type: 'trompo', car: c.id, why: c.spin.why });
+          } else { c.v = Math.max(0, vs); c.dd = clamp(vd, -9, 9); c.relV = undefined; }
+        }
+        if (a.leanT > t || b.leanT > t) a.leanT = b.leanT = 0;
+        const fresh = a.contactCD <= 0 || b.contactCD <= 0 || J > 1.6 * Math.max(a.lastJ || 0, b.lastJ || 0) + 0.8;
+        if (!fresh || J < 0.12) continue;
+        a.lastJ = b.lastJ = J; a.contactCD = b.contactCD = 1.0;
+        // ---- qué ha sido, qué se rompe y de quién es la culpa ----
+        const early = t - this.startT < 20, sev = clamp((J - 0.3) / 6.5, 0, 1) * (0.8 + 0.4 * rng()) * (early ? 0.8 : 1);
+        const hr = hits[rear === a ? 0 : 1], hf = hits[rear === a ? 1 : 0], rel = Math.max(0, preR - preF);
+        const kind = cross > 0.55 ? 'lateral_t' : end > 0.7 && Math.abs(hf.ly) < 0.55 ? 'alcance' : hr.lx > 1.2 && hf.lx < -0.9 ? 'rueda' : 'lateral';
+        let blame = null, victim = kind === 'lateral' ? (towA >= towB ? b : a) : front;
+        if (sev > 0.12 && !looseA && !looseB && !incidents.length) {
+          if (kind === 'lateral') { if (Math.abs(towA - towB) > 0.6) blame = towA >= towB ? a : b; }
+          else if (rel > 2.2 && front.acc > -18 && front.off < 0.6) blame = rear;
+        }
+        a.contacts++; b.contacts++;
+        const mates = a.team.id === b.team.id; if (mates) { a.mateContacts++; b.mateContacts++; }
+        this.ev({ type: 'contacto', a: a.id, b: b.id, kind, sev, mates, rear: rear.id, front: front.id, s: (a.sTot + b.sTot) / 2, d: (a.d + b.d) / 2 });
+        if (this.o.flying) continue;
+        for (const h of hits) { // cada uno rompe lo que se ha golpeado: morro, zaga, ruedas o pontón
+          const c = h.c, wheel = Math.abs(h.ly) > 0.6 && Math.abs(Math.abs(h.lx) - 1.8) < 0.95;
+          if (c.dnf) continue;
+          if (h.lx > 1.7) { if (sev > 0.05 || rng() < 0.12) this.damage(c, 'fw', Math.min(1, 0.06 + sev * (0.8 + 0.8 * rng()))); if (wheel && sev > 0.22 && rng() < 0.8 * sev) this.damage(c, 'su', sev * (0.6 + 0.6 * rng())); }
+          else if (h.lx < -1.7) { if (sev > 0.14) this.damage(c, 'rw', sev * (0.5 + 0.5 * rng())); if (wheel && sev > 0.18 && rng() < sev) this.damage(c, 'su', sev * (0.6 + 0.6 * rng())); }
+          else if (sev > 0.14) { if (wheel) this.damage(c, 'su', sev * (0.5 + 0.6 * rng())); else this.damage(c, 'sp', sev * (0.6 + 0.8 * rng())); }
+          if (wheel && !c.dnf && rng() < 0.04 + 0.4 * sev && (h.lx < 0 || sev > 0.3) && sev > 0.04) this.puncture(c, 'toque de ' + (c === a ? b : a).drv.short);
+        }
+        // v1.34: un golpe fuerte deja trozos en la pista (los demás pueden pisarlos y pinchar)
+        if (sev > 0.45 && rng() < 0.45 * sev) this.dropDebris(rng() < 0.5 ? a : b, 1 + (sev > 0.7 ? 1 : 0));
+        // comisarios: se abre investigación y se decide unos segundos después, viendo en qué ha quedado el otro
+        if (blame && !blame.dnf) {
+          const vic = blame === a ? b : a; blame.causedCrashes++;
+          // entre compañeros no hay sanción de tiempo: lo castiga el aprendizaje (compañerismo)
+          if (!mates && !this.quali && !this.inquiries.some((q) => q.blame === blame.id && q.vic === vic.id)) {
+            this.inquiries.push({ t, blame: blame.id, vic: vic.id, sev, pos: vic.pos, dmg: vic.dmgTaken, spun: !!(vic.spin || vic.recover), punct: vic.punct });
+            this.ev({ type: 'investigacion', car: blame.id, victim: vic.id });
           }
-          if (this.sc || this.vsc) sev *= 0.5; // v1.18: a ritmo de safety car, un toque hace mucho menos daño
-          if (fresh) {
-            a.contacts++; b.contacts++;
-            const mates = a.team.id === b.team.id;
-            if (mates) { a.mateContacts++; b.mateContacts++; }
-            this.ev({ type: 'contacto', a: a.id, b: b.id, kind, sev, mates, rear: rear.id, front: front.id, s: (a.sTot + b.sTot) / 2, d: (a.d + b.d) / 2 });
-            // v1.6.4: un roce leve (sev < 0,12) no rompe nada; los golpes de verdad sí, algo menos que antes
-            if (!this.o.flying && sev > (kind === 'alcance' ? 0.12 : 0.18)) { // v1.18: un roce rueda con rueda flojo ya no rompe el alerón (había ~12 paradas a reparar por carrera)
-              if (kind === 'lateral_t') { // en T: suspensión y pontón del cruzado, morro del que llega
-                this.damage(rear, 'fw', Math.min(1, sev * 1.3));
-                this.damage(front, 'su', sev * 0.9); this.damage(front, 'sp', sev * 0.5);
-                if (sev > 0.5 && rng() < 0.5 * sev) this.damage(rear, 'su', sev * 0.6);
-                if (rng() < 0.4 * sev) this.puncture(front, 'golpe en T');
-              } else if (kind === 'alcance') {
-                this.damage(rear, 'fw', sev * 1.1);
-                this.damage(front, 'rw', sev * 0.75);
-                if (rng() < 0.3 * sev) this.puncture(front, 'toque');
-                if (sev > 0.45 && rng() < 0.4) this.startSpin(front, 'toque de ' + rear.drv.short);
-              } else if (kind === 'rueda') {
-                this.damage(rear, 'fw', sev * (0.5 + 0.5 * rng()));
-                if (rng() < 0.03 + 0.3 * sev) this.puncture(front, 'toque de ' + rear.drv.short);
-                if (rng() < 0.3 * sev) this.damage(front, 'su', sev * 0.6);
-                if (sev > 0.35 && rng() < 0.1 + 0.4 * sev) this.startSpin(front, 'toque de ' + rear.drv.short); // v1.8.1: menos trompos por un roce
-              } else {
-                for (const x of [a, b]) {
-                  const hit = x === victim ? 1 : 0.6;
-                  const q = rng();
-                  if (q < 0.45) this.damage(x, 'sp', sev * hit * (0.6 + 0.9 * rng()));
-                  else if (q < 0.7) this.damage(x, 'su', sev * hit * 0.7);
-                  else this.damage(x, 'fw', sev * hit * 0.8);
-                  if (rng() < 0.25 * sev) this.puncture(x, 'toque');
-                }
-                if (victim && sev > 0.45 && rng() < 0.35) this.startSpin(victim, 'toque');
-              }
-              // v1.34: un golpe fuerte deja trozos en la pista (los demás pueden pisarlos y pinchar)
-              if (sev > 0.5 && rng() < 0.4 * sev) this.dropDebris(rng() < 0.5 ? a : b, 1 + (sev > 0.7 ? 1 : 0));
-              // comisarios: se abre investigación y se decide unos segundos después, viendo en qué ha quedado el otro
-              if (blame && !blame.dnf) {
-                const vic = blame === a ? b : a;
-                blame.causedCrashes++;
-                // entre compañeros no hay sanción de tiempo: lo castiga el aprendizaje (compañerismo)
-                if (!mates && !this.quali && !this.inquiries.some((q) => q.blame === blame.id && q.vic === vic.id)) {
-                  this.inquiries.push({ t, blame: blame.id, vic: vic.id, sev, pos: vic.pos, dmg: vic.dmgTaken, spun: !!(vic.spin || vic.recover), punct: vic.punct });
-                  this.ev({ type: 'investigacion', car: blame.id, victim: vic.id });
-                }
-              }
-            }
-          }
-          a.contactCD = 1.0; b.contactCD = 1.0;
         }
       }
     }
@@ -4429,7 +4426,7 @@ class Race {
       if (!c.pit || c.pit.phase === 'merge') {
         const load = clamp(aReq / Math.max(1, aPeak), 0, 1.2);
         // v1.16: ×1,3 para que el desgaste real case con lo que calcula el estratega (medido: se gastaban un ~25 % menos de lo previsto)
-        let wr = 1.37 * this.wearBase * cpd.wear * p.tyreC * this.wearMul * this.tempF * (0.75 + 0.5 * c.risk) * (0.55 + 0.9 * load) * (c.sliding ? 3 : 1) * (c.paceK ? c.paceK.wear : 1) * 1 * (1 - 0.35 * (c.save || 0)) * (1 + 1.8 * c.dirty); // en aire sucio las gomas sufren
+        let wr = 1.37 * this.wearBase * cpd.wear * p.tyreC * this.wearMul * this.tempF * (0.75 + 0.5 * c.risk) * (0.55 + 0.9 * load) * (c.sliding ? 3 : 1) * (c.paceK ? c.paceK.wear : 1) * (c.atkGo ? ATK.wear : 1) * (1 - 0.35 * (c.save || 0)) * (1 + 1.8 * c.dirty); // en aire sucio las gomas sufren
         if (c.finished) wr = 0; // v1.13: tras la bandera (vuelta de enfriamiento) las gomas ya no se gastan
         if (c.kn && c.kn.sC[idx] && !(this.quali || (this.o.flying && !this.o.raceLike))) wr *= 1 - 0.45 * c.kn.sC[idx]; // v1.21: cuidándolas en esta curva
         if (!cpd.dry) wr *= 1 + 6 * Math.max(0, 0.3 - wet);
@@ -4473,6 +4470,12 @@ class Race {
     }
     return vAllow;
   }
+  // dónde estará de lado un coche suelto dentro de tt segundos (desliza y se va frenando)
+  predD(o, tt) {
+    if (!o.spin) return o.d;
+    const rel = wrapA(o.spin.h - this.T.ang[this.idxOf(o)]), ts = Math.max(0.2, o.v / 10), q = Math.min(tt, ts);
+    return clamp(o.d + o.v * Math.sin(rel) * (q - (q * q) / (2 * ts)), -(this.T.hw + this.T.runoff), this.T.hw + this.T.runoff);
+  }
   dodge(T, L, hw, cars, t, started, runOrder, c, p, approachPit, b, vAllow) {
       if (!c.pit && !c.finished && !approachPit) {
         const scRun = !!(this.sc && runOrder);
@@ -4483,18 +4486,20 @@ class Race {
         if (!ob && !scRun && c.aheadSame && c.aheadSame.gap < 35 && c.v - c.aheadSame.car.v > 9 && !c.aheadSame.car.pit && t - this.startT > 10
           && c.aheadSame.car.v < 0.62 * T.vRL[this.idxOf(c.aheadSame.car)]) ob = c.aheadSame.car;
         if (ob) {
-          const sep = P.carWid + 2.0, edge = hw - 0.8;
+          // v1.47: hueco según lo cruzado que esté (de través ocupa casi seis metros) y hacia dónde va a parar, no donde está ahora
+          const loose = ob.spin || ob.recover || ob.dnf, dso = mod(mod(ob.sTot, L) - mod(c.sTot, L) + L / 2, L) - L / 2, od = loose ? this.predD(ob, Math.max(0, dso) / Math.max(8, c.v)) : ob.d;
+          const sep = loose ? (ob.spin ? 2.6 : carExt(ob)[1]) + P.carWid / 2 + 1.5 : P.carWid + 2.0, edge = hw - 0.8;
           if (!c.avoid || c.avoid.id !== ob.id) {
             // lado con más sitio (o el que menos volantazo exige si caben los dos)
-            const dP = ob.d + sep, dM = ob.d - sep;
+            const dP = od + sep, dM = od - sep;
             const okP = dP <= edge, okM = dM >= -edge;
-            const side = okP && okM ? (Math.abs(dP - c.d) < Math.abs(dM - c.d) ? 1 : -1) : okP ? 1 : okM ? -1 : (ob.d > 0 ? -1 : 1);
+            const side = okP && okM ? (Math.abs(dP - c.d) < Math.abs(dM - c.d) ? 1 : -1) : okP ? 1 : okM ? -1 : (od > 0 ? -1 : 1);
             c.avoid = { id: ob.id, side, d: 0 };
           }
           // el coche esquivado se mueve: recalcular hueco cada paso
           const room = ob.v < 6 ? hw + 1.0 : hw - 1.0; // solo se sale de la pista para esquivar un coche parado
-          let dd = clamp(ob.d + c.avoid.side * sep, -room, room);
-          if (Math.abs(dd - ob.d) < P.carWid + 0.9) { c.avoid.side = -c.avoid.side; dd = clamp(ob.d + c.avoid.side * sep, -room, room); }
+          let dd = clamp(od + c.avoid.side * sep, -room, room);
+          if (Math.abs(dd - od) < (loose ? sep - 1.2 : P.carWid + 0.9)) { c.avoid.side = -c.avoid.side; dd = clamp(od + c.avoid.side * sep, -room, room); }
           c.avoid.d = dd;
         } else if (c.avoid) {
           const o = cars[c.avoid.id];
@@ -4508,7 +4513,7 @@ class Race {
       // (antes se iba a por el hueco a toda velocidad y, si no lo había, se le daba por detrás; sobre todo en la fila del safety car)
       if (c.avoid && !c.pit) {
         const ob2 = cars[c.avoid.id], dso = ob2 ? mod(mod(ob2.sTot, L) - mod(c.sTot, L) + L / 2, L) - L / 2 : -1;
-        if (ob2 && dso > 0 && dso < 90 && Math.abs(c.d - ob2.d) < P.carWid + 0.4) vAllow = Math.min(vAllow, brakeReach(Math.max(0, ob2.v - 1), Math.max(0, dso - P.carLen - 2), b * 0.85));
+        if (ob2 && dso > 0 && dso < 90 && Math.abs(c.d - ob2.d) < (ob2.spin || ob2.recover || ob2.dnf ? carExt(ob2)[1] + P.carWid / 2 + 0.5 : P.carWid + 0.4)) vAllow = Math.min(vAllow, brakeReach(Math.max(0, ob2.v - 1), Math.max(0, dso - P.carLen - 2), b * 0.85));
       }
       // v1.15: restos en la pista: se ven venir y se esquivan si hay sitio. Los más finos casi siempre; en plena lucha,
       // rueda con rueda o con lluvia, peor. Si no se ve o no hay hueco, se pisan (y se puede pinchar)
@@ -4590,13 +4595,13 @@ class Race {
     const dry = COMPOUNDS[c.tyre].dry === COMPOUNDS[o.tyre].dry ? 0 : (COMPOUNDS[o.tyre].dry ? 1 : -1) * (this.wx.wet - 0.2) * 3;
     const z = -3 - 0.135 * (dsw - P.carLen) + 0.14 * (c.v - o.v) + 0.22 * Math.min(4, tb) + 0.58 * c.slip + 0.42 * (c.drsOn ? 1 : 0) + 1.47 * c.p.atk + 0.51 * c.p.aggr - 1.92 * o.p.dfn
       + 0.81 * out - 0.74 * cov - 0.76 * (o.mode === 'defend' ? 1 : 0) + 0.0415 * cr.drop + 1.64 * clamp(o.wear - c.wear, -0.5, 0.6) - 0.0125 * mod(cr.apex - cr.brake, N) * T.ds + 0.44 * c.bat - 0.63 * o.bat
-      + (cr.opp ? 0.91 * out - 0.39 : 0) - 0.59 * out * cov + 0.158 * Math.min(8, Math.abs(o.d - c.d)) + dry;
+      + (c.atkGo && this.wx.wet < 0.2 ? ATK.z : 0) + (cr.opp ? 0.91 * out - 0.39 : 0) - 0.59 * out * cov + 0.158 * Math.min(8, Math.abs(o.d - c.d)) + dry;
     return 1 / (1 + Math.exp(-z));
   }
   // a partir de qué probabilidad se tira: los agresivos arriesgan más; al final de la carrera, todos; con el compañero o en mojado, menos
   passNeed(c, o) {
-    const left = this.o.laps - c.lapsDone; let q = 0.24 - 0.13 * c.p.aggr;
-    if (left <= 2) q *= 0.65; if (c.tactic === 'atacar') q *= this.wx.wet > 0.2 ? 1 : 0.85; if (o.team.id === c.team.id) q *= 1.3 + c.p.tw; if (this.wx.wet > 0.2) q *= 1.25;
+    const left = this.o.laps - c.lapsDone; let q = 0.34 - 0.16 * c.p.aggr;
+    if (left <= 2) q *= 0.65;  if (o.team.id === c.team.id) q *= 1.3 + c.p.tw; if (this.wx.wet > 0.2) q *= 1.25;
     if (c.p.tr.has('kamikaze') || c.p.tr.has('remontador')) q *= 0.7; if (this.o.riv && this.o.riv[c.id]) q *= 1 - 0.25 * (this.o.riv[c.id][o.id] || 0);
     if (o.wear - c.wear > 0.25 && left > 2) q *= 1.25; // con gomas mucho mejores ya le llegará una ocasión más clara
     return q * (0.7 + 0.6 * (c.roll3 ?? 0.5));
@@ -4617,12 +4622,16 @@ class Race {
         // v1.13: táctica del muro: atacar al de delante o defenderse del de detrás (y gastar batería en ello)
         // v1.33: «Atacar» con cabeza: solo fuerza el ataque con alguien a tiro al que se le está ganando (antes lo forzaba siempre,
         // también en sitios imposibles o contra uno más rápido, y llevarlo toda la carrera hacía perder ~1 puesto por carrera)
-        const atkOn = c.tactic === 'atacar' && c.ahead && c.ahead.gap < 25 && (c.closeEMA || 0) > -0.2 && !c.ahead.car.pit; // (v1.36: solo si de verdad le gana)
-        if (dec && atkOn && (dec.attack || 0) > 0.2) dec.attack = 1; // v1.36: se lanza a los huecos que ve (antes forzaba el ataque en cualquier sitio y perdía tiempo)
+        // v1.48: atkGo = tiene a tiro al de delante (~1,2 s) · atkZ = va hacia la mejor frenada del circuito (u otra buena si le sobra batería) ·
+        // atkRem = acaba de pasarle y remata para que no se la devuelva · atkX = toda la potencia eléctrica
+        c.atkGo = c.tactic === 'atacar' && !this.quali && !this.sc && !this.vsc && !c.pit && !c.yieldMate && t - this.startT > 20 && !!c.ahead && !c.ahead.car.pit && !c.ahead.car.dnf && c.ahead.gap < Math.max(30, c.v) * (c.atkGo ? ATK.far : ATK.near);
+        if (c.atkGo && c.mode === 'attack' && c.pulled) { c.atkTg = c.target; c.atkTt = t; }
+        c.atkRem = c.tactic === 'atacar' && !this.sc && !this.vsc && !!c.behind && c.atkTg === c.behind.car.id && t - (c.atkTt ?? -99) < ATK.hold && c.behind.gap < 40;
+        const atkNear = c.atkGo && c.ahead.gap < ATK.zone;
+        c.atkZ = atkNear && !!ob.corner && ob.corner.dToBrake > 0 && (ob.corner.idx === T.atkBest || (ob.corner.good && c.bat > 0.5));
+        c.atkX = (c.atkGo && c.mode === 'attack') || c.atkZ || c.atkRem;
         if (dec && c.tactic === 'defender') dec.defend = 1;
-        // v1.25: «Atacar» y «Defender» también hacen más agresivo al piloto en la pelea (antes solo le hacían intentarlo siempre):
-        // atacando se abre antes, se cruza más y aprieta; defendiendo tapa el interior y cierra la puerta más a menudo
-        if (dec && atkOn) { dec.squeeze = Math.min(0.9, (dec.squeeze ?? 0.3) + 0.1); dec.wide = Math.min(0.9, (dec.wide ?? 0.3) + 0.08); dec.cross = Math.max(dec.cross ?? 0, 0.65); dec.risk = Math.min(1, (dec.risk ?? 0.5) + 0.06); }
+        // v1.25: «Defender» también hace más agresivo al piloto en la pelea: tapa el interior y cierra la puerta más a menudo
         // v1.39: «No pelear»: ni ataca ni defiende (salvo al que va mucho más lento delante, que se pasa solo) y no se cierra al que viene
         // más rápido por detrás: va a su ritmo para no perder tiempo en peleas que no son las suyas (otro con gomas mucho mejores, por ejemplo)
         if (dec && c.tactic === 'nopelea') { const easy = c.ahead && c.ahead.gap < 20 && (c.closeEMA || 0) > 1.2 && !c.ahead.car.pit; if (!easy) dec.attack = 0; dec.defend = 0; dec.squeeze = 0; dec.defLine = 0; dec.cross = 0; dec.risk = Math.min(dec.risk ?? 0.5, 0.3); }
@@ -4640,19 +4649,19 @@ class Race {
         if (dec) { c.risk = clamp(dec.risk + (c.paceK ? c.paceK.risk : 0), 0, 1); c.riskSum += c.risk; c.riskN++; c.lastDec = dec; c.save = c.paceMode && c.paceMode !== 'normal' ? 0 : (this.sc || this.vsc) ? Math.max(0.85, dec.save ?? 0) : clamp(dec.save ?? 0, 0, 1); /* v1.25: con safety car, todos cuidan gomas */ c.saveSum = (c.saveSum || 0) + c.save; }
         // batería: lo que decide el piloto (o la orden del muro: gastar / guardar)
         c.boostWant = this.quali ? (c.qState === 'fly' ? 1 : 0) : this.o.flying ? 1 : c.batOrder === 'gasta' ? 1 : c.batOrder === 'guarda' ? 0
-          : c.tactic === 'atacar' && c.ahead && c.ahead.gap < 45 && (c.closeEMA || 0) > -0.2 && (c.bat > 0.25 || c.ahead.gap < 15) ? 1 : // v1.36: solo si le está ganando y sin vaciarla del todo
+          : c.atkX ? (c.bat > 0.03 ? 1 : 0) : atkNear ? (c.bat > 0.8 ? 1 : 0) : // v1.48: atacando, la batería entera en la mejor recta; en el resto, carga
            c.tactic === 'defender' && c.behind && c.behind.gap < 22 ? (c.bat > 0.3 || c.behind.car.mode === 'attack' || c.behind.car.v > c.v + 1 ? 1 : 0) // v1.45: con el otro cerca y sin quedarse a cero para cuando se lance
          
           : c.tactic === 'nopelea' ? 0
           : dec ? (dec.boost ?? 0) : 0;
         // v1.45: la batería empuja mucho saliendo de la curva y casi nada al final de la recta: sin orden del muro, no la gasta si ya está
         // llegando a la frenada (salvo que vaya lanzado a por alguien o le estén pasando) ni la última chispa yendo solo
-        if (c.boostWant && !this.quali && !this.o.flying && c.batOrder !== 'gasta' && this.o.laps - c.lapsDone > 1 && !(c.mode === 'attack' && c.pulled) && !(c.behind && c.behind.gap < 4)) {
+        if (c.boostWant && !this.quali && !this.o.flying && c.batOrder !== 'gasta' && this.o.laps - c.lapsDone > 1 && !(c.mode === 'attack' && c.pulled) && !(c.atkZ && c.ahead.gap < 25) && !(c.behind && c.behind.gap < 4)) {
           const cb = T.corners[T.nextCorner[idx]]; if (cb && mod(cb.brake - idx, N) * ds < c.v * (c.ahead && c.ahead.gap < 25 ? 1.1 : 1.7)) c.boostWant = 0;
           else if (c.bat < 0.14 && !(c.behind && c.behind.car.mode === 'attack' && c.behind.car.target === c.id)) c.boostWant = 0; // (lo último, para cuando de verdad le atacan o ataca)
         }
         // v1.29: con «ataca» o «defiende» y nadie cerca, gasta la batería como yendo solo (antes la guardaba y perdía tiempo)
-        const tacFree = (c.tactic === 'atacar' && !(c.ahead && c.ahead.gap < 45)) || // v1.36: sin nadie a tiro, la batería como yendo solo (cazar gastándola toda la dejaba vacía al llegar)
+        const tacFree = (c.tactic === 'atacar' && !atkNear && !c.atkRem) || // v1.36: sin nadie a tiro, la batería como yendo solo (cazar gastándola toda la dejaba vacía al llegar)
            (c.tactic === 'defender' && !(c.behind && c.behind.gap < 22));
         // v1.19: yendo solo y sin órdenes, gasta la batería donde ha aprendido que más rinde (escuela de pilotaje, etapa 3)
         if (KN && !this.quali && !this.o.flying && !c.batOrder && (!c.tactic || c.tactic === 'libre' || tacFree || c.tactic === 'nopelea') && c.mode === 'normal' && ((!(c.ahead && c.ahead.gap < 45) && !(c.behind && c.behind.gap < 45)) || c.tactic === 'nopelea') && this.o.laps - c.lapsDone > 1) { // (v1.39: sin pelear, la batería siempre donde más rinde, como yendo solo)
@@ -4684,6 +4693,7 @@ class Race {
             if (dec.defend > 0.5) { if (pb < (c.tactic === 'defender' ? 0.09 : 0.05)) dec.defend = 0; /* (también con la orden de defender: tapar cuando no llega solo hace perder tiempo) */ else if (lost && c.tactic !== 'defender' && (c.roll2 ?? 0.5) > 0.25) dec.defend = 0; }
             else if (!lost && pb > 0.16 && (c.roll2 ?? 0.5) < 0.35 + 0.6 * p.dfn) dec.defend = 1;
           }
+          if (c.tuck || (c.noAttK !== undefined && ob.corner && c.noAttK === ob.corner.idx + 100 * c.lapsDone)) dec.attack = 0; // v1.46: si ya ha desistido en esta curva, no lo vuelve a intentar hasta la siguiente
           if (brain.gated && !ob.canAttack) dec.attack = 0;
           if (brain.gated && !ob.canDefend) dec.defend = 0;
           if (this.sc || this.scEnding || this.restart || this.vsc || c.yellow || this.red) { dec.attack = 0; dec.defend = 0; }
@@ -4733,25 +4743,30 @@ class Race {
               // se abre en el último tercio de la recta (unos 3 s antes de frenar) o antes si viene con carrerilla y se lo va a comer;
               // así llega emparejado a la frenada en vez de quedarse esperando detrás. Si al final no llega, lo deja.
               const closing = c.v - tgt.v;
-              const win = dB < (60 + c.v * 2.2) * (c.pullK || 1);
+              const win = dB < (60 + c.v * 3) * (c.pullK || 1);
               const run = c.aheadSame && c.aheadSame.car.id === tgt.id && c.aheadSame.gap < 6 && closing > 0.5;
               if ((win || run) && (gapT < 13 || (gapT < 20 && closing > 1.5))) {
                 // v1.45: antes de abrirse calcula si llega, por dentro y por fuera, y elige el mejor lado; si no, sigue a rebufo en la trazada
                 const pI = this.passP(c, tgt, cr, idx, cr.side), wd = this.wideFor(c, cr), pO = (hw >= 5.5 ? this.passP(c, tgt, cr, idx, -cr.side) : 0) * (wd ? 1 : 0.75), sd = pO > pI * 1.2 ? -cr.side : cr.side, pB = Math.max(pI, pO);
                 c.passP = pB;
-                if (pB > this.passNeed(c, tgt)) { c.pulled = true; c.wT = 0; c.attWide = sd !== cr.side ? wd : 0; c.dLane = sd * (c.attWide ? hw + wd : hw - 1.8); }
+                if (pB > this.passNeed(c, tgt)) { c.pulled = true; c.wT = 0; c.pSide = sd; c.tuck = null; c.attWide = sd !== cr.side ? wd : 0; c.dLane = sd * (c.attWide ? hw + wd : hw - 1.8); }
                 else if (dB < 30 + c.v * 0.6) { c.mode = 'normal'; c.wT = 1; this.ev({ type: 'aborta', car: c.id, on: c.target, early: true }); }
               }
               else if (dB < 30 + c.v * 0.9) { c.mode = 'normal'; c.wT = 1; this.ev({ type: 'aborta', car: c.id, on: c.target, early: true }); }
             }
+            // v1.46: al llegar a la frenada mira si está a su altura (o le entra con lo que trae). Si no, levanta y se queda detrás: antes seguía por
+            // el interior hasta media curva y perdía muchísimo
+            if (c.mode === 'attack' && c.pulled && !c.attWide && dsw > P.carLen * 0.8 && (inZone ? toApex > zoneLen * 0.4 : dB < c.v * 0.3) && dsw - P.carLen > 2.6 + 0.9 * Math.max(0, c.v - tgt.v)) {
+              c.mode = 'normal'; c.wT = 1; c.tuck = { t, cr: c.modeCorner, side: c.pSide }; c.noAttK = c.modeCorner + 100 * c.lapsDone; this.ev({ type: 'aborta', car: c.id, on: c.target, why: 'detrás' });
+            }
             if (c.mode === 'attack' && c.pulled && !inZone && Math.abs(tgt.d - c.dLane) < 2.6 && dsw > 3) {
               const cx = c.lastDec && c.lastDec.cross !== undefined ? c.lastDec.cross > 0.5 : p.aggr > 0.6 && p.atk > 0.6;
               // v1.24: cruzarse al otro lado solo con recta por delante (hace falta segundo y medio); en la frenada ya no
-              if (cx && c.dLane * cr.side > 0 && dB > Math.max(70, c.v * 1.6)) { c.dLane = -c.dLane; c.crosses = (c.crosses || 0) + 1; }
-              else if (c.dLane * cr.side > 0) { c.mode = 'normal'; c.wT = 1; this.ev({ type: 'aborta', car: c.id, on: c.target, why: 'fuera' }); }
+              if (cx && c.dLane * cr.side > 0 && dB > Math.max(70, c.v * 1.6)) { c.pSide = -Math.sign(c.dLane); c.dLane = -c.dLane; c.crosses = (c.crosses || 0) + 1; }
+              else if (c.dLane * cr.side > 0) { c.mode = 'normal'; c.wT = 1; c.tuck = { t, cr: c.modeCorner, side: c.pSide }; c.noAttK = c.modeCorner + 100 * c.lapsDone; this.ev({ type: 'aborta', car: c.id, on: c.target, why: 'fuera' }); }
             }
             if (c.mode === 'attack' && ((inZone && toApex < zoneLen * 0.4 && dsw > P.carLen + 2.5) || dsw > 45 || dsw < -12)) {
-              c.mode = 'normal'; c.wT = 1;
+              c.mode = 'normal'; c.wT = 1; if (dsw > 0 && c.pulled) c.tuck = { t, cr: c.modeCorner, side: c.pSide }; c.noAttK = c.modeCorner + 100 * c.lapsDone;
               if (dsw > 0) this.ev({ type: 'aborta', car: c.id, on: c.target, why: inZone && toApex < zoneLen * 0.4 ? 'curva' : 'lejos' });
             }
           }
@@ -4798,7 +4813,7 @@ class Race {
         const cr = T.corners[c.modeCorner];
         const toApex = mod(cr.apex - idx, N), toBrake = mod(cr.brake - idx, N);
         if (c.mode === 'defend' && c.defLate) c.wT = 1;
-        else if (c.mode === 'defend' && toBrake > toApex) c.wT = 0.75;
+        else if (c.mode === 'defend' && toBrake > toApex) { if (c.wT < 0.7) c.wT = c.side.length || (c.behind && c.behind.gap < 5 + c.v * 0.16) ? (toApex < mod(cr.apex - cr.brake, N) * 0.4 ? 0.35 : 0) : 0.75; }
         else if (toBrake > toApex && toApex < mod(cr.apex - cr.brake, N) * 0.55) c.wT = 0.5;
       }
       // comisarios: devolver la posición ganada fuera de la pista (o 5 s si no lo hace en unos segundos)
@@ -4883,6 +4898,13 @@ class Race {
       }
       c.wSh = (c.wSh || 0) + clamp(wSh - (c.wSh || 0), -2.5 * dt, 2.5 * dt);
       dDes += c.wSh;
+      // v1.46: tras desistir: si iba por dentro, no cruza la pista para volver a la trazada antes del vértice: aguanta por dentro y la trazada le llega a él
+      if (c.tuck) {
+        const ct = T.corners[c.tuck.cr], toA = ct ? mod(ct.apex - idx, N) : N, toB = ct ? mod(ct.brake - idx, N) : 0;
+        if (t - c.tuck.t > 5 || c.mode !== 'normal' || c.pit || toA > N / 2 || c.avoid) { if (c.tuck.hold && c.mode === 'normal' && !c.duel) c.wT = 1; c.tuck = null; }
+        else if (c.tuck.side === ct.side && toB > toA && toA > 6 && (c.d - T.dRL[idx]) * ct.side > 1.5) { if (!c.tuck.hold) { c.tuck.hold = true; c.dLane = c.dLs = clamp(c.d, -(hw - 1.6), hw - 1.6); } c.wT = 0; }
+        else if (c.tuck.hold) { c.tuck.hold = false; c.wT = 1; }
+      }
       let lo = -(hw + 2), hi = hw + 2, dClampS = 0;
       if (pitD !== null) { dDes = c.pit && c.pit.rail != null ? c.pit.rail : pitD; lo = -(hw + 16); hi = hw + 16; }
       else if (c.avoid) { dDes = c.avoid.d; lo = -(hw + 2); hi = hw + 2; }
@@ -4920,7 +4942,9 @@ class Race {
         ctrl = clamp(1 - excess / (0.08 * aAv), 0, 1);
         c.dd += -Math.sign(kNow) * excess * 1.0 * dt;
         nv -= excess * 1.1 * dt;
-        // trompo si se pasa mucho del límite
+        // v1.46: si entra pasadísimo y ya está fuera, sigue recto por inercia (a veces hasta el muro) en vez de ir dibujando la curva por la escapatoria
+        if (!this.o.flying && !this.quali && started && !c.pit && !c.escape && nv > 26 && Math.abs(c.d) > hw + 1.2 && Math.sign(c.d) === -Math.sign(kNow) && excess > 0.85 * aAv) { c.v = nv; this.loose(c, 'recto'); c.spin.straight = true; c.yawV = (rng() - 0.5) * 1.2; }
+      // trompo si se pasa mucho del límite
         // v1.8.1: pasarse de velocidad casi siempre acaba en irse largo; el trompo solo si se pasa muchísimo (antes había demasiados)
         if (excess > 0.6 * aAv && nv > 20 && rng() < dt * 0.4 * (1.25 - p.cons) * (1 + 1.2 * wet)) this.startSpin(c, 'pérdida de control');
       }
@@ -4929,23 +4953,31 @@ class Race {
       const ffw = !c.pit && !c.avoid && !c.dbDodge && !c.pud && !c.weaving && !c.offWake && !c.side.length ? w : 0;
       let ffv = ffw * nv * (KD[(idx + 2) % N] - KD[idx]) / (2 * ds);
       if (dClampS && Math.sign(ffv) === dClampS) ffv = 0; // v1.24: con la línea topada en el borde no seguir empujando hacia fuera (se pasaba metro y medio)
+      const dd0 = c.dd;
       c.dd += (14 * ctrl * (dDes - c.d) - (8 * ctrl + 0.8) * (c.dd - ctrl * ffv)) * dt;
       const ddMax = c.pit ? 14 : Math.min(14, Math.max(1.2, 0.5 * nv));
       // v1.45: a fondo en la recta se cambia de carril con el volante suave (unos 5 m por segundo como mucho), no de un tirón; quien tapa o se
       // abre tarde no llega, como en la realidad. Esquivando o con uno encima, lo que haga falta
-      if (nv > 45 && started && !c.pit && !c.avoid && !c.dbDodge && !c.pud && !c.side.length && c.mode !== 'start' && Math.abs(kNow) < 1 / 500) { const rel = c.dd - ffv; if (Math.abs(rel) > 5.2) c.dd -= (rel - Math.sign(rel) * 5.2) * Math.min(1, 9 * dt); }
+      // v1.46: y en las frenadas y curvas también, según la velocidad; además, el volante no gira de golpe (nada de tirones al desistir o al taparse)
+      if (started && !c.pit && !c.avoid && !c.dbDodge && !c.pud && !c.escape && !c.sliding) {
+        let rel = c.dd - ffv; const cap = c.side.length ? 14 : c.tuck ? Math.min(3.6, 1.2 + 0.07 * nv) : Math.min(5.2, 1.4 + 0.085 * nv);
+        if (Math.abs(rel) > cap && c.mode !== 'start') rel -= (rel - Math.sign(rel) * cap) * Math.min(1, 9 * dt);
+        let dff = ffv - (c.relV === undefined ? ffv : c.relV); if (Math.abs(dff) > 1.5) dff = 0; // (si la referencia salta, el coche no)
+        const back = Math.abs(rel) < Math.abs(dd0 - ffv) ? 1.7 : 1, da = (c.side.length || c.nearL.length ? 60 : 26) * back * dt; // (enderezar es más rápido que girar)
+        c.dd = clamp(ffv + rel, dd0 + dff - da, dd0 + dff + da); c.relV = ffv;
+      } else c.relV = undefined;
       c.dd = clamp(c.dd, -ddMax, ddMax);
       // v1.19: no echarse encima del de al lado: la velocidad con la que se acerca de lado a un coche que tiene solapado
       // (o casi) se limita para poder parar a un palmo. Era el origen de la mayoría de toques (al trazar la curva o al volver
       // a la trazada tras adelantar, cerraban a 4-8 m/s sobre el otro)
-      if (!c.pit && started && !c.spin && !c.recover && c.nearL.length && !(c.duel && c.duel.squeeze)) {
+      if (!c.pit && started && !c.spin && !c.recover && c.nearL.length && !(c.duel && c.duel.squeeze) && !(c.leanT > t)) {
         for (const o of c.nearL) {
           if (o.ghost || o.dnf || o.pit) continue;
           const dl = o.d - c.d, sg = Math.sign(dl) || 1, gapL = Math.abs(dl) - P.carWid;
           const own = c.dd * sg; // lo que se mueve él hacia el otro (lo que haga el otro lo limita el otro)
           if (own <= 0) continue;
           const allow = 0.7 * Math.sqrt(2 * 9 * Math.max(0, gapL - 0.35));
-          if (own > allow) c.dd -= sg * (own - allow) * 0.85;
+          if (own > allow) c.dd -= sg * Math.min(own - allow, (gapL < 0.5 ? 130 : 65) * dt); // (v1.47: frena el movimiento con el volante, no de un fotograma a otro)
         }
       }
       c.d += c.dd * dt;
@@ -4959,15 +4991,12 @@ class Race {
       // barreras
       const lim = hw + T.runoff;
       if (Math.abs(c.d) > lim && !c.pit) {
-        const vn = Math.abs(c.dd); // velocidad con la que se echa contra el muro
-        c.d = Math.sign(c.d) * lim; c.dd = -c.dd * 0.3;
-        if (c.wallCD <= 0) {
-          const sev = clamp((1.7 * vn + 0.3 * nv - 5) / 26, 0, 1);
-          nv *= Math.max(0.12, 0.75 - 0.9 * sev); c.wallCD = 1.5;
-          this.wallHit(c, sev);
-          // de un golpe serio no se sale como si nada: el coche rebota, se cruza y hay que volver a ponerlo en marcha
-          if (sev > 0.22 && !c.dnf) { c.v = nv; this.startSpin(c, 'golpe contra las barreras'); }
-          else c.yawV += (rng() - 0.5) * 4 * sev;
+        const vn = Math.abs(c.dd); c.d = Math.sign(c.d) * lim;
+        if (c.dd * c.d > 0 && vn > 2.2 && c.wallCD <= 0 && !c.finished) { // golpe: pasa a ser un coche suelto (rebota, gira y se para donde toque)
+          c.wallCD = 1.5; c.v = nv; this.loose(c, 'golpe contra las barreras'); this.bodyWall(c, c.spin, idx);
+          if (!c.dnf) this.ev({ type: 'trompo', car: c.id, why: 'golpe contra las barreras' }); nv = c.v;
+        } else { // roce
+          c.dd = -c.dd * 0.3; if (c.wallCD <= 0) { nv *= 0.94; c.wallCD = 1.5; this.wallHit(c, Math.min(0.12, vn * 0.03)); }
         }
       }
       c.wallCD -= dt;
@@ -5078,10 +5107,12 @@ class Race {
       // ---- coche retirado: se aparta y se para ----
       if (c.dnf) {
         if (!c.parked) {
-          c.v = Math.max(0, c.v - 7 * dt);
-          const slow = c.v < 1;
-          c.d += clamp(c.parkD - c.d, -(slow ? 1.4 : 4) * dt, (slow ? 1.4 : 4) * dt); // parado: lo empujan los comisarios
-          c.sTot += c.v * dt;
+          if (c.spin) { this.spinStep(c, dt); if (!c.spin && Math.abs(c.d) > hw + 0.6) c.parkD = c.d; continue; }
+          const far = Math.abs(c.parkD - c.d) > 0.4; c.v = Math.max(0, c.v - (far && c.v > 6 ? 3.5 : 7) * dt); // una avería: levanta y se deja caer hacia la cuneta
+          const slow = c.v < 1; c.stillT = slow ? (c.stillT || 0) + dt : 0;
+          const lat = slow ? (c.stillT > 6 ? 0.9 : 0) : Math.min(4, 0.6 + 0.13 * c.v), dy = clamp(c.parkD - c.d, -lat * dt, lat * dt); // parado: a los pocos segundos lo empujan los comisarios
+          c.d += dy; if (!c.crashed && !slow) c.yaw += clamp(Math.atan2(dt > 0 ? dy / dt : 0, Math.max(c.v, 4)) - c.yaw, -1.2 * dt, 1.2 * dt);
+          c.sTot += (c.v * dt) / Math.max(0.5, 1 - T.kc[this.idxOf(c)] * c.d);
           if (c.v < 0.3 && Math.abs(c.parkD - c.d) < 0.3) { c.parked = true; c.v = 0; }
         } else if (!c.hidden) {
           // la grúa de los comisarios lo levanta y lo saca por encima de la barrera
@@ -5128,8 +5159,8 @@ class Race {
         const g = c.aheadSame.dsw;
         // v1.6.5: el aire sucio y el rebufo dependen también de lo alineado que vaya: apartado 3 m de la estela casi no hay ninguno de los dos
         const dl = Math.abs(c.aheadSame.dp), latD = clamp(1 - (dl - 1.0) / 2.2 * 0.7, 0.3, 1), latS = clamp(1 - (dl - 0.8) / 2.0 * 0.8, 0.2, 1);
-        c.dirty = clamp(1 - (g - 6) / 24, 0, 1) * 0.22 * clamp(1.25 - 0.9 * p.atk, 0.35, 1) * (p.tr.has('trafico') ? 1.5 : 1) * latD; // el que sabe adelantar sigue de cerca sin perder tanto
-        c.slip = clamp(1 - (g - 6) / 55, 0, 1) * clamp(0.65 + 0.5 * p.atk, 0.8, 1.15) * latS; // …y aprovecha mejor el rebufo
+        c.dirty = clamp(1 - (g - 6) / 24, 0, 1) * 0.22 * clamp(1.25 - 0.9 * p.atk, 0.35, 1) * (p.tr.has('trafico') ? 1.5 : 1) * latD * (c.atkGo ? ATK.dirty : 1); // el que sabe adelantar sigue de cerca sin perder tanto
+        c.slip = clamp(1 - (g - 6) / 55, 0, 1) * clamp(0.65 + 0.5 * p.atk, 0.8, 1.15) * latS; if (c.lapsDone < 1 && this.startT !== null && !this.o.flying && t - this.startT < 14) c.slip *= 0.4; // (v1.46: recién salidos casi no hay rebufo) // …y aprovecha mejor el rebufo
       }
       if (c.mode === 'attack' && c.pulled) {
         const tg = cars[c.target];
@@ -5257,7 +5288,7 @@ class Race {
           const late = !this.quali && !this.o.flying && c.lapsDone + 2 >= this.o.laps && this.o.laps >= 4;
           const pressure = ((c.behind && c.behind.gap < 12 ? 0.6 : 0) + (c.mode === 'attack' ? 0.8 : 0) + (c.dirty > 0.1 ? 0.3 : 0) + (late ? (hot ? 0.5 : 0.2) : 0) + (hot && c.pos <= 3 ? 0.3 : 0)) * clamp(2.7 - 2.5 * p.pres, 0.25, 2);
           const cond = (1 + 2.2 * wetC * (1.15 - p.cons) * (1.6 - 1.25 * p.wetS)) * (1 + 2.5 * Math.max(0, c.wear - 0.7)) * (1 + 0.6 * c.flat) * (cpd.dry && wet > 0.4 && this.wetAt(cr.apex, w * T.dRL[cr.apex] + (1 - w) * c.dLane) - wet > 0.12 ? 2.2 : 1);
-          if (!c.finished && rng() < p.mistake * this.errK * (this.o.riv && this.o.riv[c.id] ? 1 + 0.3 * Math.max(c.ahead && c.ahead.gap < 14 ? this.o.riv[c.id][c.ahead.car.id] || 0 : 0, c.behind && c.behind.gap < 14 ? this.o.riv[c.id][c.behind.car.id] || 0 : 0) : 1) * (c.paceK && c.paceK.mist ? c.paceK.mist : 1) * (1 + pressure) * cond * (1 + 2.5 * Math.max(0, c.brakeK || 0)) * (0.45 + 0.4 * c.risk + 0.9 * c.risk * c.risk) * (cr.drop > 15 ? 1 : 0.5)) {
+          if (!c.finished && rng() < p.mistake * this.errK * (this.o.riv && this.o.riv[c.id] ? 1 + 0.3 * Math.max(c.ahead && c.ahead.gap < 14 ? this.o.riv[c.id][c.ahead.car.id] || 0 : 0, c.behind && c.behind.gap < 14 ? this.o.riv[c.id][c.behind.car.id] || 0 : 0) : 1) * (c.paceK && c.paceK.mist ? c.paceK.mist : 1) * (c.atkGo && this.wx.wet < 0.2 ? ATK.mist : 1) * (1 + pressure) * cond * (1 + 2.5 * Math.max(0, c.brakeK || 0)) * (0.45 + 0.4 * c.risk + 0.9 * c.risk * c.risk) * (cr.drop > 15 ? 1 : 0.5)) {
             const rr = rng();
             const lock = cr.drop > 25 && rng() < 0.6;
             const sev = 0.75 + 0.6 * c.risk; // apretar: más errores, pero no mucho más gordos
@@ -5316,7 +5347,7 @@ class Race {
         if (p.tr.has('frenada')) b *= 1.03;
       }
       // órdenes del muro (modo manager): apretar o cuidar
-      if (c.paceK) g *= c.paceK.grip;
+      if (c.paceK) g *= c.paceK.grip; if (c.atkGo && this.wx.wet < 0.2) g *= ATK.grip; // (en mojado no apura el agarre: se iba fuera el triple de veces)
       if (c.finished) { g *= 0.86; b *= 0.8; }
       const v = c.v;
       let vAllow = c.finished ? 55 : P.vmax;
@@ -5327,15 +5358,18 @@ class Race {
       const inTr = !!KN && (c.side.length > 0 || (c.ahead && c.ahead.gap < 18) || (c.behind && c.behind.gap < 8)); // v1.19: con tráfico, su cautela aprendida
       // (v1.40: el bucle va en su propia función: «step» es tan grande que el motor de JavaScript no la optimiza, y esto es lo que más pesa)
       vAllow = lookAhead(T, KN, KK, c, idx, H, frac, w, g, b, gPud, pudA ? pudA.id : -1, aeroSeen, vAllow, qLine, inTr, wetC > 0.15, inTr && c.lapsDone === 0 && this.startT !== null);
+      // v1.46: si entra en la curva separado de la trazada (ha desistido, ha esquivado a alguien…), para volver a ella tiene que girar más que los
+      // demás: levanta un poco. Antes entraba a la velocidad de la trazada, resbalaba y acababa fuera de la pista
+      if (w > 0.5 && !c.pit && started) { const q = (idx + 3) % N, dv = Math.abs(c.d - KD[q]); if (dv > 1.6 && Math.abs(KK[q]) > 1 / 380 && vAllow < 1.12 * T.vRL[q]) vAllow *= 1 - Math.min(0.15, 0.021 * (dv - 1.6)); }
       if (c.punct) vAllow = Math.min(vAllow, Math.max(30, 0.68 * T.vRL[idx])); // v1.16: con pinchazo, a un ~68 % (antes 108 km/h fijos: costaba casi una vuelta)
       // bandera amarilla: levantar ante un coche cruzado o parado
       for (const x of incidents) {
         if (x === c) continue;
         const dsw = mod(mod(x.sTot, L) - mod(c.sTot, L) + L / 2, L) - L / 2;
         if (dsw <= 0 || dsw > 250) continue;
-        const dodging = c.avoid && c.avoid.id === x.id && Math.abs(c.avoid.d - x.d) >= P.carWid + 0.9;
-        if (dodging) { if (Math.abs(x.d - c.d) < P.carWid + 0.6) vAllow = Math.min(vAllow, brakeReach(Math.max(16, x.v), Math.max(0, dsw - 8), b * 0.8)); else vAllow = Math.min(vAllow, Math.max(30, vAllow * 0.85)); }
-        else if (Math.abs(x.d - c.d) < 3.6) vAllow = Math.min(vAllow, brakeReach(Math.max(6, x.v), Math.max(0, dsw - 14), b * 0.8));
+        const lw = carExt(x)[1] + P.carWid / 2, dodging = c.avoid && c.avoid.id === x.id && Math.abs(c.avoid.d - x.d) >= lw + 0.3;
+        if (dodging) { if (Math.abs(x.d - c.d) < lw + 0.5) vAllow = Math.min(vAllow, brakeReach(Math.max(16, x.v), Math.max(0, dsw - 8), b * 0.8)); else vAllow = Math.min(vAllow, Math.max(30, vAllow * 0.85)); }
+        else if (Math.abs(x.d - c.d) < Math.max(3.6, lw + 0.6)) vAllow = Math.min(vAllow, brakeReach(Math.max(6, x.v), Math.max(0, dsw - 14), b * 0.8));
         else vAllow = Math.min(vAllow, Math.max(28, vAllow * 0.85));
       }
       // v1.39: dejar pasar sin regalar tiempo: en cuanto lo tiene al lado deja de levantar (antes seguía frenado toda la recta)
@@ -5601,9 +5635,11 @@ class Race {
         // (pegado al alerón del de delante sin haberse abierto no sirve de nada: se guarda)
         const stuck = c.aheadSame && c.aheadSame.gap < 5 && !(c.mode === 'attack' && c.pulled);
         c.boostOn = c.boostWant > 0.5 && c.bat > 0.01 && v > 32 && !stuck && !c.pit && !this.sc && !this.vsc && !c.finished && started;
-        const eP = v > 32 ? ((c.boostOn ? BAT.boost * (0.94 + 0.12 * p.energy) : 0) + (c.drsOn ? BAT.ovt : 0)) * P.power / v : 0;
-        if (c.boostOn) { c.bat = Math.max(0, c.bat - BAT.drain * dt); c.boostT += dt; }
-        const a = ((v < 40 ? driveAccel(v, dragF) * p.tractUse : driveAccel(v, dragF)) + eP) * launchMul * (p.powerF || 1) / (1 + 0.1 * fuel) * (c.engK ? c.engK.pow : 1) * c.powerLoss * Math.min(1, 0.6 + 0.4 * gripK);
+        const eP = v > 32 ? ((c.boostOn ? BAT.boost * (c.atkX ? 1 + ATK.boost : 1) * (0.94 + 0.12 * p.energy) : 0) + (c.drsOn ? BAT.ovt : 0)) * P.power / v : 0;
+        if (c.boostOn) { c.bat = Math.max(0, c.bat - BAT.drain * (c.atkX ? 1 + ATK.drain : 1) * dt); c.boostT += dt; }
+        // v1.46: la salida, con la fuerza de un F1 de verdad (0-100 en 2,7 s y 0-200 en 5): antes tardaba 3,3 y 6,3 y parecía a cámara lenta
+        const lk = started && sinceLaunch < 8 && c.lapsDone < 1 && !this.o.flying && !this.quali ? Math.min(12.9, P.power / Math.max(v, 1)) - P.drag * dragF * v * v : null;
+        const a = ((lk !== null ? lk : v < 40 ? driveAccel(v, dragF) * p.tractUse : driveAccel(v, dragF)) + eP) * launchMul * (p.powerF || 1) / (1 + 0.1 * fuel) * (c.engK ? c.engK.pow : 1) * c.powerLoss * Math.min(1, 0.6 + 0.4 * gripK);
         nv = Math.min(v + a * dt, Math.max(vAllow, v));
       } else {
         const lockK = c.mistake && c.mistake.lock ? 1 - c.mistake.sev * 1.3 : 1;
@@ -5717,7 +5753,8 @@ class Race {
           c.qFly++;
           if (c.qFly >= this.quali) { c.qState = 'in'; c.qInT = t; }
         } else if (c.qState === 'out') c.qState = 'fly';
-        c.lapStartT = tc; c.lapsDone = k1; if (k1 === 1 && c.posLap1 === undefined) c.posLap1 = c.pos; // v1.18: para el informe del muro (puestos en la primera vuelta) c.qBad = false; c.wearLine = c.wear;
+        c.lapStartT = tc; c.lapsDone = k1; if (k1 === 1 && c.posLap1 === undefined) c.posLap1 = c.pos; // v1.18: para el informe del muro (puestos en la primera vuelta)
+        c.qBad = false; c.wearLine = c.wear; // (v1.46: esto se había quedado dentro del comentario: con una vuelta anulada, se anulaban también las siguientes)
       }
       if (t > this.qLimit()) for (const x of this.cars) if (!x.qDone) { x.qDone = true; x.hidden = true; }
       this.checkQualiDone();
@@ -11999,7 +12036,6 @@ function drawCar(g, car, pose, vs, z) {
   if (!car.spin && !car.recover && !car.dnf) rot += Math.atan2(car.dd, Math.max(car.v, 3)) * Math.min(1, car.v / 8);
   g.rotate(rot);
   g.scale(vs, vs);
-  if (car.dnf) g.globalAlpha = 0.55;
   const model = car.team.model || 'f1';
   if (model === 'f1' && !CUSTOM.models.f1) {
     const d = car.dmg || {};
@@ -12721,6 +12757,7 @@ function recordSkids() {
     // v1.38: humo de goma en la salida (patinan al soltar el embrague) y polvo de goma al trompear
     const r0 = S.race, launch = r0.startT !== null && r0.startT !== undefined && r0.t - r0.startT < 1.3 && c.v > 1 && c.v < 30;
     if ((launch || c.spin) && !c.hidden && !c.pit && Math.random() < (launch ? 0.45 : 0.6)) { const ca0 = p.a + (c.yaw || 0); S.fx.push({ k: 'smoke', x: p.x - Math.cos(ca0) * 1.8 + (Math.random() - 0.5) * 1.4, y: p.y - Math.sin(ca0) * 1.8 + (Math.random() - 0.5) * 1.4, col: '#dfe2e6', t: performance.now(), life: launch ? 1100 : 900 }); }
+    if (c.dnf && c.crashed && !c.hidden && r0.t - c.dnf.t < 14 && Math.random() < 0.16) S.fx.push({ k: 'smoke', x: p.x + Math.cos(p.a + (c.yaw || 0)) * 1.4 + (Math.random() - 0.5), y: p.y + Math.sin(p.a + (c.yaw || 0)) * 1.4 + (Math.random() - 0.5), col: '#8f949c', t: performance.now(), life: 2200 }); // v1.46: humo del coche accidentado
     if (lock && !c.hidden && Math.random() < 0.7) S.fx.push({ k: 'smoke', x: p.x + (Math.random() - 0.5) * 1.2, y: p.y + (Math.random() - 0.5) * 1.2, col: '#e9ecef', t: performance.now(), life: 900 });
     // v1.34: chispas del fondo plano en las rectas rápidas y agua que levantan con lluvia (menos en «ahorro»)
     const fxK = S.settings.quality === 'alta' ? 1 : S.settings.quality === 'ahorro' ? 0.25 : 0.6, now0 = performance.now();
@@ -13399,7 +13436,7 @@ function rpStep(rdt) {
   cx /= m; cy /= m;
   if (!RP.cam) RP.cam = { x: cx, y: cy };
   RP.cam.x += (cx - RP.cam.x) * Math.min(1, rdt * 6); RP.cam.y += (cy - RP.cam.y) * Math.min(1, rdt * 6);
-  const z = Math.min(RW, RH) / (clip.pit ? 62 : 48);
+  const z = Math.min(RW, RH) / (clip.pit ? 50 : 31);
   const prox = { cars, sc: isNaN(sct) ? null : { sTot: sct, d: fa[n * 5 + 2] }, wx: R.wx, teamIdx: R.teamIdx, boxes: R.boxes, t: tt, o: R.o };
   // dibujar con el mismo motor de dibujo, en el lienzo pequeño
   const saved = { ctx, VW, VH, cam: S.cam, race: S.race, alpha: S.alpha, sel: S.sel, lab: S.labelOnly, names: S.showNames, line: S.showLine, corners: S.showCorners, T: S.T, scene: S.scene };
@@ -13465,7 +13502,7 @@ function liveStep(dt) {
   // la dirección de la marcha hacia arriba, girando despacio, como una cámara de tele
   const head = Math.atan2(Math.sin(pa.a) + Math.sin(pb.a), Math.cos(pa.a) + Math.cos(pb.a));
   const rotT = -Math.PI / 2 - head;
-  const zT = Math.min(RW, RH) / Math.max(28, dist * 1.35 + 18);
+  const zT = Math.min(RW, RH) / Math.max(20, dist * 1.3 + 12);
   if (!BC.cam) BC.cam = { x: cx, y: cy, z: zT, rot: rotT };
   // (la posición sin suavizar: a 300 km/h cualquier suavizado deja la cámara metros por detrás)
   BC.cam.x = cx; BC.cam.y = cy; BC.cam.z += (zT - BC.cam.z) * Math.min(1, dt * 2);
@@ -14204,7 +14241,7 @@ function startRace(ex, pre) {
   if (!ex) S.sprintNow = S.raceMode === 'temporada' && sprintNext();
   if (ex) S.sprintNow = false;
   const nLaps = ex ? ex.laps : S.sprintNow ? sprintLaps() : S.settings.laps;
-  const opts = { laps: nLaps, seed: S.seed, grid, weather: useWx ? wxR.weather : 'seco', temp: useWx ? wxR.temp : undefined, wear: (WEARMUL[S.settings.wear] || 1) * wearLenK(nLaps) };
+  const opts = { laps: nLaps, seed: S.seed, grid, weather: useWx ? wxR.weather : 'seco', temp: useWx ? wxR.temp : undefined, wear: (WEARMUL[S.settings.wear] || 1) * wearLenK(!ex && S.sprintNow ? S.settings.laps : nLaps), sprint: !ex && !!S.sprintNow }; // v1.46: en el sprint las gomas se gastan por vuelta como en la carrera larga: con un juego llega
   opts.chaos = (INCID[S.settings.incid] || INCID.normal)[1]; // v1.44
   if (equalNow(ex)) opts.equalCars = true;
   if (!ex) opts.setups = setupsFor(S.entries, S.T, S.trackId, nLaps); // v1.11: reglajes
@@ -15392,18 +15429,19 @@ const plz = (n) => `${n}.º`;
 const PACE_B = { normal: 'Normal', agresivo: 'Fuerte', atacar: 'Fuerte', conservador: 'Seguro', cuidar: 'Cuidar' };
 const TAC_B = { libre: 'Libre', atacar: 'Atacar', defender: 'Defender', nopelea: 'Sin pelea', guarda: 'Guardar', gasta: 'Gastar', pasar: 'Ceder' };
 const tacOf = (c) => c.tactic || (c.batOrder === 'gasta' || c.batOrder === 'guarda' ? c.batOrder : 'libre');
-// vueltas que le quedan a la goma (hasta el ~75 %, donde cae mucho) con lo que se ha gastado de verdad en esta tanda
+// vueltas enteras que aguanta la goma: hasta el 92 % de desgaste, que es cuando puede reventar (v1.46: antes contaba hasta el 75 % y el
+// anillo hasta el 100 %: ponía 0 vueltas y aún aguantaba dos o tres). Con lo que se ha gastado de verdad en esta tanda; en la hoja de boxes, igual
+const TYRE_END = 0.92;
 function tyreLaps(r, c) {
   const stintL = (c.stint || 0) + mod2(c.sTot, r.T.L) / r.T.L, est = (r.wearPerLap && r.wearPerLap(c, c.tyre)) || 0.05;
   const wpl = stintL > 1.2 && c.wear > 0.05 ? 0.65 * (c.wear / stintL) + 0.35 * est : est;
-  return Math.max(0, Math.round((0.75 - c.wear) / wpl - 0.3));
+  return Math.max(0, Math.floor((TYRE_END - c.wear) / wpl + 0.15));
 }
 const myCars = () => { const r = S.race, M = mgrTeam(); return M && r ? r.cars.filter((c) => c.team.id === M).sort((a, b) => (a.dnf ? 99 : a.pos) - (b.dnf ? 99 : b.pos)) : []; };
 const canOrder = () => { const r = S.race; return !!(mgrTeam() && r && !S.placeholder && !r.quali && !S.exhibition && r.startT !== null); };
 // aviso para este piloto (daños, paradas a mano, compañero más rápido, undercut): lo más importante, en una línea
 function carTip(r, c) {
   const out = [], nm = esc(c.drv.short), left = r.o.laps - c.lapsDone - 1;
-  if (Object.values(c.dmg || {}).some((x) => x > 0.15)) { const dl = dmgLoss(c); if (dl >= 0.3) out.push(['bad', `daños: ${n1(dl)} s más por vuelta; parar cuesta unos ${Math.round((r.T.pitLoss || 20) + 4)} s`]); }
   if (S.settings.manualPits || c.punct) for (const w of wallHints(c)) out.push(['warn', noEmo(w)]);
   if (tacOf(c) !== 'pasar' && !c.letPass && r.cars.some((x) => x !== c && x.team.id === c.team.id && x.fasterThanMate && x.sTot < c.sTot && !x.dnf)) out.push(['warn', 'su compañero viene más rápido por detrás']);
   if (!c.pit && r.pitPreview && r.phase === 'racing' && left >= 1) {
@@ -15454,7 +15492,7 @@ const optS = (attr, t, on) => `<button class="hs-c${on ? ' on' : ''}" ${attr}>${
 function boxInfo(r, c, k) {
   const wet = r.wx ? r.wx.wet : 0, cp = SIM.COMPOUNDS[k]; if (!r.wearPerLap) return ['', false];
   if (cp.dry ? wet > 0.3 : wet < 0.15) return [cp.dry ? 'mojado' : 'seco', false];
-  const life = Math.max(1, Math.floor(0.88 / Math.max(0.01, r.wearPerLap(c, k)))), left = r.o.laps - c.lapsDone - 1;
+  const life = Math.max(1, Math.floor(TYRE_END / Math.max(0.01, r.wearPerLap(c, k) * (cp.dry ? c.wObsK || 1 : 1)))), left = r.o.laps - c.lapsDone - 1;
   const best = cp.dry && left >= 1 && bestDry(r, c, left) === k; let t = life >= left ? 'al final' : `${life} v`;
   if (cp.dry && left >= 1 && r.stintCost && !best) { const cost = (x) => r.stintCost(c, x, left), d = cost(k) - Math.min(cost('S'), cost('M'), cost('H')); if (d > 0.4 && d < 25) t += ` +${Math.round(d)} s`; }
   return [t, best];
@@ -15472,7 +15510,10 @@ function sheetHTML() {
   if (sh.k === 'tac') {
     const t = tacOf(c), o = (v, a) => optS(`data-os="tac" data-v="${v}"`, a, v === t && !(v === 'libre' && c.prio));
     const mate = r.cars.some((x) => x !== c && x.team.id === c.team.id && !x.dnf && !x.finished);
-    return who(`<div class="hs-k">${o('libre', 'Libre')}${o('atacar', 'Atacar')}${o('defender', 'Defender')}${o('nopelea', 'No pelear')}${o('guarda', 'Cargar batería')}${o('gasta', 'Gastar batería')}${o('pasar', 'Dejar pasar')}${mate ? optS('data-os="tac" data-v="p1"', 'Piloto 1', !!c.prio) : ''}</div>`);
+    // v1.48: a cuánto tiene al de delante, para saber cuándo mandar «Atacar»
+    const a = c.ahead && !c.ahead.car.pit && !c.pit ? c.ahead : null, gs = a ? (a.gap + 5) / Math.max(30, c.v) : 0;
+    const sub = r.phase !== 'racing' || c.pit || c.pos === 1 ? '' : !a ? 'Nadie a tiro por delante' : `${gs < 1.3 ? 'A tiro' : 'Aún lejos'}: ${esc(a.car.drv.short)}, a ${n1(gs)} s`;
+    return who(`<div class="hs-k">${o('libre', 'Libre')}${o('atacar', 'Atacar')}${o('defender', 'Defender')}${o('nopelea', 'No pelear')}${o('guarda', 'Cargar batería')}${o('gasta', 'Gastar batería')}${o('pasar', 'Dejar pasar')}${mate ? optS('data-os="tac" data-v="p1"', 'Piloto 1', !!c.prio) : ''}</div>`, sub);
   }
   // boxes
   const pv = r.pitPreview && r.phase === 'racing' ? r.pitPreview(c) : null, pp = c.pitPlan && !c.pit ? c.pitPlan.comp : '';
@@ -15583,7 +15624,7 @@ function renderHud() {
   const w = r.wx, wt = w.rain >= 0.1 ? 'llueve' : w.wet >= 0.12 ? `mojada ${Math.round(w.wet * 100)} %` : 'seco';
   const ph = phaseInfo(), cap = (s) => s.charAt(0) + s.slice(1).toLowerCase();
   // v1.44: el estado de la pista es el marco de la torre: amarillo con SC o VSC, rojo con bandera roja, fino y amarillo con amarilla local
-  const yel = r.phase === 'racing' && !q && ((r.yellows && r.yellows.length) || r.cars.some((c) => c.off > 0.6 && c.v < 12 && !c.pit));
+  const yel = r.phase === 'racing' && !q && r.cars.some((c) => !c.hidden && !c.finished && !c.pit && (c.dnf ? !c.recovered : c.spin || c.recover || (c.off > 0.6 && c.v < 12)));
   const st = r.red ? ['red', 'ROJA'] : r.sc || r.scEnding ? ['sc', 'SC'] : r.vsc ? ['sc vs', 'VSC'] : yel ? ['yel', ''] : ['', ''];
   const lp = q ? 'Clasif.' : r.startT === null ? (/FORMACI/.test(ph.txt) ? 'Form.' : 'Parrilla') : `${lapNow}/${r.o.laps}`;
   morph($('#hudTop'), `<b class="hgm${/^\d/.test(lp) ? '' : ' tx'}" title="${st[1] ? 'Ver el coche de seguridad' : 'Cambiar la última columna'}">${st[1] ? `<u>${st[1]}</u>` : ''}${st[1] === 'VSC' || st[1] === 'ROJA' ? '' : lp}</b><span class="wxp" title="Parte meteorológico">${icon(w.rain >= 0.1 ? 'lluvia' : w.wet >= 0.12 ? 'nube' : 'sol')}${w.wet >= 0.12 ? Math.round(w.wet * 100) + ' %' : Math.round(w.temp) + '°'}</span>`);
@@ -15627,16 +15668,18 @@ function renderHud() {
 }
 $('#hudList').addEventListener('click', (e) => { const d = e.target.closest('[data-id]'); if (d) { follow(+d.dataset.id); renderSide(true); renderHud(); renderOrders(true); } });
 $('#hCenter').addEventListener('click', () => { follow(); renderHud(); });
+// v1.46: tocar un aviso lleva la cámara al piloto
+$('#msgs').addEventListener('click', (e) => { const d = e.target.closest('[data-id]'); if (!d || !S.race || !S.race.cars[+d.dataset.id]) return; follow(+d.dataset.id); renderSide(true); renderHud(); renderOrders(true); });
 
 // ---- mensajes: las banderas van en el cartel de arriba, con su motivo; lo de los pilotos, en tarjetas cortas debajo.
 // Como mucho dos a la vez; las de los tuyos, en blanco y con preferencia
 const FLAG_EV = new Set(['amarilla', 'grua', 'grua_fin', 'sc', 'sc_pista', 'sc_in', 'verde', 'relanzada', 'vsc', 'vsc_fin', 'roja', 'roja_parrilla', 'roja_fin', 'lluvia', 'pista', 'drs', 'ultima', 'formacion_fin']);
 function msgShort(r, e, full) {
   const nm = (i) => (i === undefined || i === null || !r.cars[i] ? '' : r.cars[i].drv.short), B = (i) => `<b>${nm(i)}</b>`, cp = (k) => (SIM.COMPOUNDS[k] ? SIM.COMPOUNDS[k].name.toLowerCase() : k);
-  const F = (t) => ({ flag: 1, t: t.charAt(0).toUpperCase() + t.slice(1) }), C = (id, t, s, k) => ({ id, t, s: s ? s.charAt(0).toUpperCase() + s.slice(1) : '', k: k || '' });
+  const Fc = (id, t) => Object.assign(F(t), { fid: id }), F = (t) => ({ flag: 1, t: t.charAt(0).toUpperCase() + t.slice(1) }), C = (id, t, s, k) => ({ id, t, s: s ? s.charAt(0).toUpperCase() + s.slice(1) : '', k: k || '' });
   switch (e.type) {
-    case 'amarilla': return F(`${e.why === 'trompo' ? 'Trompo de' : e.why === 'fuera' ? 'Fuera de pista:' : 'Parado:'} ${nm(e.car)}`);
-    case 'grua': return F(`La grúa retira a ${nm(e.car)}`); case 'grua_fin': return F('Coche retirado');
+    case 'amarilla': return Fc(e.car, `${e.why === 'trompo' ? 'Trompo de' : e.why === 'fuera' ? 'Fuera de pista:' : 'Parado:'} ${nm(e.car)}`);
+    case 'grua': return Fc(e.car, `La grúa retira a ${nm(e.car)}`); case 'grua_fin': return F('Coche retirado');
     case 'sc': case 'vsc': return F(e.reason ? esc(noEmo(e.reason)) : 'Sin adelantar'); case 'sc_pista': return F('Delante del líder'); case 'sc_in': return F('Entra al final de esta vuelta');
     case 'verde': case 'vsc_fin': case 'roja_fin': return F('Se reanuda la carrera'); case 'relanzada': return F(`${nm(e.car)} relanza ${e.how || ''}`);
     case 'roja': return F(esc(noEmo(e.reason || ''))); case 'roja_parrilla': return F('Salida parada en unos segundos');
@@ -15663,10 +15706,11 @@ function msgShort(r, e, full) {
   }
 }
 function pushMsg(r, e, full, imp, now) {
+  if (e.type === 'radio' && e.ask) return false; // v1.47: la pregunta del muro ya está abajo, con sus botones
   const m = msgShort(r, e, full); if (!m) return false;
   if (m.flag) { // con su marco en la torre; aquí, el motivo en una tarjeta corta
     const k = /^roja/.test(e.type) && e.type !== 'roja_fin' ? 'fr' : /^(verde|vsc_fin|roja_fin|relanzada|grua_fin)$/.test(e.type) ? 'fv' : /^(lluvia|pista)$/.test(e.type) ? 'fw' : /^(ultima|drs|formacion_fin)$/.test(e.type) ? 'fn' : 'fy';
-    S.msgs = S.msgs.filter((x) => !x.fg); S.msgs.push({ id: -1, ty: 'flag', fg: true, k, t: m.t, s: '', at: now, imp: 5, mine: false, col: '' }); return true; }
+    S.msgs = S.msgs.filter((x) => !x.fg); S.msgs.push({ id: m.fid ?? -1, ty: 'flag', fg: true, k, t: m.t, s: '', at: now, imp: 5, mine: false, col: '' }); return true; }
   const M = mgrTeam() || (meDrv() || {}).team, ids = [e.car, e.on, e.a, e.b, e.rear, e.front, e.victim].filter((x) => x !== undefined && x !== null && r.cars[x]);
   m.mine = ids.some((id) => r.cars[id].team.id === M || (!M && id === S.sel)); if (m.id === undefined || m.id === null) m.id = ids[0]; m.imp = imp; m.t = m.t; m.at = now; m.col = r.cars[m.id] ? tmC(r.cars[m.id].team) : '#b9bac6';
   // lo último de un mismo piloto sustituye a lo anterior del mismo tipo (tres adelantamientos seguidos = una tarjeta)
@@ -15677,7 +15721,7 @@ function renderMsgs() {
   const now = performance.now(), life = 5200 / Math.max(1, Math.sqrt(S.speed || 1)) + 300;
   let L = S.showMsgs ? S.msgs.filter((m) => now - m.at < life + (m.mine ? 900 : 0)) : [];
   if (L.length > 2) { const fg = L.filter((m) => m.fg), own = L.filter((m) => m.mine).slice(-2), oth = L.filter((m) => !m.mine && !m.fg).sort((a, b) => a.imp - b.imp || a.at - b.at).slice(-Math.max(own.length ? 1 : 2, 2 - own.length)); L = fg.concat(own, oth).sort((a, b) => a.at - b.at).slice(-3); }
-  morph(box, L.map((m) => `<div class="mc ${m.k}${m.mine ? ' my' : ''}${now - m.at > life - 350 ? ' end' : ''}" style="--tc:${m.col}"><span>${m.t}</span>${m.s ? `<small>${m.s}</small>` : ''}</div>`).join(''));
+  morph(box, L.map((m) => `<div class="mc ${m.k}${m.mine ? ' my' : ''}${now - m.at > life - 350 ? ' end' : ''}"${m.id >= 0 ? ` data-id="${m.id}"` : ''} style="--tc:${m.col}"><span>${m.t}</span>${m.s ? `<small>${m.s}</small>` : ''}</div>`).join(''));
 }
 
 // ---------------- v1.43 · Menús: piezas comunes ----------------
@@ -15758,6 +15802,9 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.48', items: ["⚔️ La orden «Atacar» ya compensa: con alguien a menos de 1,2 s, el piloto carga la batería en el resto de la vuelta y la suelta entera a la salida de la curva que da a la mejor recta", "👃 Atacando sigue más de cerca al de delante en las curvas y, cuando le pasa, remata para que no se la devuelva", "💸 Tiene precio: la batería se vacía el doble de rápido, las gomas sufren un poco más y hay algún error más. Sin nadie a tiro no cambia nada", "📏 En las órdenes de pelea ves a cuánto está el de delante y si lo tiene a tiro"] },
+  { v: '1.47', items: ["💥 Los coches ya chocan como cuerpos de verdad: cuenta el punto exacto del golpe, el ángulo y la velocidad. Un toque en la esquina trasera hace girar al de delante; uno rueda con rueda desvía a los dos", "🔧 El daño depende de dónde te dan: delante, alerón delantero; detrás, alerón trasero; en las ruedas, suspensión y a veces pinchazo; de lado, pontón", "👀 Los que vienen detrás ven antes un coche cruzado, calculan hacia dónde va y pasan por el otro lado: muchas menos carambolas", "🛡️ Quien defiende elige lado y lo mantiene en la frenada, sin zigzag. Rueda con rueda se dejan más sitio", "🧭 Fuera los giros secos al separarse dos coches que iban muy juntos", "🔋 La orden «Atacar» guarda la batería para cuando el piloto se lanza, en vez de gastarla solo por ir detrás", "📻 Las preguntas del muro ya no salen dos veces, arriba y abajo"] },
+  { v: '1.46', items: ["🏆 Vuelve la celebración en el podio, ahora en 3D: los tres pilotos con sus colores, trofeos, champán y una persona del equipo ganador, que cambia de una carrera a otra.", "💥 Accidentes de verdad: el coche golpeado sigue por inercia, rebota y gira según cómo dé contra el muro. De frente y rápido, se acabó la carrera; a veces se queda atascado contra las barreras.", "🔄 Volver a la pista: maniobran de verdad (primera, marcha atrás, girar y esperar a que no venga nadie) en vez de colocarse solos.", "↩️ Si un adelantamiento no sale, el piloto levanta un poco y se queda detrás. Ya no cruza media pista ni se va fuera de la trazada, y no lo reintenta en la misma curva.", "🛞 Volante más suave al abrirse, taparse o desistir, y si entra en una curva fuera de la trazada, afloja para no salirse.", "🚦 Salidas con la fuerza de un F1 (0-200 en unos 5 s) y menos lotería: el de la pole la conserva algo más. Los puestos pares salen por el lado sucio.", "⏳ Las vueltas de la goma cuentan hasta que de verdad se acaba (antes paraban de contar en el 75 % de desgaste) y coinciden con las de la hoja de boxes.", "🏁 Al sprint ya no le obliga cambiar de compuesto, y las gomas aguantan la carrera corta entera.", "💰 Las primas por victoria y por podio de los patrocinadores estaban disparadas para los equipos que ganan mucho: ahora tienen tope (5 M€ y 3 M€), también en los contratos ya firmados.", "👆 Toca un aviso de arriba a la derecha y la cámara va a ese piloto.", "🔍 Repetición con más zoom y en una ventana más pequeña. Barra de abajo más alta y separada del segundo piloto.", "🟨 El marco amarillo de la clasificación ya no se queda puesto, y fuera el cartel fijo de los daños.", "⏱ Clasificación en pista: si te anulaban una vuelta, se anulaban también las siguientes. Arreglado."] },
   { v: '1.45', items: ["🔋 Vuelve la pila de cada coche a la clasificación, junto a la goma y sin ensancharla: azul la carga que le queda, blanca mientras la gasta y naranja si está casi vacía.", "🧠 Antes de tirarse, el piloto calcula si va a llegar: hueco, velocidad, recta que queda, frenada, rebufo, batería, gomas y quién es el otro. Elige dentro o fuera según dónde tenga más opciones y, si no lo ve, sigue a rebufo.", "↔️ Si va claramente mejor que el que lo acaba de pasar, puede devolvérsela en la curva siguiente. Los agresivos arriesgan más, y todos al final de la carrera.", "🛡️ Se defienden cuando hay peligro de verdad y sueltan la defensa en cuanto pasa. Contra uno con gomas mucho mejores a mitad de carrera, casi siempre lo dejan ir.", "🚗 Ven bien al coche de delante también en las curvas, dejan un hueco normal si no van a atacar y no aceleran entre pisotón y pisotón de freno.", "〰️ Trazadas repasadas en los 56 circuitos: sin los pequeños bandazos en las rectas y con los mismos tiempos por vuelta. Los cambios de carril son más suaves.", "⚡ La batería se gasta al salir de las curvas, donde empuja, y no llegando a la frenada. Guardan lo último para atacar o defenderse.", "📋 Orden «Defender»: ya no tapa el interior cuando no viene nadie. «Atacar» se lanza algo más, sin tirarse a lo imposible.", "🏫 Lo que tus pilotos ya habían aprendido de cada circuito se conserva y pasa a las trazadas repasadas."] },
   { v: '1.44', items: [
     "📏 Los menús ocupan mucho menos: letra y botones más pequeños, filas en vez de tarjetas y casi todo visible sin bajar. En «Más» eliges el tamaño (mínimo, pequeño, medio o grande)",
@@ -17359,6 +17406,7 @@ function frame(now) {
   if (r && r.phase === 'done' && !S.doneHandled) {
     S.doneHandled = true;
     S.doneAt = r.t;
+    setTimeout(() => { try { if (S.settings.celebrate !== false) Podium.geo(); } catch (e) {} }, 60); // (modelos del podio, mientras cruzan la meta)
     setTimeout(() => { const ci = celebInfo(); finishRace(); celebrate(ci); }, S.speed > 4 ? 600 : 2200);
   }
   // entrenamiento en segundo plano (repartido entre fotogramas)
@@ -19369,6 +19417,274 @@ function campusPick(cv, x, y) {
 function campusLook(cv, id) { const s = CP_SPOT[id]; if (!s) return; const now = performance.now(), k = clampN(cv.width / (id === 'hq' ? 190 : s[3] * 3.1), cv.width / 330, cv.width / 60); CPC.to = { t: now, f: [CPC.x, CPC.y, CPC.k], g: [s[0], s[1] + 4, k] }; }
 function campusWide(cv) { CPC.to = { t: performance.now(), f: [CPC.x, CPC.y, CPC.k], g: [0, 6, cv.width / 330] }; }
 
+// v1.46: el podio en 3D. Cuerpos modelados con volúmenes que se funden (como arcilla) y un esqueleto que los mueve, con luz, sombras,
+// trofeos y botellas. Todo se genera aquí: ni fotos ni modelos de fuera
+const Podium = (() => {
+  const V = { add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len: (a) => Math.hypot(a[0], a[1], a[2]), norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mix: (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k] };
+  // matrices 4×4 por columnas
+  const mI = () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const mM = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+  const mT = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+  const mS = (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
+  const mR = (ax, a) => { const [x, y, z] = V.norm(ax), c = Math.cos(a), s = Math.sin(a), t = 1 - c; return [t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1]; };
+  const mFT = (a, b) => { const u = V.norm(a), v = V.norm(b), d = V.dot(u, v); if (d > 0.99999) return mI(); if (d < -0.99999) return mR(Math.abs(u[0]) < 0.9 ? V.cross(u, [1, 0, 0]) : V.cross(u, [0, 1, 0]), Math.PI); return mR(V.cross(u, v), Math.acos(d)); };
+  const mP = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+  const mD = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2], m[1] * p[0] + m[5] * p[1] + m[9] * p[2], m[2] * p[0] + m[6] * p[1] + m[10] * p[2]];
+  const persp = (fy, asp, n, f, oy) => { const t = 1 / Math.tan(fy / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, oy || 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]; };
+  const ortho = (w, h, n, f) => [1 / w, 0, 0, 0, 0, 1 / h, 0, 0, 0, 0, -2 / (f - n), 0, 0, 0, -(f + n) / (f - n), 1];
+  const look = (e, t, u) => { const z = V.norm(V.sub(e, t)), x = V.norm(V.cross(u, z)), y = V.cross(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V.dot(x, e), -V.dot(y, e), -V.dot(z, e), 1]; };
+  const hex = (h) => { const m = /^#?([0-9a-f]{6})/i.exec(h || ''); const v = m ? parseInt(m[1], 16) : 0x888888; return [(v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255]; };
+  const lin = (c) => c.map((x) => Math.pow(x, 2.2)), lum = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+
+  // ---- volúmenes ----
+  const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+  const ell = (p, c, r) => { const x = (p[0] - c[0]) / r[0], y = (p[1] - c[1]) / r[1], z = (p[2] - c[2]) / r[2], k0 = Math.sqrt(x * x + y * y + z * z), k1 = Math.hypot(x / r[0], y / r[1], z / r[2]); return k1 < 1e-9 ? -Math.min(r[0], r[1], r[2]) : (k0 * (k0 - 1)) / k1; };
+  const cap = (p, a, b, ra, rb) => { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], px = p[0] - a[0], py = p[1] - a[1], pz = p[2] - a[2], h = Math.max(0, Math.min(1, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz))); return Math.hypot(px - bx * h, py - by * h, pz - bz * h) - (ra + (rb - ra) * h); };
+  // esqueleto en reposo (metros, mirando hacia +z)
+  const J = { hip: [0, 0.94, 0], spine: [0, 1.08, 0], chest: [0, 1.24, 0], neck: [0, 1.47, -0.012], head: [0, 1.575, 0.005] };
+  for (const s of [1, -1]) { const k = s > 0 ? 'L' : 'R'; J['sh' + k] = [0.178 * s, 1.405, -0.012]; J['el' + k] = [0.362 * s, 1.187, -0.02]; J['wr' + k] = [0.53 * s, 0.988, 0]; J['ha' + k] = [0.585 * s, 0.922, 0.006]; J['th' + k] = [0.092 * s, 0.92, 0]; J['kn' + k] = [0.108 * s, 0.5, 0.014]; J['an' + k] = [0.114 * s, 0.09, -0.02]; }
+  const B = ['hip', 'chest', 'head', 'shL', 'elL', 'wrL', 'shR', 'elR', 'wrR', 'thL', 'knL', 'thR', 'knR', 'anL', 'anR', 'spine'], BI = Object.fromEntries(B.map((k, i) => [k, i]));
+  // partes: 0 mono, 1 manos, 2 botas, 3 piel
+  function bodySdf(p) {
+    const s = p[0] >= 0 ? 'L' : 'R', q = p;
+    let d = ell(q, [0, 1.275, -0.004], [0.166, 0.2, 0.112]);
+    d = smin(d, ell(q, [0, 1.08, 0.004], [0.142, 0.17, 0.103]), 0.09); d = smin(d, ell(q, [0, 0.935, -0.006], [0.158, 0.115, 0.115]), 0.08);
+    d = smin(d, cap(q, [-0.15, 1.397, -0.012], [0.15, 1.397, -0.012], 0.058, 0.058), 0.07); d = smin(d, cap(q, [0, 1.36, -0.014], [0, 1.47, -0.012], 0.1, 0.057), 0.06);
+    d = smin(d, ell(q, [q[0] >= 0 ? 0.07 : -0.07, 1.315, 0.066], [0.085, 0.07, 0.05]), 0.05); // pecho
+    d = smin(d, ell(q, [q[0] >= 0 ? 0.07 : -0.07, 0.9, -0.062], [0.085, 0.095, 0.07]), 0.05);
+    d = smin(d, cap(q, J['sh' + s], J['el' + s], 0.062, 0.049), 0.05); d = smin(d, cap(q, J['el' + s], J['wr' + s], 0.05, 0.038), 0.02);
+    const leg = smin(cap(q, J['th' + s], J['kn' + s], 0.086, 0.06), smin(cap(q, J['kn' + s], J['an' + s], 0.058, 0.046), ell(q, [J['kn' + s][0], 0.36, -0.022], [0.056, 0.12, 0.058]), 0.05), 0.03);
+    d = smin(d, leg, 0.035);
+    // arrugas de la tela: codos, rodillas, cintura y bajos
+    const w = Math.exp(-Math.pow((q[1] - 0.52) / 0.09, 2)) * 0.9 + Math.exp(-Math.pow((q[1] - 1.0) / 0.07, 2)) * 0.8 + Math.exp(-Math.pow((q[1] - 0.15) / 0.06, 2)) + (Math.abs(q[0]) > 0.24 ? 0.9 : 0.12);
+    d += w * 0.0032 * Math.sin(q[1] * 92 + 3 * Math.sin(q[0] * 21) + 5 * Math.sin(q[2] * 17)) + 0.0012 * Math.sin(q[1] * 41 + q[0] * 57 + q[2] * 33);
+    return d;
+  }
+  const handSdf = (p) => { const s = p[0] >= 0 ? 1 : -1, k = s > 0 ? 'L' : 'R', w = J['wr' + k], h = J['ha' + k], u = V.norm(V.sub(h, w)); let d = cap(p, w, V.add(w, V.mul(u, 0.05)), 0.029, 0.034); const o = V.add(w, V.mul(u, 0.085)); d = smin(d, ell(p, o, [0.04, 0.043, 0.036]), 0.02); d = smin(d, cap(p, V.add(o, [-0.022 * s, 0.012, 0.03]), V.add(o, [-0.004 * s, -0.02, 0.046]), 0.0125, 0.0115), 0.012); for (let i = 0; i < 4; i++) d = smin(d, cap(p, V.add(o, [(0.026 - i * 0.004) * s, -0.012 - 0.004 * i, -0.024 + i * 0.0165]), V.add(o, [0.004 * s, -0.04, -0.024 + i * 0.0165]), 0.0108, 0.0098), 0.008); return d; };
+  const bootSdf = (p) => { const s = p[0] >= 0 ? 1 : -1, x = 0.114 * s; let d = cap(p, [x, 0.17, -0.022], [x, 0.07, -0.02], 0.049, 0.046); d = smin(d, ell(p, [x + 0.006 * s, 0.046, 0.045], [0.046, 0.043, 0.125]), 0.05); d = smin(d, ell(p, [x, 0.045, -0.04], [0.041, 0.045, 0.05]), 0.03); return Math.max(d, 0.004 - p[1]); };
+  function headSdf(p) {
+    const ax = Math.abs(p[0]), q = [ax, p[1], p[2]];
+    let d = ell(q, [0, 1.708, -0.014], [0.077, 0.098, 0.098]); d = smin(d, ell(q, [0, 1.642, 0.022], [0.058, 0.066, 0.066]), 0.05); d = smin(d, ell(q, [0, 1.596, 0.052], [0.03, 0.022, 0.03]), 0.045);
+    d = smin(d, ell(q, [0.043, 1.655, 0.046], [0.026, 0.024, 0.03]), 0.03); // pómulos
+    d = smin(d, ell(q, [0.026, 1.706, 0.074], [0.03, 0.009, 0.014]), 0.02); // cejas
+    d = -smin(-d, ell(q, [0.031, 1.687, 0.094], [0.018, 0.011, 0.02]), 0.018); // cuencas
+    d = smin(d, cap(q, [0, 1.692, 0.083], [0, 1.657, 0.101], 0.008, 0.0125), 0.014); d = smin(d, ell(q, [0.0115, 1.652, 0.092], [0.0085, 0.0075, 0.01]), 0.008);
+    d = smin(d, ell([ax, p[1] - 6.5 * ax * ax, p[2]], [0, 1.6285, 0.0825], [0.026, 0.0058, 0.0115]), 0.009); d = smin(d, ell([ax, p[1] - 6.5 * ax * ax, p[2]], [0, 1.6195, 0.081], [0.021, 0.0066, 0.011]), 0.007); // labios
+    d = smin(d, ell(q, [0.079, 1.672, -0.006], [0.0095, 0.03, 0.019]), 0.01);
+    d = smin(d, cap(q, [0, 1.42, -0.022], [0, 1.6, -0.018], 0.056, 0.05), 0.03);
+    return d;
+  }
+  // malla a partir de un volumen («surface nets»: suave y con pocos triángulos)
+  function net(f, lo, hi, h, part, out) {
+    const nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1, F = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k), P = [0, 0, 0];
+    const Q = 4, R = h * Q * 0.866 * 1.15 + h * 1.5; // (por bloques: lo que está lejos de la superficie no se calcula)
+    for (let k0 = 0; k0 < nz; k0 += Q) for (let j0 = 0; j0 < ny; j0 += Q) for (let i0 = 0; i0 < nx; i0 += Q) {
+      const g = f([lo[0] + (i0 + 1.5) * h, lo[1] + (j0 + 1.5) * h, lo[2] + (k0 + 1.5) * h]), far = Math.abs(g) > R;
+      for (let k = k0; k < Math.min(nz, k0 + Q); k++) for (let j = j0; j < Math.min(ny, j0 + Q); j++) for (let i = i0; i < Math.min(nx, i0 + Q); i++) { if (far) { F[id(i, j, k)] = g; continue; } P[0] = lo[0] + i * h; P[1] = lo[1] + j * h; P[2] = lo[2] + k * h; F[id(i, j, k)] = f(P); }
+    }
+    const vi = new Int32Array(nx * ny * nz).fill(-1), E = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]], v = new Array(8), e = h * 0.35;
+    for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+      let m = 0; for (let c = 0; c < 8; c++) { v[c] = F[id(i + (c & 1), j + ((c >> 1) & 1), k + (c >> 2))]; if (v[c] < 0) m |= 1 << c; } if (!m || m === 255) continue;
+      let x = 0, y = 0, z = 0, n = 0; for (const [a, b] of E) { if ((v[a] < 0) === (v[b] < 0)) continue; const t = v[a] / (v[a] - v[b]); x += (a & 1) + t * ((b & 1) - (a & 1)); y += ((a >> 1) & 1) + t * (((b >> 1) & 1) - ((a >> 1) & 1)); z += (a >> 2) + t * ((b >> 2) - (a >> 2)); n++; }
+      const p = [lo[0] + (i + x / n) * h, lo[1] + (j + y / n) * h, lo[2] + (k + z / n) * h], g = V.norm([f([p[0] + e, p[1], p[2]]) - f([p[0] - e, p[1], p[2]]), f([p[0], p[1] + e, p[2]]) - f([p[0], p[1] - e, p[2]]), f([p[0], p[1], p[2] + e]) - f([p[0], p[1], p[2] - e])]);
+      vi[id(i, j, k)] = out.vert(p, g, part);
+    }
+    for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+      const a = F[id(i, j, k)] < 0, q = (A, B2, C, D, fl) => { if (A < 0 || B2 < 0 || C < 0 || D < 0) return; if (fl) out.ix.push(A, B2, C, A, C, D); else out.ix.push(A, C, B2, A, D, C); };
+      if (a !== F[id(i + 1, j, k)] < 0) q(vi[id(i, j - 1, k - 1)], vi[id(i, j, k - 1)], vi[id(i, j, k)], vi[id(i, j - 1, k)], a);
+      if (a !== F[id(i, j + 1, k)] < 0) q(vi[id(i - 1, j, k - 1)], vi[id(i - 1, j, k)], vi[id(i, j, k)], vi[id(i, j, k - 1)], a);
+      if (a !== F[id(i, j, k + 1)] < 0) q(vi[id(i - 1, j - 1, k)], vi[id(i, j - 1, k)], vi[id(i, j, k)], vi[id(i - 1, j, k)], a);
+    }
+  }
+  // cada vértice: posición 3, normal 3, parte 1, hueso a, hueso b, peso b, u, v
+  const ST = 12;
+  const mesh = () => { const o = { v: [], ix: [], n: 0, vert(p, n, part, b, uv) { const w = b || [0, 0, 0]; this.v.push(p[0], p[1], p[2], n[0], n[1], n[2], part, w[0], w[1], w[2], uv ? uv[0] : 0, uv ? uv[1] : 0); return this.n++; } }; return o; };
+  const SEG = [['hip', 'hip', 'spine'], ['spine', 'spine', 'chest'], ['chest', 'chest', 'neck'], ['shL', 'shL', 'elL'], ['elL', 'elL', 'wrL'], ['wrL', 'wrL', 'haL'], ['shR', 'shR', 'elR'], ['elR', 'elR', 'wrR'], ['wrR', 'wrR', 'haR'], ['thL', 'thL', 'knL'], ['knL', 'knL', 'anL'], ['thR', 'thR', 'knR'], ['knR', 'knR', 'anR']];
+  function skin(m) { // de qué hueso cuelga cada punto (dos, mezclados cerca de la articulación)
+    const v = m.v; for (let i = 0; i < m.n; i++) {
+      const o = i * ST, p = [v[o], v[o + 1], v[o + 2]], part = v[o + 6]; let a = 0, b = 0, w = 0;
+      if (part === 1) { a = b = BI[p[0] >= 0 ? 'wrL' : 'wrR']; } else if (part === 2) { a = b = BI[p[0] >= 0 ? 'anL' : 'anR']; }
+      else { const L = SEG.filter((s) => !/[LR]$/.test(s[0]) || (p[0] >= 0) === s[0].endsWith('L')).map((s) => [cap(p, J[s[1]], J[s[2]], 0, 0) * (/^(hip|spine|chest)$/.test(s[0]) ? 0.62 : 1), s[0]]).sort((x, y) => x[0] - y[0]); const k0 = 1 / Math.pow(L[0][0] + 0.004, 4), k1 = 1 / Math.pow(L[1][0] + 0.004, 4); a = BI[L[0][1]]; b = BI[L[1][1]]; w = k1 / (k0 + k1); }
+      v[o + 7] = a; v[o + 8] = b; v[o + 9] = w;
+    }
+    return m;
+  }
+  function lathe(prof0, n, part) { const m = mesh(), prof = []; prof0.forEach((q, i) => { const l = prof0[i - 1]; if (l && l[2] !== undefined && q[2] !== undefined && l[2] !== q[2]) prof.push([l[0], l[1], q[2]]); prof.push(q); }); /* (borde limpio entre materiales) */ prof.forEach((q, i) => { const a = prof[Math.max(0, i - 1)], b = prof[Math.min(prof.length - 1, i + 1)], t = V.norm([b[0] - a[0], b[1] - a[1], 0]), nx = t[1], ny = -t[0]; for (let k = 0; k <= n; k++) { const f = (k / n) * 6.28318, c = Math.cos(f), s = Math.sin(f); m.vert([q[0] * c, q[1], q[0] * s], [nx * c, ny, nx * s], q[2] === undefined ? part : q[2], null, [k / n, i / (prof.length - 1)]); } }); for (let i = 0; i < prof.length - 1; i++) for (let k = 0; k < n; k++) { const a = i * (n + 1) + k, b = a + n + 1; m.ix.push(a, b, a + 1, a + 1, b, b + 1); } return m; }
+  function box(w, h, d, part) { const m = mesh(), x = w / 2, z = d / 2; const F = [[[0, 0, 1], [[-x, 0, z], [x, 0, z], [x, h, z], [-x, h, z]]], [[0, 0, -1], [[x, 0, -z], [-x, 0, -z], [-x, h, -z], [x, h, -z]]], [[1, 0, 0], [[x, 0, z], [x, 0, -z], [x, h, -z], [x, h, z]]], [[-1, 0, 0], [[-x, 0, -z], [-x, 0, z], [-x, h, z], [-x, h, -z]]], [[0, 1, 0], [[-x, h, z], [x, h, z], [x, h, -z], [-x, h, -z]]]]; F.forEach(([n, q], f) => { const i = m.n; q.forEach((p, k) => m.vert(p, n, f === 0 ? part : f === 4 ? 21 : 20, null, [k === 1 || k === 2 ? 1 : 0, k > 1 ? 0 : 1])); m.ix.push(i, i + 1, i + 2, i, i + 2, i + 3); }); return m; }
+  function torus(R, r, a0, a1, n) { const m = mesh(); for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n, c = Math.cos(a), s = Math.sin(a); for (let k = 0; k <= 8; k++) { const f = (k / 8) * 6.2832, x = R + r * Math.cos(f); m.vert([x * c, x * s, r * Math.sin(f)], [Math.cos(f) * c, Math.cos(f) * s, Math.sin(f)], 30); } } for (let i = 0; i < n; i++) for (let k = 0; k < 8; k++) { const a = i * 9 + k, b = a + 9; m.ix.push(a, b, a + 1, a + 1, b, b + 1); } return m; }
+  const join = (...L) => { const m = mesh(); for (const [x, T] of L) { const o = m.n; for (let i = 0; i < x.n; i++) { const k = i * ST, p = mP(T, x.v.slice(k, k + 3)), n = V.norm(mD(T, x.v.slice(k + 3, k + 6))); m.v.push(...p, ...n, ...x.v.slice(k + 6, k + 12)); } m.n += x.n; for (const i of x.ix) m.ix.push(i + o); } return m; };
+  function capMesh() { // gorra: copa, visera y botón
+    const m = mesh(), nU = 40, nV = 12, g = [0, 1.712, -0.012]; for (let j = 0; j <= nV; j++) for (let i = 0; i <= nU; i++) { const a = (i / nU) * 6.28318, e = (j / nV) * 1.5708, fr = Math.max(0, Math.sin(a)); const n = [Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)], h = 0.098 + 0.016 * fr * Math.cos(e); m.vert([g[0] + n[0] * 0.0865, g[1] + Math.pow(n[1], 0.8) * h, g[2] + n[2] * 0.1085], V.norm([n[0] / 0.0865, n[1] / 0.1, n[2] / 0.1085]), 40, null, [i / nU, j / nV]); }
+    for (let j = 0; j < nV; j++) for (let i = 0; i < nU; i++) { const a = j * (nU + 1) + i, b = a + nU + 1; m.ix.push(a, b, a + 1, a + 1, b, b + 1); }
+    const v0 = m.n, W = 14, D = 6; for (const up of [1, -1]) for (let j = 0; j <= D; j++) for (let i = 0; i <= W; i++) { const a = Math.PI * (0.12 + (0.76 * i) / W), r = j / D, x = Math.cos(a), z = Math.sin(a), ext = 0.074 * Math.pow(Math.max(0, Math.sin((Math.PI * i) / W)), 0.55) * r; m.vert([x * (0.0868 + ext * 0.25), g[1] + 0.004 - 0.03 * x * x * r - 0.012 * r + (up > 0 ? 0.002 : -0.002), g[2] + z * (0.1088 + ext)], [x * 0.25, up, 0.12], 41); }
+    for (let u = 0; u < 2; u++) for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) { const a = v0 + u * (W + 1) * (D + 1) + j * (W + 1) + i, b = a + W + 1; if (u) m.ix.push(a, b, a + 1, a + 1, b, b + 1); else m.ix.push(a, a + 1, b, a + 1, b + 1, b); }
+    return m;
+  }
+  function eyes() { const m = mesh(); for (const s of [1, -1]) { const c = [0.0312 * s, 1.6865, 0.0665], o = m.n, r = 0.0145; for (let j = 0; j <= 10; j++) for (let i = 0; i <= 14; i++) { const a = (i / 14) * 6.2832, e = (j / 10) * 1.35, n = [Math.sin(e) * Math.cos(a), Math.sin(e) * Math.sin(a), Math.cos(e)]; m.vert(V.add(c, V.mul(n, r)), n, 50, null, [Math.sin(e), 0]); } for (let j = 0; j < 10; j++) for (let i = 0; i < 14; i++) { const a = o + j * 15 + i, b = a + 15; m.ix.push(a, b, a + 1, a + 1, b, b + 1); } } return m; }
+  let GEO = null;
+  function geo() {
+    if (GEO) return GEO;
+    const body = mesh(); net(bodySdf, [-0.6, 0.1, -0.2], [0.6, 1.5, 0.2], 0.0185, 0, body); net(handSdf, [0.47, 0.84, -0.06], [0.67, 1.03, 0.08], 0.0095, 1, body); net(handSdf, [-0.67, 0.84, -0.06], [-0.47, 1.03, 0.08], 0.0095, 1, body); net(bootSdf, [-0.2, -0.02, -0.12], [0.2, 0.2, 0.2], 0.0135, 2, body); skin(body);
+    const head = mesh(); net(headSdf, [-0.105, 1.43, -0.135], [0.105, 1.825, 0.13], 0.0088, 3, head);
+    const cup = lathe([[0, 0, 31], [0.075, 0, 31], [0.075, 0.05, 31], [0.05, 0.055, 30], [0.022, 0.075, 30], [0.014, 0.11, 30], [0.02, 0.15, 30], [0.045, 0.175, 30], [0.075, 0.215, 30], [0.09, 0.27, 30], [0.094, 0.33, 30], [0.101, 0.345, 30], [0.094, 0.343, 30], [0.085, 0.28, 30], [0.03, 0.19, 30], [0, 0.185, 30]], 32, 30);
+    const h1 = torus(0.05, 0.0065, -1.9, 1.75, 14), cupH = join([cup, mI()], [h1, mT(0.088, 0.262, 0)], [h1, mM(mT(-0.088, 0.262, 0), mR([0, 1, 0], Math.PI))]);
+    const plate = lathe([[0, 0.0, 31], [0.06, 0, 31], [0.06, 0.035, 31], [0.02, 0.05, 30], [0.013, 0.1, 30], [0.03, 0.13, 30], [0.062, 0.16, 30], [0.07, 0.235, 30], [0.066, 0.235, 30], [0.05, 0.16, 30], [0, 0.145, 30]], 28, 30);
+    const bottle = lathe([[0, 0, 60], [0.05, 0.002, 60], [0.056, 0.012, 60], [0.056, 0.05, 60], [0.0565, 0.055, 61], [0.0565, 0.15, 61], [0.056, 0.155, 60], [0.055, 0.19, 60], [0.04, 0.245, 60], [0.021, 0.28, 62], [0.0165, 0.345, 62], [0.019, 0.348, 62], [0.018, 0.365, 62], [0, 0.366, 62]], 24, 60);
+    return (GEO = { body, head, eyes: eyes(), cap: capMesh(), cup: cupH, plate, bottle });
+  }
+
+  // ---- postura ----
+  const ik = (a, b, l1, l2, pole) => { let d = V.sub(b, a), L = V.len(d); const M = (l1 + l2) * 0.998; if (L > M) { d = V.mul(d, M / L); L = M; } const u = V.norm(d), x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); let n = V.sub(pole, V.mul(u, V.dot(pole, u))); n = V.norm(n); return [V.add(V.add(a, V.mul(u, x)), V.mul(n, h)), V.add(a, d)]; };
+  const dist = (a, b) => V.len(V.sub(J[a], J[b])), LEN = { ua: dist('shL', 'elL'), fa: dist('elL', 'wrL'), th: dist('thL', 'knL'), sh: dist('knL', 'anL') };
+  // o: raíz, giro, inclinación, torsión, cabeza y a dónde van las manos (respecto al pecho en reposo, en su marco)
+  function pose(o) {
+    const M = new Array(16).fill(0).map(mI), root = mM(mM(mT(o.x || 0, o.y || 0, o.z || 0), mR([0, 1, 0], o.ry || 0)), mS(o.k || 1, o.k || 1, o.k || 1));
+    const hip = mM(root, mT(o.sway || 0, -(o.dip || 0), 0)), at = (m, j, r) => mM(mM(mM(m, mT(...j)), r), mT(-j[0], -j[1], -j[2]));
+    const sp = at(hip, J.spine, mM(mR([1, 0, 0], (o.lean || 0) * 0.5), mR([0, 0, 1], -(o.tilt || 0) * 0.5))), ch = at(sp, J.chest, mM(mM(mR([0, 1, 0], o.twist || 0), mR([1, 0, 0], (o.lean || 0) * 0.5)), mR([0, 0, 1], -(o.tilt || 0) * 0.5)));
+    M[BI.hip] = hip; M[BI.spine] = sp; M[BI.chest] = ch; M[BI.head] = mM(mM(ch, mT(0, -0.032, 0.006)), at(mI(), J.neck, mM(mR([0, 1, 0], o.hy || 0), mM(mR([1, 0, 0], o.hp || 0), mR([0, 0, 1], o.hr || 0)))));
+    const k = o.k || 1, H = {};
+    for (const s of ['L', 'R']) {
+      const sg = s === 'L' ? 1 : -1, sh = mP(ch, V.add(J['sh' + s], [0, o['up' + s] || 0, 0])), tg = o['h' + s], T = mP(o.world ? root : ch, tg), pl = mD(ch, o['p' + s] || [0.7 * sg, -0.7, -0.45]), [el, wr] = ik(sh, T, LEN.ua * k, LEN.fa * k, pl);
+      const b = (j0, j1, p0, p1, R0) => { const d0 = mD(R0, V.sub(J[j1], J[j0])), R = mFT(d0, V.sub(p1, p0)); return mM(mM(mT(...p0), mM(R, [R0[0], R0[1], R0[2], 0, R0[4], R0[5], R0[6], 0, R0[8], R0[9], R0[10], 0, 0, 0, 0, 1])), mT(-J[j0][0], -J[j0][1], -J[j0][2])); };
+      M[BI['sh' + s]] = b('sh' + s, 'el' + s, sh, el, ch); M[BI['el' + s]] = b('el' + s, 'wr' + s, el, wr, M[BI['sh' + s]]);
+      const f = V.norm(V.sub(wr, el)), hd = o['d' + s] ? V.norm(mD(ch, o['d' + s])) : f; M[BI['wr' + s]] = b('wr' + s, 'ha' + s, wr, V.add(wr, V.mul(hd, 0.085)), M[BI['el' + s]]); H[s] = V.add(wr, V.mul(hd, 0.085 * k));
+      const hj = mP(hip, J['th' + s]), foot = mP(root, V.add(J['an' + s], [(o.wide || 0) * sg, 0, (o['f' + s] || 0)])), [kn, an] = ik(hj, foot, LEN.th * k, LEN.sh * k, mD(root, [0.12 * sg, 0, 1]));
+      M[BI['th' + s]] = b('th' + s, 'kn' + s, hj, kn, hip); M[BI['kn' + s]] = b('kn' + s, 'an' + s, kn, an, M[BI['th' + s]]); M[BI['an' + s]] = mM(mM(mM(root, mT((o.wide || 0) * sg, 0, o['f' + s] || 0)), at(mI(), J['an' + s], mR([0, 1, 0], 0.18 * sg))), mI());
+    }
+    return { M, H, root, ch };
+  }
+
+  // ---- dibujo ----
+  const VS = `#version 300 es
+  precision highp float; layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in float part; layout(location=3) in vec3 bw; layout(location=4) in vec2 uv;
+  uniform mat4 vp, m, sv, bones[16]; uniform float sk; out vec3 wp, nn, rp; out vec2 tx; flat out float pt; out vec4 sp;
+  void main(){ mat4 q = m; if (sk > .5) q = bones[int(bw.x + .5)] * (1. - bw.z) + bones[int(bw.y + .5)] * bw.z; vec4 w = q * vec4(p, 1.); wp = w.xyz; nn = normalize(mat3(q) * n); rp = p; tx = uv; pt = part; sp = sv * w; gl_Position = vp * w; }`;
+  const FS = `#version 300 es
+  precision highp float; precision highp sampler2DShadow; in vec3 wp, nn, rp; in vec2 tx; flat in float pt; in vec4 sp; out vec4 o;
+  uniform vec3 eye, sun, sunC, skyC, gndC, c1, c2, c3, skin, hair, metal; uniform sampler2D img; uniform sampler2DShadow sh; uniform float polo, night, hat, beard;
+  float shade(vec3 N){ vec3 q = sp.xyz / sp.w * .5 + .5; if (q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) return 1.; float b = .0016 + .003 * (1. - max(dot(N, sun), 0.)), s = 0.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture(sh, vec3(q.xy + vec2(i, j) * 1.3 / 1536., q.z - b)); return s / 9.; }
+  vec3 env(vec3 r){ float y = r.y; vec3 c = mix(gndC * .7, skyC * 1.25, smoothstep(-.25, .35, y)); c += vec3(2.6) * smoothstep(.86, .95, dot(r, normalize(vec3(-.5, .7, .55)))) + vec3(1.1) * smoothstep(.93, .97, dot(r, normalize(vec3(.8, .35, .5)))); c *= .55 + .6 * smoothstep(-.1, .1, sin(y * 9. + r.x * 3.)); return c; }
+  void main(){
+    int t = int(pt + .5); vec3 N = normalize(nn), E = normalize(eye - wp), a = c1; if (dot(N, E) < 0.) N = -N; float gl = .1, sh0 = 18., met = 0., em = 0., sss = 0.; vec3 r = rp; float ax = abs(r.x);
+    if (t == 0) {
+      if (polo > .5) { bool top = r.y > .985 || ax > .235; a = top ? c1 : vec3(.018, .019, .024); if (ax > .33 && r.y < 1.21) { a = skin; sss = 1.; } if (top && r.y > 1.4 && ax < .1) a = c2; if (top && r.y > 1.19 && ax < .012 && r.z > 0.) a *= .6; if (r.y > .965 && r.y < .995 && ax < .2) a = vec3(.03); gl = .06; }
+      else {
+        float side = smoothstep(.004, 0., abs(ax - (.118 + .05 * smoothstep(1.02, 1.3, r.y) - .02 * smoothstep(.9, .5, r.y))) - .02); bool arm = ax > .2 && r.y > .9;
+        if (!arm && r.y > .16) a = mix(a, c2, side * step(ax, .19)); if (!arm && ax > .137 + .05 * smoothstep(1.02, 1.3, r.y) && r.y > .9 && r.y < 1.34) a = c2 * .85;
+        if (arm) { vec2 ad = vec2(.645, -.764); float al = dot(vec2(ax, r.y) - vec2(.178, 1.405), ad), pr = r.z; a = abs(pr + .014) < .017 ? c2 : c1; if (al > .1 && al < .135) a = c2; if (al > .47) a = c2 * .8; }
+        if (r.y > 1.372 && ax < .17 && ax > .07 && !arm) a = c2; if (r.y > 1.435) a = c2 * .75; // hombreras y cuello
+        if (r.z > 0. && ax < .0035 && r.y > .98) a *= .35; // cremallera
+        if (r.y > .985 && r.y < 1.022 && ax < .2) a = c3; if (r.y > .985 && r.y < 1.022 && ax < .02 && r.z > 0.) a = vec3(.5); // cinturón
+        if (r.z > .03 && r.y > 1.232 && r.y < 1.29 && ax < .1) a = c3; if (r.z > .03 && r.y > 1.2 && r.y < 1.212 && ax < .1) a = c2; if (r.z > .03 && r.y > 1.315 && r.y < 1.343 && r.x > .035 && r.x < .085) a = c3; // patrocinador y escudo
+        if (r.y < .175 && ax < .2) a = c2 * .7; gl = .045; sh0 = 9.; }
+      a *= .93 + .07 * sin(r.y * 900.) * sin(r.x * 900. + r.z * 700.);
+    } else if (t == 1) { a = skin; sss = 1.; gl = .12; } else if (t == 2) { a = polo > .5 ? vec3(.55) : c2 * .55 + .02; if (r.y < .02) a = vec3(.02); gl = .3; sh0 = 30.; }
+    else if (t == 3) {
+      a = skin; sss = 1.; gl = .16; sh0 = 22.; float hl = 1.735 + .012 * sin(r.x * 60.), z = r.z;
+      if (z > .05) { float ly = r.y - 6.5 * ax * ax, lp = smoothstep(.0285, .023, ax) * smoothstep(.0085, .006, abs(ly - 1.624)); a = mix(a, skin * vec3(.92, .52, .5) + vec3(.03, 0., 0.), lp * .75); a = mix(a, skin * .35, smoothstep(.0022, .0004, abs(ly - 1.6242)) * smoothstep(.03, .022, ax)); float bw = smoothstep(.0048, .002, abs(r.y - 1.7085 + .22 * (ax - .03) * step(.03, ax))) * smoothstep(.052, .046, ax) * smoothstep(.01, .014, ax); a = mix(a, hair * .8, bw * .85); a = mix(a, a * vec3(1.06, .86, .84), smoothstep(.03, 0., length(vec2(ax - .045, r.y - 1.652))) * .5); a *= 1. - .35 * smoothstep(.02, .006, length(vec2(ax - .031, (r.y - 1.689) * 1.5))); }
+      float bd = smoothstep(1.665, 1.64, r.y) * smoothstep(1.555, 1.575, r.y) * smoothstep(-.02, .02, z) * (1. - smoothstep(.02, .012, length(vec2(ax, r.y - 1.625)))); a = mix(a, mix(a, hair, .8), bd * beard);
+      if ((r.y > 1.735 && z < .09) || (z < -.012 && r.y > 1.622 + .9 * max(0., z + .06)) || (z < .018 && r.y > 1.69 && ax > .06)) { if (!(ax > .076 && r.y < 1.705)) { a = hair * (.85 + .3 * sin(r.x * 260. + r.z * 190.)); sss = 0.; gl = .3; } }
+      if (r.y < 1.49) a = c2 * .7;
+    }
+    else if (t == 20 || t == 21) { a = t == 21 ? vec3(.10) : vec3(.045); gl = .35; sh0 = 40.; } else if (t == 22) { a = pow(texture(img, tx).rgb, vec3(2.2)); gl = .25; sh0 = 40.; } else if (t == 23) { a = pow(texture(img, tx).rgb, vec3(2.2)); em = mix(.42, .75, night); }
+    else if (t == 24) { float ck = 0.; a = mix(vec3(.05), vec3(.075), ck); gl = .5; sh0 = 60.; } else if (t == 25) { a = pow(texture(img, tx).rgb, vec3(2.2)); em = 1.; }
+    else if (t == 30) { a = metal; met = 1.; } else if (t == 31) { a = vec3(.03, .025, .022); gl = .6; sh0 = 60.; }
+    else if (t == 40) { a = c1; if (rp.z > .05 && ax < .032 && r.y > 1.735 && r.y < 1.775) a = c2; if (r.y < 1.724) a = c2 * .8; gl = .08; } else if (t == 41) { a = N.y > 0. ? c2 : c1 * .5; gl = .08; }
+    else if (t == 50) { a = tx.x < .36 ? vec3(.012) : tx.x < .62 ? vec3(.12, .075, .045) : vec3(.72, .7, .68); gl = 1.2; sh0 = 90.; float ey = r.y - 1.6865; if (ey > .0058 - .16 * abs(ax - .0312) || ey < -.0072 + .2 * abs(ax - .0312)) { a = skin * (ey > 0. ? .8 : .95); gl = .1; sss = 1.; } }
+    else if (t == 60) { a = vec3(.012, .04, .02); gl = 1.2; sh0 = 80.; } else if (t == 61) { a = vec3(.8, .74, .55); gl = .3; } else if (t == 62) { a = vec3(.75, .52, .14); gl = 1.; sh0 = 40.; }
+    if (em > .99) { o = vec4(pow(a, vec3(.4545)), 1.); return; }
+    float S = shade(N), nl = dot(N, sun), dif = max(nl, 0.) * S; if (sss > .5) { float wr = max(0., (nl + .3) / 1.3); dif = mix(dif, wr * mix(.55, 1., S), .55); }
+    vec3 amb = mix(gndC, skyC, N.y * .5 + .5), H = normalize(sun + E); float sp2 = pow(max(dot(N, H), 0.), sh0) * gl * S, fr = pow(1. - max(dot(N, E), 0.), 4.);
+    vec3 rim = vec3(1., .93, .85) * pow(max(dot(N, normalize(vec3(.7, .25, -.75))), 0.), 2.) * .55 * (1. - met);
+    vec3 c = a * (amb + sunC * dif + rim) + sunC * sp2 + skyC * fr * (.05 + gl * .35); if (sss > .5) c += a * vec3(.10, .025, .012) * (1. - abs(nl));
+    if (met > .5) { vec3 R = reflect(-E, N); c = a * env(R) * (.75 + .5 * S) + sunC * pow(max(dot(N, H), 0.), 70.) * 1.2 * S; }
+    if (em > 0.) c = a * (.35 + em) + a * sunC * dif * .3;
+    c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); o = vec4(pow(clamp(c, 0., 1.), vec3(.4545)), 1.);
+  }`;
+  const VS2 = `#version 300 es
+  precision highp float; layout(location=0) in vec3 p; layout(location=3) in vec3 bw; uniform mat4 sv, m, bones[16]; uniform float sk; void main(){ mat4 q = m; if (sk > .5) q = bones[int(bw.x + .5)] * (1. - bw.z) + bones[int(bw.y + .5)] * bw.z; gl_Position = sv * q * vec4(p, 1.); }`;
+  const FS2 = `#version 300 es
+  precision highp float; void main(){}`;
+
+  function start(cv, I) {
+    const gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null;
+    const prog = (a, b) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, a], [gl.FRAGMENT_SHADER, b]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h) || 'shader'); gl.attachShader(p, h); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('enlace'); const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[k] = gl.getUniformLocation(p, k); } return { p, u }; };
+    const A = prog(VS, FS), D = prog(VS2, FS2), G = geo();
+    const up = (m) => { const va = gl.createVertexArray(); gl.bindVertexArray(va); const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.ix), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 3], [2, 1, 6], [3, 3, 7], [4, 2, 10]].forEach(([l, n, o]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, ST * 4, o * 4); }); return { va, n: m.ix.length }; };
+    const M = {}; for (const k in G) M[k] = up(G[k]);
+    const tex = (c) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+    const SH = 1536, dt = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, dt); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SH, SH, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, dt, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    // ---- escenario ----
+    const F = getComputedStyle(document.documentElement).getPropertyValue('--num') || 'sans-serif', CV = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+    const fit = (g, s, w, z, wt) => { do { g.font = `${wt || 900} ${z}px ${F}`; z -= 2; } while (g.measureText(s).width > w && z > 12); };
+    const front = (n, x) => tex(CV(512, 512, (g, w, h) => { const c = x ? x.col : '#888'; g.fillStyle = '#0d0d11'; g.fillRect(0, 0, w, h); g.fillStyle = n === 1 ? '#e10f0a' : '#1c1c24'; g.beginPath(); g.moveTo(0, 0); g.lineTo(w, 0); g.lineTo(w, h * 0.7); g.lineTo(0, h * 0.86); g.fill(); g.fillStyle = c; g.fillRect(0, 0, w, 16); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${n === 1 ? 300 : 250}px ${F}`; g.fillText(n, w / 2 - 6, n === 1 ? 190 : 160); if (x) { fit(g, x.last.toUpperCase(), w - 60, 74); g.fillText(x.last.toUpperCase(), w / 2, n === 1 ? 392 : 330); } }));
+    const back = tex(CV(1400, 900, (g, w, h) => { g.fillStyle = '#101015'; g.fillRect(0, 0, w, h); g.fillStyle = '#e10f0a'; g.beginPath(); g.moveTo(w * 0.62, 0); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(w * 0.36, h); g.fill(); g.fillStyle = '#b90b07'; g.beginPath(); g.moveTo(w * 0.62, 0); g.lineTo(w * 0.66, 0); g.lineTo(w * 0.4, h); g.lineTo(w * 0.36, h); g.fill();
+      g.globalAlpha = 0.16; g.fillStyle = '#fff'; g.font = `800 34px ${F}`; for (let j = 0; j < 9; j++) for (let i = 0; i < 6; i++) g.fillText(j % 2 ? 'CARRERASLAB' : I.gp.toUpperCase(), -60 + i * 290 + (j % 2) * 120, 250 + j * 82); g.globalAlpha = 1;
+      g.fillStyle = '#0a0a0d'; g.fillRect(0, 0, w, 170); for (let i = 0; i < 70; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#fff' : '#0a0a0d'; g.fillRect(i * 20, 170 + j * 20, 20, 20); } g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; const s = (I.sprint ? 'SPRINT DE ' : 'GRAN PREMIO DE ') + I.gp.toUpperCase(); fit(g, s, w * 0.74, 118); g.fillText(s, w / 2, 92); }));
+    const sky = tex(CV(1024, 768, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); (I.night ? ['#04060d', '#0c1430', '#243056'] : I.wet ? ['#6d7780', '#959ea6', '#b9c0c5'] : ['#3f7fc4', '#8fbde6', '#dfe9ee']).forEach((c, i) => q.addColorStop(i * 0.42, c)); g.fillStyle = q; g.fillRect(0, 0, w, h); let sd = 7; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      if (!I.night) { g.fillStyle = '#ffffff'; for (let i = 0; i < 90; i++) { g.globalAlpha = 0.05; const x = R() * w, y = 80 + R() * 230; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(x + R() * 130, y + R() * 24, 60 + R() * 60, 14 + R() * 14, 0, 0, 7); g.fill(); } } g.globalAlpha = 1; }
+      g.fillStyle = I.night ? '#0b0d14' : '#7d8894'; g.fillRect(0, 430, w, 340); g.fillStyle = I.night ? '#161a26' : '#c9d0d6'; g.fillRect(0, 418, w, 14); const P = I.crowd || ['#e10f0a', '#ffffff', '#1d4ed8', '#ffd12b', '#111827', '#f97316', '#9ca3af', '#16a34a']; for (let j = 0; j < 22; j++) for (let i = 0; i < 190; i++) { const x = i * 5.5 + R() * 3 + (j % 2) * 2.7, y = 446 + j * 12 + R() * 3; g.globalAlpha = I.night ? 0.45 : 0.85; g.fillStyle = P[Math.floor(R() * P.length)]; g.fillRect(x, y + 3, 4.4, 6); g.fillStyle = ['#e2b08c', '#c98f67', '#8a5a3c', '#f0c9a8'][Math.floor(R() * 4)]; g.beginPath(); g.arc(x + 2.2, y + 1.4, 2, 0, 7); g.fill(); } g.globalAlpha = 1; if (I.night) for (let i = 0; i < 26; i++) { const x = R() * w, y = 360 + R() * 40, q2 = g.createRadialGradient(x, y, 0, x, y, 26); q2.addColorStop(0, '#fff6d8'); q2.addColorStop(0.2, '#ffe9b055'); q2.addColorStop(1, '#0000'); g.fillStyle = q2; g.fillRect(x - 26, y - 26, 52, 52); } }));
+    const quad = (w, h, part) => { const m = mesh(); [[-1, 0], [1, 0], [1, 1], [-1, 1]].forEach(([x, y]) => m.vert([(x * w) / 2, y * h, 0], [0, 0, 1], part, null, [(x + 1) / 2, 1 - y])); m.ix.push(0, 1, 2, 0, 2, 3); return m; };
+    const X = { 1: 0, 2: -1.02, 3: 1.02 }, Y = { 1: 0.72, 2: 0.48, 3: 0.32 }, set = [];
+    for (const n of [1, 2, 3]) set.push([up(box(1.0, Y[n], 1.0, 22)), mT(X[n], 0, 0), front(n, I.pod[n - 1])]);
+    set.push([up(quad(5.9, 4.3, 23)), mT(0.42, -0.02, -1.55), back], [up(box(12, 0.02, 7, 24)), mT(0, -0.02, 0.6), null], [up(quad(46, 34, 25)), mT(0, -12.6, -22), sky]);
+    const floorM = mesh(); [[-9, -4], [9, -4], [9, 13], [-9, 13]].forEach(([x, z]) => floorM.vert([x, 0.001, z], [0, 1, 0], 24)); floorM.ix.push(0, 2, 1, 0, 3, 2); set.push([up(floorM), mI(), null]);
+
+    // ---- la gente: los tres del podio y uno del equipo ganador ----
+    const HA = [[0.02, 0.014, 0.01], [0.05, 0.03, 0.018], [0.11, 0.06, 0.03], [0.24, 0.15, 0.06], [0.012, 0.011, 0.012]], SK = { c: [0.62, 0.36, 0.25], m: [0.45, 0.24, 0.145], a: [0.55, 0.335, 0.21], d: [0.17, 0.08, 0.045], n: [0.075, 0.034, 0.021] };
+    const P = I.pod.map((x, i) => ({ n: i + 1, x: X[i + 1], y: Y[i + 1], z: 0.02, k: 0.98 + ((x.seed >> 3) % 7) * 0.012, c1: lin(hex(x.col)), c2: lin(hex(x.col2)), skin: SK[x.tone] || SK.c, hair: HA[x.tone === 'c' ? x.seed % 4 : x.seed % 2 ? 4 : 0], beard: ((x.seed >> 5) % 3) * 0.4, ph: x.seed % 6, polo: 0, hat: 1 }));
+    if (I.who) P.push({ n: 4, x: 2.02, y: 0, z: 0.3, k: 1.0, c1: lin(hex(I.pod[0].col)), c2: lin(hex(I.pod[0].col2)), skin: SK[I.who.tone] || SK.c, hair: I.who.seed % 3 ? HA[1] : [0.3, 0.3, 0.31], beard: (I.who.seed % 2) * 0.7, ph: I.who.seed % 5, polo: 1, hat: 0 });
+    for (const q of P) { const dl = Math.abs(lum(q.c1) - lum(q.c2)); if (dl < 0.03) q.c2 = lum(q.c1) > 0.18 ? [0.03, 0.03, 0.035] : [0.75, 0.75, 0.77]; q.c3 = lum(q.c1) > 0.4 ? [0.03, 0.03, 0.04] : [0.8, 0.8, 0.8]; }
+    const MET = { 1: [1.0, 0.71, 0.27], 2: [0.86, 0.87, 0.9], 3: [0.9, 0.5, 0.29], 4: [1.0, 0.71, 0.27] };
+    const sm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, bump = (a, b, c, d, x) => sm(a, b, x) * (1 - sm(c, d, x));
+    const nozzles = []; let vpM = mI();
+    // coreografía: saludan · el ganador levanta el trofeo · champán (o agua de rosas) · trofeos arriba
+    function actor(q, t) {
+      const s = Math.sin, br = 0.006 * s(t * 1.7 + q.ph), o = { x: q.x, y: q.y, z: q.z, k: q.k, sway: 0.012 * s(t * 0.9 + q.ph), tilt: 0.015 * s(t * 0.9 + q.ph), lean: -0.03, twist: 0.05 * s(t * 0.5 + q.ph), hy: 0.25 * s(t * 0.43 + q.ph * 1.3), hp: -0.03 + br, wide: 0.02, dip: 0.004 }, W = q.n === 1;
+      const lift = W ? bump(1.0, 1.9, 4.0, 4.6, t) + bump(10.3, 11, 60, 61, t) : q.n === 4 ? bump(2.0, 2.8, 4.8, 5.4, t) + bump(10.4, 11.1, 60, 61, t) : bump(10.6, 11.4, 60, 61, t), sprayT = I.spray ? bump(4.9, 5.4, 9.8, 10.3, t) : 0, clap = q.n === 4 || W ? 0 : bump(0.6, 1.2, 4.2, 4.7, t);
+      const props = [], rest = [[0.3, 1.02, 0.12], [-0.3, 1.02, 0.12]];
+      let L = V.add(rest[0], [0, br, 0]), R = V.add(rest[1], [0, br, 0]); const mx = (a, b, k) => V.mix(a, b, k);
+      if (!q.polo) { const wv = bump(-1, 0, 0.9, 1.5, t) * (W ? 1 : 0.4) + (W ? 0 : bump(3.6, 4, 4.8, 5.2, t) * 0.2); R = mx(R, [-0.42 + 0.09 * s(t * 9), 1.78, 0.14], Math.min(1, wv)); }
+      if (clap > 0) { const c = 0.035 + 0.05 * Math.abs(s(t * 8.5 + q.ph)); L = mx(L, [c + 0.02, 1.27, 0.33], clap); R = mx(R, [-c - 0.02, 1.25, 0.33], clap); o.pL = o.pR = null; }
+      const hold = q.n === 4 || W ? 1 : sm(10.2, 10.9, t);
+      // el trofeo: en la mano junto al pecho, o arriba con las dos
+      const tr0 = [0.2, 1.02, 0.27], trU = [0.0, 1.93 + 0.02 * s(t * 5), 0.16], tp = mx(tr0, trU, lift), put = W ? 1 - bump(4.5, 5.0, 10.0, 10.5, t) : 1; let cup = null;
+      if (hold > 0.01 && put > 0.02) { const hw = q.n === 4 || !W ? 0.075 : 0.1; L = mx(L, V.add(tp, [hw, 0.05, -0.02]), hold * put); R = mx(R, V.add(tp, [-hw, 0.05, -0.02]), hold * put); cup = { p: tp, a: hold * put }; o.lean = -0.03 - 0.1 * lift; o.hp = -0.03 - 0.22 * lift; o.upL = o.upR = 0.035 * lift; o.pL = lift > 0.5 ? [0.9, -0.2, 0.1] : [0.8, -0.6, -0.1]; o.pR = [-o.pL[0], o.pL[1], o.pL[2]]; }
+      let bot = null; if (sprayT > 0.01 && !q.polo) { const dir = W ? (s(t * 1.1) > 0 ? 1 : -1) : q.n === 2 ? 1 : -1, tw = W ? 0.75 * s(t * 1.1) : dir * 0.5, sh = 0.035 * s(t * 26); o.twist = tw * sprayT; o.hy = tw * 0.3; o.lean = 0.05 - 0.1 * sprayT; const bp = [0.02, 1.13 + sh, 0.3]; L = mx(L, V.add(bp, [0.035, 0.14, 0.02]), sprayT); R = mx(R, V.add(bp, [-0.05, -0.0, -0.01]), sprayT); bot = { p: bp, tilt: 0.62 + 0.12 * s(t * 3 + q.ph) }; o.dip = 0.012 + 0.012 * Math.abs(s(t * 6)); }
+      if (q.n === 4 && sprayT > 0) o.hy = -0.7 * sprayT; // el del equipo mira a los suyos
+      o.hL = L; o.hR = R; const ps = pose(o);
+      if (cup && cup.a > 0.35) props.push([W ? M.cup : M.plate, mM(mM(ps.ch, mT(...cup.p)), mS(W ? 1.12 : 1.15, W ? 1.12 : 1.15, W ? 1.12 : 1.15)), q.n]);
+      if (W && put < 0.5) props.push([M.cup, mM(mT(q.x + 0.36, q.y, 0.34), mS(1.1, 1.1, 1.1)), 1]);
+      if (bot && sprayT > 0.4) { const m = mM(mM(ps.ch, mT(...bot.p)), mR([1, 0, 0], bot.tilt)); props.push([M.bottle, m, q.n]); if (sprayT > 0.95) nozzles.push({ p: mP(m, [0, 0.37, 0]), d: V.norm(mD(m, [0, 1, 0])), n: q.n }); }
+      return { q, ps, props };
+    }
+    const bn = new Float32Array(256);
+    function draw(t, W, H) {
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      nozzles.length = 0; const acts = P.map((q) => actor(q, t)), asp = W / H, sun = V.norm(I.night ? [-0.45, 1.0, 0.95] : [-0.75, 1.05, 0.8]);
+      // cámara: abre, se acerca al ganador con el trofeo y vuelve para el champán
+      const near = asp < 1 ? 1 : 0, cl = bump(1.2, 2.6, 4.2, 5.4, t) + 0.12 * sm(10.4, 12.6, t), nP = P.length, cx = nP > 3 ? 0.42 : 0, span = (nP > 3 ? 4.7 : 3.9) * (1 - 0.47 * cl), fy = 0.5, dist = Math.max(span / (2 * Math.tan(fy / 2) * asp), 3.6 / (2 * Math.tan(fy / 2)) * (1 - 0.4 * cl));
+      const an = -0.28 + 0.3 * sm(0, 14, t) + 0.1 * cl; let tg = V.mix([cx, 1.62, 0], [0, 2.02, 0], cl), eye = V.add(tg, [Math.sin(an) * dist, -0.55 + 0.35 * cl + dist * 0.045, Math.cos(an) * dist]); if (api.dbg) { tg = api.dbg[0]; eye = api.dbg[1]; } const v = look(eye, tg, [0, 1, 0]), pr = persp(fy, asp, 0.3, 80, 0); vpM = mM(pr, v);
+      const sv = mM(ortho(3.3, 3.3, 0.1, 14), look(V.add([0.3, 1.2, 0], V.mul(sun, 7)), [0.3, 1.2, 0], [0, 1, 0]));
+      const obj = (S, m, mat, sk) => { gl.uniformMatrix4fv(S.u.m, false, mat); gl.uniform1f(S.u.sk, sk ? 1 : 0); gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
+      const bones = (S, ps) => { ps.M.forEach((m, i) => bn.set(m, i * 16)); gl.uniformMatrix4fv(S.u.bones, false, bn); };
+      const crew = (S, full) => { for (const { q, ps, props } of acts) { if (full) { gl.uniform3fv(S.u.c1, q.c1); gl.uniform3fv(S.u.c2, q.c2); gl.uniform3fv(S.u.c3, q.c3); gl.uniform3fv(S.u.skin, q.skin); gl.uniform3fv(S.u.hair, q.hair); gl.uniform1f(S.u.polo, q.polo); gl.uniform1f(S.u.beard, q.beard); gl.uniform3fv(S.u.metal, MET[q.n]); } bones(S, ps); obj(S, M.body, mI(), 1); const h = ps.M[BI.head]; obj(S, M.head, h); if (full) obj(S, M.eyes, h); if (q.hat) obj(S, M.cap, h); for (const [m, mt, n] of props) { if (full) gl.uniform3fv(S.u.metal, MET[n]); obj(S, m, mt); } } };
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SH, SH); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(D.p); gl.uniformMatrix4fv(D.u.sv, false, sv); crew(D, false); for (let i = 0; i < 3; i++) obj(D, set[i][0], set[i][1]);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0.04, 0.04, 0.05, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(A.p); const u = A.u;
+      gl.uniformMatrix4fv(u.vp, false, vpM); gl.uniformMatrix4fv(u.sv, false, sv); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.sun, sun); gl.uniform3fv(u.sunC, I.night ? [2.3, 2.25, 2.1] : I.wet ? [1.7, 1.7, 1.7] : [2.5, 2.3, 2.0]); gl.uniform3fv(u.skyC, I.night ? [0.3, 0.34, 0.46] : [0.62, 0.72, 0.88]); gl.uniform3fv(u.gndC, [0.2, 0.18, 0.17]); gl.uniform1f(u.night, I.night ? 1 : 0); gl.uniform1f(u.hat, 1);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, dt); gl.uniform1i(u.sh, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.img, 0);
+      for (const [m, mt, tx] of set) { if (tx) gl.bindTexture(gl.TEXTURE_2D, tx); obj(A, m, mt); } crew(A, true); gl.bindVertexArray(null);
+    }
+    const screen = (p) => { const w = vpM[3] * p[0] + vpM[7] * p[1] + vpM[11] * p[2] + vpM[15], q = mP(vpM, p); return w > 0 ? [(q[0] / w) * 0.5 + 0.5, 0.5 - (q[1] / w) * 0.5, w] : null; };
+    const api = { draw, nozzles, screen, stop() { const e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } };
+    return api;
+  }
+  return { start, geo, pose };
+})();
+
 function campusMount(tm) {
   const cv = $('#campus'); if (!cv) return; const dpr = Math.min(2, window.devicePixelRatio || 1), r = cv.getBoundingClientRect();
   cv._dpr = dpr; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); CAMPUS.k = 0; CPC.k = 0; CPC.x = 0; CPC.y = 6; CPC.to = null; if (CAMPUS.sel && CAMPUS.sel !== 'hq') { CPC.k = cv.width / 330; campusLook(cv, CAMPUS.sel); }
@@ -20974,7 +21290,8 @@ function celebInfo() {
   if (S.settings.celebrate === false) return null;
   const res = r.results().filter((x) => !x.dnf).slice(0, 3); if (!res.length) return null;
   const T = S.T || {}, id = S.trackId;
-  const pod = res.map((x) => { const c = r.cars[x.id]; return { tm: c.team, num: c.drv.num, name: c.drv.name, short: c.drv.short, nat: c.drv.nat, team: c.team.name, teamId: c.team.id, col: c.team.carColor || c.team.color || '#888', col2: c.team.carColor2 || c.team.color2 || '#fff' }; });
+  const toneOf = (d) => { const h = hashStr(d.name || ''); if (/Hamilton/.test(d.name)) return 'd'; const n = d.nat || ''; return /^(NG|KE|GH|SN|ET|CI|CM|UG|JM|TZ)$/.test(n) ? 'n' : /^(IN|PK|BD|LK)$/.test(n) ? 'd' : /^(JP|CN|KR|TW|SG|HK)$/.test(n) ? 'a' : /^(TH|VN|ID|MY|PH|AE|SA|QA|BH|KW|EG|MA|TR|DZ)$/.test(n) ? 'm' : /^(BR|MX|CO|PE|CL|VE|EC|CU|ZA)$/.test(n) ? (h % 2 ? 'm' : 'c') : 'c'; };
+  const pod = res.map((x) => { const c = r.cars[x.id]; return { last: lastNm(c.drv), seed: hashStr(c.drv.name || c.drv.short), tone: toneOf(c.drv), tm: c.team, num: c.drv.num, name: c.drv.name, short: c.drv.short, nat: c.drv.nat, team: c.team.name, teamId: c.team.id, col: c.team.carColor || c.team.color || '#888', col2: c.team.carColor2 || c.team.color2 || '#fff' }; });
   const ss = S.champ && S.champ.season, season = S.raceMode === 'temporada' && !S.exhibition && seasonOn();
   const mgr = season ? ss.manager : null;
   const trad = Object.assign({}, CELEB_TRAD[id] || {}); trad.txt = (trad.txt || []).slice();
@@ -20989,12 +21306,15 @@ function celebInfo() {
   if (pod[0].nat === 'AU') trad.txt.push('👟 «Shoey»: el ganador australiano bebe de su bota');
   if (home) trad.txt.unshift(`${T.flag} ¡Victoria en casa! La grada se viene abajo`);
   if (last) { trad.fw = 1; trad.txt.push('🎆 Fuegos artificiales de fin de temporada'); }
+  // v1.46: quien sube del equipo ganador (cada vez puede ser uno distinto)
+  { const tm = pod[0].tm, L = [], RN = { director: 'jefe de equipo', tecnico: 'director técnico', ingeniero: 'ingeniero de pista', mecanicos: 'jefe de mecánicos' }; for (const k in RN) if (tm.staff && tm.staff[k] && tm.staff[k].name) L.push([tm.staff[k], RN[k]]); if (tm.jefe && tm.jefe.name) L.push([tm.jefe, 'jefe de estrategia']);
+    const w = L.length ? L[hashStr(info.id + (S.champ && S.champ.races ? S.champ.races.length : 0)) % L.length] : null; info.who = w ? { name: w[0].name, role: w[1], seed: hashStr(w[0].name), tone: toneOf(w[0]) } : { name: '', role: '', seed: 5, tone: 'c' }; }
   info.meWin = !!(season && ss.driver && r.cars[res[0].id].drv.id === ss.driver);
   if (info.mine || info.meWin) trad.fw = 1;
   if (sprint) { trad.txt = []; trad.hat = null; } // en la sprint no hay podio de gala
   return info;
 }
-const CEL = { on: false };
+const CEL = { on: false }; window.__celX = CEL; // (para las pruebas)
 // ¿se ha decidido el título? (el líder ya no puede ser alcanzado); se anuncia una sola vez por temporada
 function champDecided(info) {
   if (!info || info.eras || S.exhibition || S.raceMode !== 'temporada' || !seasonOn()) return null;
@@ -21016,19 +21336,24 @@ function celebrate(info) {
   const P = info.pod, w = P[0];
   const champ = info.champ ? info.champ.name : null;
   const car = (x, k) => (x ? `<div class="pcar p${k}"><img src="${carImg(x.tm, x.num)}" alt=""><b>${k}</b><span>${lastNm(x)}</span></div>` : '<div></div>');
-  el.innerHTML = `<div class="cel-bg">${foto(info.id, 1) ? `<img src="${foto(info.id, 1)}" alt="">` : ''}</div><div class="ph-bg"></div><canvas id="celCv"></canvas>
-    <div class="cel-cars">${car(P[1], 2)}${car(P[0], 1)}${car(P[2], 3)}</div>
+  // v1.46: podio en 3D; si el móvil no puede, el cartel con los coches
+  CEL.pod = null; let gl3 = document.createElement('canvas'); gl3.id = 'celGl';
+  try { CEL.pod = Podium.start(gl3, { gp: trkShort(info.track), sprint: info.sprint, night: info.night, wet: !!(S.race && S.race.wx && S.race.wx.wet > 0.2), spray: !info.sprint, crowd: info.trad.crowd ? CROWD_COLS[info.trad.crowd] : null, pod: P, who: info.who }); } catch (e) { console.warn('podio 3D', e); CEL.pod = null; }
+  const d3 = !!CEL.pod;
+  el.innerHTML = `${d3 ? '' : `<div class="cel-bg">${foto(info.id, 1) ? `<img src="${foto(info.id, 1)}" alt="">` : ''}</div><div class="ph-bg"></div>`}<canvas id="celCv"></canvas>
+    ${d3 ? '' : `<div class="cel-cars">${car(P[1], 2)}${car(P[0], 1)}${car(P[2], 3)}</div>`}
     <div class="cel-cap">
       ${tagH(info.meWin ? 'Victoria de tu piloto' : info.mine ? (info.double ? 'Doblete de tu equipo' : 'Gana tu equipo') : `${info.sprint ? 'Sprint de' : 'Podio en'} ${esc(trkShort(info.track))}`)}
       <div class="cel-w">${esc(w.name)}</div>
       <div class="cel-t">${esc(w.team)}</div>
-      ${info.trad.txt.length ? `<div class="cel-tr">${info.trad.txt.slice(0, 3).map((x) => `<span>${esc(noEmo(x))}</span>`).join('')}</div>` : ''}
+      ${d3 && info.who && info.who.name ? `<div class="cel-y">Con ${esc(info.who.name)}, ${info.who.role}</div>` : ''}
       <button class="pw-go" id="celGo">${champ ? 'Celebrar el título' : 'Ver resultados'}${icon('sig')}</button>
     </div>`;
-  el.className = 'show';
-  CEL.on = true; CEL.mode = 'podio'; CEL.info = info; CEL.t0 = performance.now(); CEL.parts = []; CEL.rockets = []; CEL.smoke = []; CEL.nextFw = 0.3; CEL.sndAt = 0; CEL.boom = 0;
+  if (d3) el.prepend(gl3);
+  el.className = d3 ? 'show d3' : 'show';
+  CEL.on = true; CEL.mode = 'podio'; CEL.info = info; CEL.t0 = performance.now(); CEL.parts = []; CEL.rockets = []; CEL.smoke = []; CEL.nextFw = 0.3; CEL.sndAt = 0; CEL.boom = 0; CEL.last = 0;
   const close = () => {
-    if (!CEL.on) return; CEL.on = false; clearTimeout(CEL.tmo);
+    if (!CEL.on) return; CEL.on = false; clearTimeout(CEL.tmo); if (CEL.pod) { const q = CEL.pod; CEL.pod = null; setTimeout(() => q.stop(), 400); }
     if (info.champ) { setTimeout(() => celebrate(Object.assign({}, info, { mode: 'champ' })), 60); return; }
     el.classList.add('out'); setTimeout(() => { el.className = ''; el.innerHTML = ''; }, 350);
   };
@@ -21036,7 +21361,7 @@ function celebrate(info) {
   el.onclick = close;
   if (sndOn() && SND.ctx) { sndBurst('publico', 0.5 * (S.settings.vol ?? 0.7)); }
   requestAnimationFrame(celebFrame);
-  clearTimeout(CEL.tmo); CEL.tmo = setTimeout(close, info.sprint ? 6500 : 11000);
+  clearTimeout(CEL.tmo); CEL.tmo = setTimeout(close, CEL.pod ? (info.sprint ? 9000 : 18000) : info.sprint ? 6500 : 11000);
 }
 function celebrateChamp(info, el) {
   const C = info.champ;
@@ -21064,6 +21389,17 @@ function celebFrame(now) {
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const t = (now - CEL.t0) / 1000, dt = Math.min(0.05, CEL.last ? (now - CEL.last) / 1000 : 0.016); CEL.last = now;
+  if (CEL.pod && CEL.mode === 'podio') { // v1.46: el 3D y, encima, el champán que sale de las botellas
+    const c3 = $('#celGl'), b = c3 && c3.getBoundingClientRect();
+    if (b && b.width) {
+      const q = Math.min(dpr, S.settings.quality === 'ahorro' ? 1 : 2), tt = CEL.t3 ?? t; try { CEL.pod.draw(tt, Math.round(b.width * q), Math.round(b.height * q)); } catch (e) { console.warn('podio 3D', e); CEL.pod = null; }
+      if (CEL.pod) for (const z of CEL.pod.nozzles) {
+        const p0 = CEL.pod.screen(z.p), p1 = CEL.pod.screen([z.p[0] + z.d[0], z.p[1] + z.d[1], z.p[2] + z.d[2]]); if (!p0 || !p1) continue;
+        const x = b.left + p0[0] * b.width, y = b.top + p0[1] * b.height, dx = (p1[0] - p0[0]) * b.width, dy = (p1[1] - p0[1]) * b.height, m = 4.2; // (unos 4 m/s a la salida)
+        CEL.sp = (CEL.sp || 0) + dt * 170; while (CEL.sp > 1) { CEL.sp--; const f = 0.6 + 0.65 * Math.random(), j = 0.09 * Math.hypot(dx, dy) * m; CEL.parts.push({ x, y, vx: dx * m * f + (Math.random() - 0.5) * j * 2, vy: dy * m * f + (Math.random() - 0.5) * j * 2, life: 0.8 + Math.random() * 0.5, age: 0, col: CEL.info.rose ? '#ffd9e2' : '#fff7df', kind: 'spray', sz: 0.6 + Math.random() * 1.5 }); }
+      }
+    }
+  }
   celebDraw(g, W, H, t, dt);
   requestAnimationFrame(celebFrame);
 }
@@ -21076,7 +21412,7 @@ function celebDraw(g, W, H, t, dt) {
   for (let k = CEL.rockets.length - 1; k >= 0; k--) { const q = CEL.rockets[k]; q.y += q.vy * dt; g.fillStyle = '#FFE9B0'; g.fillRect(q.x - 1, q.y, 2, 6 * s); if (q.y <= q.top) { CEL.rockets.splice(k, 1); for (let j = 0; j < 46; j++) { const a = (j / 46) * 6.283, v = (100 + R() * 60) * s; CEL.parts.push({ x: q.x, y: q.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.6, age: 0, col: q.col, kind: 'fw', sz: 2.2 * s }); } } }
   drawParts(g, dt, 'fw', s);
   if (t < 9 && !I.sprint) for (let j = 0; j < 3; j++) CEL.parts.push({ x: R() * W, y: -10, vx: (R() - 0.5) * 40 * s, vy: (60 + R() * 60) * s, life: 7, age: 0, col: pal[Math.floor(R() * pal.length)], kind: 'conf', rot: R() * 6, vr: (R() - 0.5) * 8, sz: 6 * s });
-  drawParts(g, dt, 'conf', s);
+  drawParts(g, dt, 'conf', s); drawParts(g, dt, 'spray', s * 0.75);
   if (CEL.parts.length > 900) CEL.parts.splice(0, CEL.parts.length - 900);
 }
 function drawParts(g, dt, kind, s) {
@@ -21502,7 +21838,7 @@ function radioStep() {
   const man = !!S.settings.manualPits;
   for (const c of r.cars.filter((x) => x.team.id === M && !x.dnf && !x.finished && !x.pit && !x.pitPlan)) {
     const left = r.o.laps - c.lapsDone, cp = SIM.COMPOUNDS[c.tyre], wet = r.wx.wet;
-    const ask = (kind, txt, def, act) => { if ((S.radioCD[c.id + kind] || -1e9) > r.t) return false; S.radioCD[c.id + kind] = r.t + lapT * 3; S.radioQ = { car: c.id, kind, txt, def, act, until: r.t + lapT }; r.ev({ type: 'radio', car: c.id, txt: txt.replace(/^[^:]+: /, '') }); return true; };
+    const ask = (kind, txt, def, act) => { if ((S.radioCD[c.id + kind] || -1e9) > r.t) return false; S.radioCD[c.id + kind] = r.t + lapT * 3; S.radioQ = { car: c.id, kind, txt, def, act, until: r.t + lapT }; r.ev({ type: 'radio', car: c.id, ask: true, txt: txt.replace(/^[^:]+: /, '') }); return true; };
     if ((c.dmg.fw > 0.35 || c.dmg.rw > 0.35 || c.dmg.su > 0.4) && left >= 2 && man) { if (ask('dmg', `${c.drv.short}: tengo el coche tocado, ¿entro a reparar?`, true, () => doPit(c, radioBest(c)))) return; }
     if (c.flat > 0.45 && left >= 2 && man) { if (ask('flat', `${c.drv.short}: tengo un plano, vibra muchísimo. ¿Paro a cambiar? (${SIM.COMPOUNDS[radioBest(c)].name.toLowerCase()})`, c.flat > 0.6, () => doPit(c, radioBest(c)))) return; } // v1.26
     if (cp.dry && wet > 0.3 && man) { if (ask('wet', `${c.drv.short}: ¡está lloviendo mucho! ¿Paro a por ${wet > SIM.WET_W ? 'lluvia' : 'intermedios'}?`, true, () => doPit(c, wet > SIM.WET_W ? 'W' : 'I'))) return; }
@@ -21791,8 +22127,8 @@ function sponsorOffers() {
     const r = (a) => Math.round(a * q * (0.9 + Math.random() * 0.2) * 10) / 10;
     const o = { name, kind };
     if (kind === 'fijo') o.perRace = r(2.2);
-    else if (kind === 'podios') { o.perRace = r(0.8); o.perPod = r(3); }
-    else if (kind === 'victorias') { o.perRace = r(0.6); o.perWin = r(7); }
+    else if (kind === 'podios') { o.perRace = r(0.8); o.perPod = Math.min(3, r(2.2)); }
+    else if (kind === 'victorias') { o.perRace = r(0.6); o.perWin = Math.min(5, r(4)); } // v1.46: 7 por victoria (y hasta 20 con estrellas y buen jefe) era demasiado para quien gana a menudo
     else if (kind === 'puntos') o.perPt = r(0.12);
     else if (kind === 'firma') { o.sign = r(18); o.perRace = r(0.4); }
     else { o.perRace = r(1); o.goal = goal; o.bonus = r(20); }
@@ -21813,8 +22149,8 @@ function sponsorTxt(o) {
   if (o.sign) p.push(`${money(o.sign)} al firmar`);
   if (o.perRace) p.push(`${money(o.perRace)} por carrera`);
   if (o.perPt) p.push(`${money(o.perPt)} por punto`);
-  if (o.perPod) p.push(`${money(o.perPod)} por podio`);
-  if (o.perWin) p.push(`${money(o.perWin)} por victoria`);
+  if (o.perPod) p.push(`${money(Math.min(3, o.perPod))} por podio`);
+  if (o.perWin) p.push(`${money(Math.min(5, o.perWin))} por victoria`);
   if (o.goal) p.push(`${money(o.bonus)} si acabas ${o.goal === 1 ? 'primero' : 'entre los ' + o.goal + ' primeros'} de escuderías`);
   return p.join(' · ');
 }
@@ -21844,7 +22180,7 @@ function sponsorRace(rec, news) {
   const ss = S.champ.season, o = ss.sponsor, M = ss.manager; if (!o || !M) return 0;
   const mine = rec.resultados.filter((x) => x.team === M);
   const pts = mine.reduce((a, x) => a + (x.points || 0), 0), pods = mine.filter((x) => !x.dnf && x.pos <= 3).length, wins = mine.filter((x) => !x.dnf && x.pos === 1).length;
-  const tmM = teamById(M), amt = ((o.perRace || 0) + (o.perPt || 0) * pts + (o.perPod || 0) * pods + (o.perWin || 0) * wins) * mediaK(M) * (tmM ? 1 + 0.12 * (staffK(tmM, 'director') - 0.5) + staffPerk(tmM, 'spons') : 1); // v1.28: imán de patrocinadores (v1.35: y el jefe de equipo)
+  const tmM = teamById(M), amt = ((o.perRace || 0) + (o.perPt || 0) * pts + Math.min(3, o.perPod || 0) * pods + Math.min(5, o.perWin || 0) * wins) * mediaK(M) * (tmM ? 1 + 0.12 * (staffK(tmM, 'director') - 0.5) + staffPerk(tmM, 'spons') : 1); // v1.28: imán de patrocinadores (v1.35: y el jefe de equipo)
   ss.budgets[M] = (ss.budgets[M] ?? 0) + amt;
   if ((o.perPod && pods) || (o.perWin && wins)) news.push(`💼 ${o.name} paga ${money(amt)} por el resultado`);
   return amt;
@@ -22533,7 +22869,7 @@ function radioReply(c, kind) {
     hold: p.aggr > 0.8 ? 'Mmm… vale, no le ataco' : 'Entendido, mantenemos posiciones',
     free: 'Recibido, podemos luchar',
     'stop-1': 'Ok, paro una vuelta antes',
-    agresivo: 'Entendido, a tope: pianos y frenar tarde', conservador: 'Vale, sin riesgos', 'tac-atacar': 'Voy a por el de delante', 'tac-defender': 'Recibido, a defender la posición', 'tac-nopelea': 'Vale, a lo mío: ni ataco ni defiendo, a no perder tiempo', 'tac-guarda': 'Guardo batería', 'tac-gasta': 'Gasto la batería', 'tac-libre': 'Ok, carrera normal', 'tac-pasar': 'Recibido, le dejo pasar',
+    agresivo: 'Entendido, a tope: pianos y frenar tarde', conservador: 'Vale, sin riesgos', 'tac-atacar': c.ahead && !c.ahead.car.pit && c.ahead.gap < Math.max(30, c.v) * 1.25 ? `Voy a por ${c.ahead.car.drv.short}` : 'Vale, en cuanto tenga a alguien a tiro', 'tac-defender': 'Recibido, a defender la posición', 'tac-nopelea': 'Vale, a lo mío: ni ataco ni defiendo, a no perder tiempo', 'tac-guarda': 'Guardo batería', 'tac-gasta': 'Gasto la batería', 'tac-libre': 'Ok, carrera normal', 'tac-pasar': 'Recibido, le dejo pasar',
     'stop+1': 'Vale, estiro una vuelta más',
   };
   S.race.ev({ type: 'radio', car: c.id, txt: R[kind] || 'Recibido' });
