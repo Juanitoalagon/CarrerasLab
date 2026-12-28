@@ -1,6 +1,6 @@
 # CarrerasLab
 
-Simulador de carreras de F1 visto desde arriba: temporadas, escuderías, pilotos, academia de redes neuronales…
+Simulador de carreras de F1 visto desde arriba: temporadas, escuderías, pilotos, escuela de pilotaje, academia…
 
 Se juega en el navegador y se puede **instalar como app** (pantalla completa, sin barra del navegador, funciona sin conexión).
 
