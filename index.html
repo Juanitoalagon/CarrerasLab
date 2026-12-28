@@ -1505,11 +1505,12 @@ aside{display:none!important}
 #tower::after{content:'';display:block;height:6px;background:var(--ink)}
 #tower.q{width:122px}
 #tower.sc,#tower.red,#tower.yel,#tower.last{padding:0 3px 3px}#tower.sc{--fr:#ffc21a;width:108px}#tower.red{--fr:var(--red);width:108px}#tower.yel{--fr:#ffc21a;padding:2px;width:106px}#tower.last{--fr:#fff;width:108px}
-#hudTop{height:23px;background:var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 5px 0 6px;cursor:pointer;white-space:nowrap}
+/* v1.55: negra como en la F1; el rojo, solo con bandera roja */
+#hudTop{height:23px;box-sizing:border-box;background:var(--ink);border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;padding:0 5px 0 6px;cursor:pointer;white-space:nowrap}
 #hudTop b{font:900 14.5px/1 var(--num);border:0;padding:0;background:none;display:flex;align-items:center;gap:5px}#hudTop b.tx{font-size:12.5px}
 #hudTop b u{text-decoration:none;font-size:17px}
 #hudTop span{font-size:11px;font-weight:700;display:flex;align-items:center;gap:2px}
-#tower.sc #hudTop{background:#ffc21a;color:var(--ink)}#tower.sc #hudTop span,#tower.last #hudTop span{color:var(--ink)}#tower.last #hudTop{background:#fff;color:var(--ink)}
+#tower.red #hudTop{background:var(--red);border-color:var(--red)}#tower.sc #hudTop{background:#ffc21a;border-color:#ffc21a;color:var(--ink)}#tower.sc #hudTop span,#tower.last #hudTop span{color:var(--ink)}#tower.last #hudTop{background:#fff;color:var(--ink)}
 #tower.vs #hudTop b u{animation:vsB 1s steps(2) infinite}@keyframes vsB{50%{opacity:.35}}
 #hudList div{display:flex;align-items:center;height:var(--rh);font-size:min(11.5px,calc(var(--rh) - 3px));line-height:1;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;background:var(--ink)}
 #hudList div:nth-child(even){background:#131318}
@@ -2061,7 +2062,7 @@ details.of-hero{margin:0 0 6px}.of-fac details.of-hero,.of-sec~details.of-hero{m
 <div id="splash"><svg class="lgo" aria-hidden="true" viewBox="60 60 392 392"><g transform="translate(-4 0) translate(256 256) skewX(-12) translate(-256 -256)"><path d="M392 112H216a96 96 0 0 0-96 96v96a96 96 0 0 0 96 96h176" fill="none" stroke="#ffffff" stroke-width="66" /><path d="M392 112H216a96 96 0 0 0-96 96v96a96 96 0 0 0 96 96h176" fill="none" stroke="#0a0a0d" stroke-width="7" stroke-dasharray="28 22" stroke-dashoffset="-8"/><path d="M392 163H216a45 45 0 0 0-45 45v96a45 45 0 0 0 45 45h176" fill="none" stroke="#ffffff" stroke-width="24"/><path d="M392 163H216a45 45 0 0 0-45 45v96a45 45 0 0 0 45 45h176" fill="none" stroke="#e10f0a" stroke-width="24" stroke-dasharray="25 25"/><path d="M262 194v112h122v-44h-76v-68z" fill="#e10f0a"/></g></svg><b>Carreras<em>Lab</em></b></div><script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},15000)</script>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.54 · FASE 54</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.55 · FASE 55</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -2920,11 +2921,13 @@ function lookAhead(T, KN, KK, c, idx, H, frac, w, g, b, gPud, pudId, aeroSeen, v
   // antes calculaba la velocidad para la línea que llevaba, la cambiaba a mitad de curva y se iba largo y fuera sin motivo
   const two = wT !== w, cross = dLs !== undefined && Math.abs(dLs - dLane) > 0.5 && w < 0.97; // v1.24: aún cruzando de lado
   const CU = T.cum, rf = T.seg[idx] / ds;
+  // v1.55: y mientras no ha llegado a su carril cuenta por dónde va de verdad (al salir de boxes en Mónaco entraba en la horquilla pegado al muro como si fuera ya abierto, y patinaba)
+  const dOff = c.joinS !== undefined && c.sTot - c.joinS < 200 && Math.abs(cd - dLane) > 0.8 && w < 0.9 ? cd - dLane : 0, fO = ds / (0.8 * c.v + 6);
   const pure = w === 1 && !two && !cross; // en la trazada: la curvatura ya está calculada
   const muN = P.mu, ae = P.aero * aeroSeen, vmax = P.vmax, K2 = P.brakeAero;
   let kG = null, kB = null, tC = null, sC = null, rq = 1, x1 = 0, cold = 0;
   if (KN) { // en mojado manda lo aprendido en la etapa «Lluvia»; en seco, lo de «Rápido» (con margen en carrera y con tráfico)
-    kG = wetK ? KN.wG : KN.gC; kB = wetK ? KN.wG : KN.bC; tC = KN.tC; sC = KN.sC; rq = qLine ? 1 : 0.45;
+    kG = wetK ? KN.wG : KN.gC; kB = wetK ? KN.wG : KN.bC; tC = KN.tC; sC = KN.sC; rq = qLine ? 1 : (T.runoff < 5 ? 0.25 : 0.45) * (1 - clamp((c.wear - 0.45) / 0.35, 0, 1)); // (v1.55: entre muros se guarda más, y con las gomas gastadas ya no se apura: se iban fuera el doble)
     if (!qLine) { if (lap1) x1 = 0.3 * KN.glob.lap1; if (c.tT < 0.8 && KN.glob.cold) cold = 0.35 * KN.glob.cold; }
   }
   for (let j = 0; j <= H; j += j < 14 ? 1 : 2) {
@@ -2933,7 +2936,7 @@ function lookAhead(T, KN, KK, c, idx, H, frac, w, g, b, gPud, pudId, aeroSeen, v
     if (pure) kq = KK[q];
     else {
       const kc = KC[q], kk = KK[q];
-      kq = w * kk + w1 * laneCurv(kc, j === 0 ? cd : dLane);
+      kq = w * kk + w1 * laneCurv(kc, j === 0 ? cd : dLane + dOff * Math.max(0, 1 - j * fO));
       if (j > 0) {
         if (two) { const k2 = wT * kk + wT1 * laneCurv(kc, dLane); if (Math.abs(k2) > Math.abs(kq)) kq = k2; }
         if (cross) { const k3 = w * kk + w1 * laneCurv(kc, dLs); if (Math.abs(k3) > Math.abs(kq)) kq = k3; }
@@ -4010,7 +4013,7 @@ class Race {
         else {
           const nose = Math.abs(Math.sin(c.yaw)) > 0.55 && Math.abs(c.d) > lim - 2.5;
           let why = null;
-          if ((sp.sev || 0) > 0.1 && rng() < (nose ? 0.3 : 0.08) + 0.9 * sp.sev) why = nose ? 'atascado contra las barreras' : 'accidente';
+          if ((sp.sev || 0) > 0.1 && rng() < 0.03 + 1.1 * Math.max(0, sp.sev - 0.12)) why = nose ? 'atascado contra las barreras' : 'accidente';
           else if (rng() < 0.03) why = 'motor calado tras el trompo';
           else if (sp.gravelV > 20 && Math.abs(c.d) > hw + 1 && rng() < 0.08 + 0.006 * (sp.gravelV - 20)) why = 'atascado en la grava';
           if (why) { this.retire(c, why); return; }
@@ -4094,7 +4097,7 @@ class Race {
     this.accT.push(this.t);
     const recent = this.accT.filter((x) => this.t - x < 12).length;
     const pile = recent >= 2;                                              // accidente múltiple
-    const street = this.T.runoff < 5 && this.rng() < 0.25;                // circuito urbano: barreras que reparar
+    const street = this.T.runoff < 5 && this.rng() < 0.12;                // circuito urbano: barreras que reparar
     const big = c.dmgTaken > 1.7 && this.rng() < 0.18;                    // golpe muy fuerte: restos por todas partes
     if (!(pile || street || big)) return false;
     return this.callRed(pile ? 'accidente múltiple' : street ? 'hay que reparar las barreras' : 'restos por toda la pista');
@@ -4350,6 +4353,7 @@ class Race {
     // la pista, el de delante ya está en el vértice cuando el de detrás aún va por el borde: parecía que tenía hueco y se metía a su lado
     // sin estar atacando (la mitad de los emparejamientos eran así)
     const ql = this.quali || (this.o.flying && !this.o.raceLike), ix = this._ix || (this._ix = new Int32Array(64));
+    const scQ = !!(this.sc || this.vsc);
     for (let i = 0; i < n; i++) ix[i] = this.idxOf(cars[i]);
     for (let i = 0; i < n; i++) {
       const c = cars[i], KDc = c.kn ? (ql ? c.kn.d : c.kn.dR) : T.dRL, dC = KDc[ix[i]], wC = c.inLane || c.pit ? 0 : c.w || 0;
@@ -4377,7 +4381,12 @@ class Race {
           // «mismo carril»: el de delante en su línea… o uno que va algo desplazado (defendiendo, volviendo de un ataque):
           // sin atacar no se le pasa por el lado como si no estuviera; para adelantar hay que tirarse
           const near = Math.abs(dp) < P.carWid + 0.6 || (follow && c.mode !== 'attack' && c.mode !== 'start' && !o.lame && !o.yieldMate && !o.yieldLap && !o.pitPlan && !o.pit && Math.abs(dp) < P.carWid + 2.4 && o.v > 0.7 * T.vRL[this.idxOf(o)]);
-          if (near && dsw < bs) { bs = dsw; c.aheadSame = { car: o, gap: dsw - P.carLen, dsw, dp }; }
+          if (near && dsw < bs) {
+            bs = dsw; let g = dsw;
+            // v1.55: con safety car, en fila y despacio: por dentro de una horquilla los metros se encogen y el de detrás se lo encontraba encima (roces al salir de boxes en Mónaco)
+            if (scQ && dsw < 26) { const kM = Math.sign(c.d + o.d) * Math.max(...[4, 8, 12].map((q) => Math.sign(c.d + o.d) * T.kc[(ix[j] + q) % T.N])); if (kM * (c.d + o.d) > 0) g = Math.min(g, (mod(sMod[j] - sMod[i], L)) * clamp(1 - kM * (c.d + o.d) / 2, 0.45, 1)); }
+            c.aheadSame = { car: o, gap: g - P.carLen, dsw, dp };
+          }
         } else if (dsw < 0 && dsw > -70) {
           if (-dsw < bb && !o.finished) { bb = -dsw; c.behind = { car: o, gap: -dsw - P.carLen }; }
           // bandera azul: el que viene por detrás me lleva una vuelta → le dejo pasar
@@ -4957,7 +4966,9 @@ class Race {
   // v1.40 (parte de «step»): volante: hacia dónde va de lado, deslizamientos y trompos
   steer(dt, T, N, ds, hw, rng, t, started, wet, c, p, idx, KD, KK, aeroTrue, gripK, w, v, pitD, nv, offGrip) {
       const iL = (idx + Math.max(1, Math.round((v * 0.06) / ds))) % N; // v1.16: casi sin mirar adelante (con el ajuste de abajo ya no hace falta y cortaba los vértices)
-      let dDes = w * KD[iL] + (1 - w) * c.dLs;
+      // v1.55: la trazada se lee entre punto y punto (antes, a escalones de dos metros: el volante iba a saltitos)
+      const xs = mod(c.sTot, T.L) / ds, fs = clamp(xs - idx, 0, 1), xL = xs + Math.max(1, (v * 0.06) / ds), jL = Math.floor(xL), fL = xL - jL, kdL = KD[jL % N] + (KD[(jL + 1) % N] - KD[jL % N]) * fL;
+      let dDes = w * kdL + (1 - w) * c.dLs;
       // línea de lluvia: abrirse fuera de la goma de la trazada (hacia el exterior de la curva que viene)
       // salirse de la estela en la recta (y volver a la trazada antes de frenar)
       c.offWake = false;
@@ -5017,7 +5028,7 @@ class Race {
         if (s.dl >= 0) hi = Math.min(hi, s.car.d - sep);
         else lo = Math.max(lo, s.car.d + sep);
       }
-      if (lo <= hi) dDes = clamp(dDes, lo, hi);
+      const dFree = dDes; if (lo <= hi) dDes = clamp(dDes, lo, hi);
       else dDes = (lo + hi) / 2;
 
       // física lateral: si se pide más agarre del que hay, el coche se va hacia fuera
@@ -5041,19 +5052,24 @@ class Race {
       }
       // v1.16: seguir la trazada sin ir con retraso: se suma lo que se mueve la trazada en ese punto (hacia el vértice, hacia el piano).
       // Antes iba siempre por detrás: en las rectas un 20 % del tiempo a más de metro y medio de la trazada y fallaba 1 de cada 3 vértices
-      const ffw = !c.pit && !c.avoid && !c.dbDodge && !c.pud && !c.weaving && !c.offWake && !c.side.length ? w : 0;
-      let ffv = ffw * nv * (KD[(idx + 2) % N] - KD[idx]) / (2 * ds);
+      const ffw = !c.pit && !c.avoid && !c.dbDodge && !c.pud && !c.weaving && !c.offWake && Math.abs(dDes - dFree) < 0.05 ? w : 0; // (v1.55: con alguien al lado también, si no le estorba)
+      const sl0 = KD[(idx + 2) % N] - KD[idx], sl1 = KD[(idx + 3) % N] - KD[(idx + 1) % N]; let ffv = ffw * nv * (sl0 + (sl1 - sl0) * fs) / (2 * ds);
+      // v1.55: si el coche ya está por delante de donde va la trazada (viene descolocado y la línea cruza hacia su lado), la espera en vez de moverse con ella:
+      // copiando el movimiento desde tres metros más allá acababa fuera por la chicane siguiente
+      { const eL = c.d - dDes; if (ffv * eL > 0) { const x = clamp((Math.abs(eL) - 0.4) / 1.4, 0, 1); ffv *= 1 - x * x * (3 - 2 * x); } }
       if (dClampS && Math.sign(ffv) === dClampS) ffv = 0; // v1.24: con la línea topada en el borde no seguir empujando hacia fuera (se pasaba metro y medio)
       const dd0 = c.dd;
       c.dd += (14 * ctrl * (dDes - c.d) - (8 * ctrl + 0.8) * (c.dd - ctrl * ffv)) * dt;
-      const ddMax = c.pit ? 14 : Math.min(14, Math.max(1.2, 0.5 * nv));
+      // v1.55: el tope es para lo que se mueve el coche respecto a su trazada, no para seguirla. En las eses rápidas la trazada cruza la pista a 20 m por
+      // segundo y el coche no podía con ella: se iba hasta 6 u 8 m, y volvía de golpe a la salida (los «volantazos»)
+      const ddMax = c.pit ? 14 : Math.min(14, Math.max(1.2, 0.5 * nv)) + Math.min(0.9 * nv, Math.abs(ffv));
       // v1.45: a fondo en la recta se cambia de carril con el volante suave (unos 5 m por segundo como mucho), no de un tirón; quien tapa o se
       // abre tarde no llega, como en la realidad. Esquivando o con uno encima, lo que haga falta
       // v1.46: y en las frenadas y curvas también, según la velocidad; además, el volante no gira de golpe (nada de tirones al desistir o al taparse)
       if (started && !c.pit && !c.avoid && !c.dbDodge && !c.pud && !c.escape && !c.sliding) {
         let rel = c.dd - ffv; const cap = c.side.length ? 14 : c.tuck ? Math.min(3.6, 1.2 + 0.07 * nv) : Math.min(5.2, 1.4 + 0.085 * nv);
         if (Math.abs(rel) > cap && c.mode !== 'start') rel -= (rel - Math.sign(rel) * cap) * Math.min(1, 9 * dt);
-        let dff = ffv - (c.relV === undefined ? ffv : c.relV); if (Math.abs(dff) > 1.5) dff = 0; // (si la referencia salta, el coche no)
+        let dff = ffv - (c.relV === undefined ? ffv : c.relV); if (Math.abs(dff) > Math.max(1.5, 0.08 * nv * nv * dt)) dff = 0; // (si la referencia salta, el coche no; v1.55: en una ese rápida cambia mucho sin saltar)
         const back = Math.abs(rel) < Math.abs(dd0 - ffv) ? 1.7 : 1, da = (c.side.length || c.nearL.length ? 60 : 26) * back * dt; // (enderezar es más rápido que girar)
         c.dd = clamp(ffv + rel, dd0 + dff - da, dd0 + dff + da); c.relV = ffv;
       } else c.relV = undefined;
@@ -5383,7 +5399,7 @@ class Race {
             const rr = rng();
             const lock = cr.drop > 25 && rng() < 0.6;
             const sev = 0.75 + 0.6 * c.risk; // apretar: más errores, pero no mucho más gordos
-            c.mistake = { sev: Math.min(0.45, (0.07 + rr * 0.2 * (1.2 - p.cons)) * sev), lock, corner: nci };
+            c.mistake = { sev: Math.min(0.45, (0.07 + rr * 0.2 * (1.2 - p.cons)) * sev * (T.runoff < 5 ? 0.8 : 1)), lock, corner: nci }; // (v1.55: entre muros nadie tira el coche igual que con cien metros de escapatoria)
             c.mistakes++;
             // bloqueo fuerte: queda un plano en el neumático (vibra, agarra menos y a veces obliga a parar)
             if (lock && c.mistake.sev > 0.12 && rng() < (cpd.dry ? 0.6 : 0.45)) { // (v1.26: también con gomas de lluvia)
@@ -5519,7 +5535,7 @@ class Race {
             // v1.35: las sanciones de tiempo se cumplen en la parada, como en la F1: ese tiempo quieto antes de que toquen el coche
             let penS = 0; if ((c.pen || 0) > 0) { penS = c.pen; extra += penS; c.pen = 0; pt.penServed = penS; }
             // v1.12: si el coche está muy tocado (suspensión, pontón, motor), el equipo lo retira en boxes en vez de seguir lejísimos
-            const sev = Math.max(c.dmg.su, c.dmg.sp * 1.2, (1 - c.powerLoss) * 9, (c.dmg.fw + c.dmg.rw) / 2.2);
+            const sev = Math.max(c.dmg.su, c.dmg.sp * 1.2, (1 - c.powerLoss) * 8, (c.dmg.fw + c.dmg.rw) / 2.2);
             if (sev > 0.62 && rng() < 0.35 + (sev - 0.62) * 2.5) { c.v = 0; c.pit = false; this.retire(c, 'se retira en boxes: daños demasiado graves'); c.hidden = true; c.parked = true; continue; }
             pt.fix = fix;
             pt.timeLeft = (1.9 + 1.2 * (1 - bx) + rng() * (0.35 + 1.1 * (1 - bx))) * (0.45 + 0.55 * this.pitK) + slow + extra;
@@ -11288,6 +11304,7 @@ function autoSel() {
   { const M = mgrTeam(), c = S.race && S.sel !== null ? S.race.cars[S.sel] : null; // v1.13: tu piloto acaba → la cámara al otro
     if (M && c && c.team.id === M && c.finished && !(S.finSw && S.finSw[c.id])) { const o = S.race.cars.find((x) => x.team.id === M && x !== c && !x.finished && !x.dnf); S.finSw = S.finSw || {}; S.finSw[c.id] = true; if (o) { S.sel = o.id; if (S.cam.mode !== 'seguir') follow(o.id); renderSide(true); return; } } }
   if (!S.selAuto || !S.race || S.cam.mode !== 'seguir' || meDrv()) return;
+  { const x = S.sel !== null ? S.race.cars[S.sel] : null; if (x && !x.dnf && S.race.startT !== null) return; } // v1.55: no salta de un piloto tuyo al otro cuando se adelantan; solo si el que seguía abandona
   const c = myLeadCar(); if (c && c.id !== S.sel) { S.sel = c.id; renderSide(true); }
 }
 function followSC() {
@@ -11298,7 +11315,7 @@ function followSC() {
 function follow(id) {
   if (id !== undefined && id !== null) { S.sel = id; S.selAuto = false; }
   if (S.sel === null && S.race) S.sel = S.race.order[0].id;
-  S.cam.mode = 'seguir';
+  S.cam.mode = 'seguir'; S.cam.peek = false;
   S.cam.tz = S.cam.followZ;
   updateButtons();
 }
@@ -11318,7 +11335,8 @@ function camStep(dt) {
     const lx = Math.cos(c.hA) * lk, ly = Math.sin(c.hA) * lk;
     if (c.lockId !== S.sel || c.offX === undefined || !isFinite(c.offX)) { c.lockId = S.sel; c.offX = c.x - p.x; c.offY = c.y - p.y; }
     const kk = ex(Math.hypot(c.offX - lx, c.offY - ly) > 60 ? 3.5 : 2.0);
-    c.offX += (lx - c.offX) * kk; c.offY += (ly - c.offY) * kk;
+    if (c.peek === 'pausa' && !S.paused) c.peek = false;
+    if (!c.peek) { c.offX += (lx - c.offX) * kk; c.offY += (ly - c.offY) * kk; }
     c.tx = p.x + lx; c.ty = p.y + ly;
     c.x = p.x + c.offX; c.y = p.y + c.offY; locked = true;
   } else c.lockId = null;
@@ -11329,7 +11347,7 @@ function camStep(dt) {
   }
   if (c.mode !== 'libre') {
     const k = 1 - Math.exp(-dt * 5);
-    if (!locked) { c.x += (c.tx - c.x) * k; c.y += (c.ty - c.y) * k; }
+    if (!locked && !(c.mode === 'sc' && c.peek)) { c.x += (c.tx - c.x) * k; c.y += (c.ty - c.y) * k; }
     if (!(c.z > 0) || !(c.tz > 0)) c.z = c.tz > 0 ? c.tz : 1; else c.z *= Math.exp(Math.log(c.tz / c.z) * (1 - Math.exp(-dt * 4))); // (v1.28: zoom suave en escala logarítmica)
   }
   if (c.trot !== undefined && c.rot !== c.trot) {
@@ -11376,9 +11394,15 @@ const scrToWorldD = (dx, dy) => { const r = camRot(), co = Math.cos(r), si = Mat
 // ratón y dedos (pellizcar para zoom, arrastrar para mover, tocar para seguir)
 const ptrs = new Map();
 let drag = null, pinch = null;
+const camCar = () => (S.race && !S.placeholder && S.sel !== null ? S.race.cars[S.sel] || null : null);
 function zoomAt(sx, sy, nz) {
   nz = Math.max(minZoom(), fitZoom() * 0.6, Math.min(18, nz));
-  if (S.cam.mode === 'seguir') { S.cam.z = nz; S.cam.tz = nz; S.cam.followZ = nz; return; }
+  // v1.55: con un piloto marcado, el zoom nunca suelta la cámara: viendo todo el circuito, acercarse es acercarse a él
+  if (S.cam.mode !== 'seguir' && S.cam.mode !== 'sc' && camCar()) {
+    if (nz > S.cam.z * 1.04) { S.cam.mode = 'seguir'; updateButtons(); }
+    else if (S.cam.mode === 'general' || nz >= S.cam.z) return;
+  }
+  if (S.cam.mode === 'seguir' || S.cam.mode === 'sc') { S.cam.z = nz; S.cam.tz = nz; S.cam.followZ = nz; return; }
   const before = toWorld(sx, sy);
   S.cam.mode = 'libre'; updateButtons();
   S.cam.z = nz;
@@ -11444,17 +11468,21 @@ cv.addEventListener('pointermove', (e) => {
     if (pinch.turning) {
       const before = toWorld(mx, my);
       S.cam.rot = pinch.rot0 + SIM.wrapA(ang - pinch.a0); S.cam.trot = S.cam.rot; S.cam.userRot = true;
-      if (S.cam.mode !== 'seguir') { S.cam.mode = 'libre'; const after = toWorld(mx, my); S.cam.x += before.x - after.x; S.cam.y += before.y - after.y; }
+      if (S.cam.mode !== 'seguir' && S.cam.mode !== 'sc') { if (S.cam.mode !== 'general') S.cam.mode = 'libre'; const after = toWorld(mx, my); S.cam.x += before.x - after.x; S.cam.y += before.y - after.y; }
     }
     zoomAt(mx, my, pinch.z * d / Math.max(1, pinch.d));
-    if (S.cam.mode !== 'seguir') { const w = scrToWorldD(mx - pinch.mx, my - pinch.my); S.cam.x -= w.x; S.cam.y -= w.y; }
+    if (S.cam.mode === 'libre') { const w = scrToWorldD(mx - pinch.mx, my - pinch.my); S.cam.x -= w.x; S.cam.y -= w.y; }
     pinch.mx = mx; pinch.my = my;
     return;
   }
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (Math.abs(dx) + Math.abs(dy) > 6) { drag.moved = true; cv.classList.add('drag'); }
-  if (drag.moved) {
+  if (drag.moved && camCar() && (S.cam.mode === 'seguir' || S.cam.mode === 'sc')) {
+    // v1.55: arrastrar siguiendo a un coche es solo asomarse: al soltar, la vista vuelve sola a él (en pausa se queda donde la dejes)
+    const lx = drag.lx ?? drag.x, ly = drag.ly ?? drag.y, wd = scrToWorldD(e.clientX - lx, e.clientY - ly); drag.lx = e.clientX; drag.ly = e.clientY;
+    S.cam.peek = true; if (S.cam.mode === 'sc') { S.cam.x -= wd.x; S.cam.y -= wd.y; } else if (S.cam.offX !== undefined) { S.cam.offX -= wd.x; S.cam.offY -= wd.y; }
+  } else if (drag.moved) {
     S.cam.mode = 'libre'; updateButtons();
     const wd = scrToWorldD(dx, dy);
     S.cam.x = drag.cx - wd.x; S.cam.y = drag.cy - wd.y;
@@ -11467,6 +11495,7 @@ function ptrEnd(e) {
   if (ptrs.size < 2) pinch = null;
   if (ptrs.size === 0) {
     if (drag && !drag.moved && e.type === 'pointerup') pickCar(p.x, p.y);
+    if (S.cam.peek) S.cam.peek = S.paused ? 'pausa' : false;
     drag = null; cv.classList.remove('drag');
   } else if (ptrs.size === 1) {
     const q = Array.from(ptrs.values())[0];
@@ -14205,7 +14234,9 @@ function resetView() {
   if (S.cam.mode === 'seguir' || S.cam.mode === 'sc' || myCar) follow(S.sel !== null ? S.sel : S.race.order[0].id);
   S.selAuto = !!myCar; S.finSw = {}; S.radioQ = null; S.radioCD = {}; S.rainCall = false;
   renderSide(true); renderHeader(); updateButtons();
-  if (S.settings.autoFull !== false && !S.placeholder && !document.fullscreenElement) enterFocus(); // v1.12: pantalla completa al empezar
+  // v1.12: pantalla completa al empezar. v1.55: el aviso de «arrastra desde arriba para salir» lo pone Chrome cada vez que se pide y no se puede quitar: con la app
+  // instalada ya va a pantalla completa ella sola, así que no se pide; en una pestaña, solo la primera carrera de cada sesión
+  if (S.settings.autoFull !== false && !S.placeholder && !document.fullscreenElement && !APP_INST && !enterFocus.asked) enterFocus();
 }
 // sesión de clasificación en pista
 function startQuali(phase) {
@@ -15537,7 +15568,9 @@ function renderStrat() {
 
 
 // ---------------- Pantalla completa / solo pista ----------------
+const APP_INST = (() => { try { return !!navigator.standalone || (!document.fullscreenElement && ['fullscreen', 'standalone', 'minimal-ui'].some((m) => matchMedia(`(display-mode: ${m})`).matches)); } catch (e) { return false; } })(); // (se mira al cargar: luego «fullscreen» también sale en una pestaña)
 function enterFocus() {
+  enterFocus.asked = true;
   const el = document.documentElement;
   if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {});
   setTimeout(() => { resize(); renderHud.last = null; renderHud(); if (S.cam.mode === 'general') fitCam(true, true); }, 250);
@@ -15644,8 +15677,16 @@ function tyreLaps(r, c) {
   const wpl = stintL > 1.2 && c.wear > 0.05 ? 0.65 * (c.wear / stintL) + 0.35 * est : est;
   return Math.max(0, Math.floor((TYRE_END - c.wear) / wpl + 0.15));
 }
-const myCars = () => { const r = S.race, M = mgrTeam(); return M && r ? r.cars.filter((c) => c.team.id === M).sort((a, b) => ordM(a) - ordM(b)) : []; };
-const ordM = (c) => { const i = DATA.DRIVERS.findIndex((d) => d.id === c.drv.id); return i < 0 ? 999 : i; }; // (v1.53: siempre en el orden que elige el jugador, no por puesto)
+// v1.55: en carrera, arriba el que va por delante (como hasta la 1.53). Si se están peleando, no cambia hasta que lleva un segundo delante: la barra no baila bajo el dedo
+const myCars = () => {
+  const r = S.race, M = mgrTeam(); if (!M || !r) return [];
+  const L = r.cars.filter((c) => c.team.id === M); if (r.quali || S.placeholder || L.length < 2) return L.sort((a, b) => ordM(a) - ordM(b));
+  const ix = (c) => { const i = r.order.indexOf(c); return i < 0 ? 99 : i; }, now = performance.now(), [a, b] = L.sort((x, y) => (x.dnf ? 1 : 0) - (y.dnf ? 1 : 0) || ix(x) - ix(y));
+  const k = a.id + '|' + b.id, o = myCars.st && myCars.st.r === r ? myCars.st : (myCars.st = { r, k, n: k, t: now });
+  if (k === o.k) o.n = k; else if (k !== o.n) { o.n = k; o.t = now; } else if (now - o.t > 1000 || a.dnf || b.dnf || S.paused) o.k = k;
+  return o.k === k ? [a, b] : [b, a];
+};
+const ordM = (c) => { const i = DATA.DRIVERS.findIndex((d) => d.id === c.drv.id); return i < 0 ? 999 : i; }; // (fuera de la carrera, el orden que elige el jugador)
 const canOrder = () => { const r = S.race; return !!(mgrTeam() && r && !S.placeholder && !r.quali && !S.exhibition && r.startT !== null); };
 // aviso para este piloto (daños, paradas a mano, compañero más rápido, undercut): lo más importante, en una línea
 function carTip(r, c) {
@@ -16418,6 +16459,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.55', items: ["🏎️ Volantazos arreglados: en las chicanes rápidas el volante no daba para seguir la trazada, el coche se abría hasta 8 m y volvía de golpe a la salida. Ahora la sigue, y si llega descolocado (tras una pelea o con safety car) espera a que la trazada le venga en vez de salir disparado al otro lado", "🧱 Circuitos entre muros: lo aprendido en la escuela apura menos en carrera cuando hay muro cerca o las gomas van gastadas, los errores son algo menores y un roce suave ya casi nunca deja el coche atascado. En Mónaco, la mitad de abandonos por accidente", "🚩 Bandera roja por barreras: la mitad de probable en circuitos urbanos", "🔧 Un coche que pierde algo de potencia ya no se retira al parar en boxes: sigue como puede", "👥 Barra de pilotos: en carrera, arriba el que va por delante", "⬛ Barra de vueltas en negro. El rojo queda solo para la bandera roja", "🎥 La cámara ya no suelta a tu piloto: el zoom siempre va con él, arrastrar es solo asomarse (al soltar vuelve) y no salta al compañero cuando se adelantan", "📱 Con la app instalada ya no pide la pantalla completa en cada carrera, así que no sale el aviso de Chrome. En una pestaña del navegador, solo la primera vez"] },
   { v: '1.54', items: ["🎨 Logo nuevo: la C es una pista con su piano, y la L va en rojo. Está en el icono de la app, al cargar y en el inicio", "🚧 Límites de pista más justos: solo cuentan si las cuatro ruedas pasan la línea y no ha sido un error que ya le ha costado tiempo (antes bastaba con pisar el piano). Tres avisos y, al cuarto, 5 s. Con dos avisos el piloto deja margen", "🔥 Ritmo «Agresivo»: saca algo más de las gomas y las gasta antes, pero ya no corre más riesgo. Si no llegan a la parada o a la meta, afloja solo y te lo dice por radio, y ya no cuesta una parada de más. Llevarlo puesto toda la carrera costaba unos dos puestos", "🧠 Academia nueva, en Más: ocho decisiones que se entienden (riesgo, batería, lo pegado que sigue a otro, cómo se defiende…) en lugar de las redes neuronales. Entrena a tus dos pilotos en unos minutos, te dice cuántos puestos gana con cada una y puedes moverlas a mano", "🏁 Todos los pilotos deciden mejor: gastan la batería, siguen más de cerca y arriesgan cuando toca. Cada uno conserva sus manías, según sus stats. Los equipos fuertes usan también la orden «Atacar» (tres, cinco u ocho equipos, según la dificultad)", "🏫 Escuela más corta: solo seco y lluvia, que es donde se gana tiempo, y parte de la trazada de manual. Un circuito se aprende en un momento. La prueba final ya no descarta por mala suerte lo que sí funciona", "🏆 En el podio están los personajes de bloques, con sus gorras, sus dorsales y los colores de cada equipo. El ganador levanta la copa de un salto, la deja en el suelo y coge el champán", "🅿️ Los boxes de Sepang, Spa, Imola, Magny-Cours y Corea están en su lado de verdad, y Sepang tiene su tribuna entre las dos rectas", "📊 En Más y en Más ajustes, «Medir»: 40 segundos de carrera para saber cómo va el juego en tu móvil, con un resultado que se puede copiar", "🔧 En el inicio sin temporada empezada, los botones salían en blanco sobre blanco"] },
   { v: '1.53', items: ["🏫 Escuela: ya se puede bajar hasta el final de la pantalla. En el móvil no se llegaba a los botones de entrenar ni a la lista de circuitos", "⏱️ Escuela: la vuelta de manual con la que se compara se mide siempre con el juego de hoy. En circuitos entrenados hace tiempo (como Montreal) lo aprendido salía «peor» sin serlo y no se usaba en carrera", "☁️ Al cargar una partida de otro aparato, lo aprendido en la escuela se junta y queda lo mejor de cada circuito. Y al terminar de entrenar también se sube solo", "🔁 En Pilotos puedes elegir cuál de los dos sale primero: vale para inicio, pilotos y la barra de carrera", "🔴 Luz trasera como en la F1 real: ya no se enciende al frenar. Parpadea cuando un coche se queda sin batería o levanta para recargar, y con lluvia va encendida siempre"] },
   { v: '1.52', items: ["🏟️ Las gradas de los circuitos reales están donde están de verdad, con su forma y su tamaño: el estadio de Hockenheim, la horquilla de Suzuka, las de Portimão, el óvalo de Indianápolis…", "📐 Cada una mira a la pista y se aparta solo lo justo para dejar sitio a las escapatorias", "🏙️ En los urbanos (Mónaco, Bakú, Singapur, Las Vegas, Madrid…) las gradas se montan para la carrera y no salen en los mapas: ahí siguen las que había"] },
