@@ -2062,7 +2062,7 @@ details.of-hero{margin:0 0 6px}.of-fac details.of-hero,.of-sec~details.of-hero{m
 <div id="splash"><svg class="lgo" aria-hidden="true" viewBox="60 60 392 392"><g transform="translate(-4 0) translate(256 256) skewX(-12) translate(-256 -256)"><path d="M392 112H216a96 96 0 0 0-96 96v96a96 96 0 0 0 96 96h176" fill="none" stroke="#ffffff" stroke-width="66" /><path d="M392 112H216a96 96 0 0 0-96 96v96a96 96 0 0 0 96 96h176" fill="none" stroke="#0a0a0d" stroke-width="7" stroke-dasharray="28 22" stroke-dashoffset="-8"/><path d="M392 163H216a45 45 0 0 0-45 45v96a45 45 0 0 0 45 45h176" fill="none" stroke="#ffffff" stroke-width="24"/><path d="M392 163H216a45 45 0 0 0-45 45v96a45 45 0 0 0 45 45h176" fill="none" stroke="#e10f0a" stroke-width="24" stroke-dasharray="25 25"/><path d="M262 194v112h122v-44h-76v-68z" fill="#e10f0a"/></g></svg><b>Carreras<em>Lab</em></b></div><script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},15000)</script>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.55 · FASE 55</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.56 · FASE 56</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -2910,12 +2910,13 @@ function buildKn(T, th, apt) {
 }
 // confianza → agarre y frenada que se atreve a usar (con margen hasta el límite real)
 let KN_GMAX = 0.999;
-const knG = (g, x) => (x > 0 ? Math.max(g, g + (KN_GMAX - g) * 0.85 * x) : g * (1 + 0.05 * x));
-const knB = (b, x) => (x > 0 ? Math.max(b, b + (1 - b) * 0.8 * x) : b * (1 + 0.07 * x));
+// v1.56: el límite real es el de la goma y la pista de ese momento (gm). Antes era siempre el de seco con goma nueva: en mojado, la escuela les hacía contar con un 25 % de agarre que no había
+const knG = (g, x, gm) => (x > 0 ? Math.max(g, g + (KN_GMAX * gm - g) * 0.85 * x) : g * (1 + 0.05 * x));
+const knB = (b, x, gm) => (x > 0 ? Math.max(b, b + (gm - b) * 0.8 * x) : b * (1 + 0.07 * x));
 // v1.40 · velocidad a la que puede ir ahora para llegar bien a todo lo que tiene por delante (la curva más exigente manda).
 // De cerca punto a punto; más lejos, de dos en dos: la curvatura cambia suave y así se ahorra la mitad del cálculo
 function laneCurv(k, d) { return k / Math.max(0.3, 1 - k * d); }
-function lookAhead(T, KN, KK, c, idx, H, frac, w, g, b, gPud, pudId, aeroSeen, vAllow, qLine, inTr, wetK, lap1) {
+function lookAhead(T, KN, KK, c, idx, H, frac, w, g, b, gPud, pudId, aeroSeen, vAllow, qLine, inTr, wetK, lap1, gm) {
   const N = T.N, ds = T.ds, KC = T.kc, PID = T.puddleId, w1 = 1 - w, wT = c.wT, wT1 = 1 - wT, cd = c.d, dLane = c.dLane, dLs = c.dLs;
   // v1.8.1: si está cambiando de línea (volviendo a la trazada, abriéndose…), frena para la más cerrada de las dos:
   // antes calculaba la velocidad para la línea que llevaba, la cambiaba a mitad de curva y se iba largo y fuera sin motivo
@@ -2952,8 +2953,8 @@ function lookAhead(T, KN, KK, c, idx, H, frac, w, g, b, gPud, pudId, aeroSeen, v
         if (lap1) { xg += x1; xb += x1; } // primera vuelta
         if (cold) xg += cold; // apretar algo con las gomas frías para calentarlas
       }
-      if (xg) gq = knG(g, xg);
-      if (xb) bq = knB(b, xb);
+      if (xg) gq = knG(g, xg, gm);
+      if (xb) bq = knB(b, xb, gm);
       if (!qLine && sC[q]) gq *= 1 - 0.025 * sC[q]; // cuidar las gomas en esta curva
     }
     if (pudId >= 0 && PID[q] === pudId) gq = gPud;
@@ -3357,7 +3358,7 @@ class Race {
       const w0 = this.wx.wet;
       for (const c of this.cars) { c.tyre = w0 > 0.25 ? (w0 > WET_W ? 'W' : 'I') : 'S'; c.plan = null; }
     } else if (!this.o.flying) for (const c of this.cars) this.planStrategy(c);
-    else for (const c of this.cars) if (!COMPOUNDS[c.tyre].dry && this.wx.wet > 0) c.tyre = this.wx.wet > WET_W ? 'W' : 'I'; // v1.24: vuelta lanzada con mucha agua: de lluvia
+    else for (const c of this.cars) if (this.o.autoTyre ? this.wx.wet > 0.25 : !COMPOUNDS[c.tyre].dry && this.wx.wet > 0) c.tyre = this.wx.wet > WET_W ? 'W' : 'I'; // v1.24: vuelta lanzada con mucha agua: de lluvia
     for (const c of this.cars) { if (COMPOUNDS[c.tyre].dry) c.usedDry.add(c.tyre); c.stintLog.push(c.tyre); }
     this.order = this.cars.slice().sort((a, b) => a.gridPos - b.gridPos);
     // v1.32: vuelta de formación: en fila, despacio, calentando gomas, y cada uno vuelve a su hueco de la parrilla
@@ -3424,7 +3425,7 @@ class Race {
 
   // ---------------- clima ----------------
   setupWeather() {
-    const r = makeRng((this.o.seed ^ 0x9e3779b9) >>> 0);
+    const r = makeRng(((this.o.wxSeed ?? this.o.seed) ^ 0x9e3779b9) >>> 0);
     if (this.o.weather === 'real') { const rw = realWeather(this.T, this.o.seed); this.o.weather = rw.mode; if (this.o.temp === undefined) this.o.temp = rw.temp; }
     const mode = this.o.weather;
     const exp = this.o.laps * 48;
@@ -4677,7 +4678,7 @@ class Race {
         }
         if (c.pudThru) {
           const pd = T.puddles[c.pudThru.id], gr0 = tyreGrip(cpd, wetC, c.wear);
-          if (gr0 > 0) gPud = g * (1 - c.pudThru.a * (1 - tyreGrip(cpd, this.wetAt(pd.i, pd.d), c.wear) / gr0));
+          if (gr0 > 0) gPud = g * (1 - c.pudThru.a * (1 - Math.min(tyreGrip(cpd, this.wetAt(pd.i, pd.d), c.wear), gr0) / gr0));
           pudA = pd;
         }
       }
@@ -5294,7 +5295,8 @@ class Race {
       const tK = c.tT < 0.7 ? 1 - 0.06 * (0.7 - c.tT) / 0.7 : c.tT > 1.15 ? 1 - 0.05 * Math.min(1, (c.tT - 1.15) / 0.3) : 1;
       // gasolina: el coche sale pesado y se va aligerando (el peso se nota en la aceleración y un poco en curva)
       const fuel = this.quali || this.o.flying ? 0 : clamp(1 - c.sTot / (this.o.laps * L), 0, 1);
-      const tg = tyreGrip(cpd, wetC, c.wear) * tK * (1 - 0.02 * fuel) * (1 - 0.04 * c.flat); // v1.26: el plano quita más agarre
+      // v1.56: un charco nunca agarra más que el resto de la pista (con la de lluvia sí lo hacía: medía la curva con el agarre del charco y al salir de él patinaba)
+      const tg = (wetC > 0 && !cpd.dry ? Math.min(tyreGrip(cpd, wetC, c.wear), tyreGrip(cpd, wet, c.wear)) : tyreGrip(cpd, wetC, c.wear)) * tK * (1 - 0.02 * fuel) * (1 - 0.04 * c.flat); // v1.26: el plano quita más agarre
       const gd = (1 - 0.14 * c.dmg.fw - 0.15 * c.dmg.su) * (c.punct ? 0.7 : 1);
       const gripK = tg * gd * (c.paceK && c.paceK.real ? c.paceK.real : 1); // (v1.54: apretar saca algo más de la goma de verdad, a cambio de gastarla)
       const approachPit = !!(c.pitPlan && !c.pit && sR > -330 && sR < PIT.entry);
@@ -5465,7 +5467,7 @@ class Race {
       const gPud = this.puddleCheck(T, N, ds, hw, rng, started, wet, c, p, idx, cpd, wetC, w, g, v); const pudA = this._r0;
       const inTr = !!KN && (c.side.length > 0 || (c.ahead && c.ahead.gap < 18) || (c.behind && c.behind.gap < 8)); // v1.19: con tráfico, su cautela aprendida
       // (v1.40: el bucle va en su propia función: «step» es tan grande que el motor de JavaScript no la optimiza, y esto es lo que más pesa)
-      vAllow = lookAhead(T, KN, KK, c, idx, H, frac, w, g, b, gPud, pudA ? pudA.id : -1, aeroSeen, vAllow, qLine, inTr, wetC > 0.15, inTr && c.lapsDone === 0 && this.startT !== null);
+      vAllow = lookAhead(T, KN, KK, c, idx, H, frac, w, g, b, gPud, pudA ? pudA.id : -1, aeroSeen, vAllow, qLine, inTr, wetC > 0.15, inTr && c.lapsDone === 0 && this.startT !== null, Math.min(1, gripK));
       // v1.46: si entra en la curva separado de la trazada (ha desistido, ha esquivado a alguien…), para volver a ella tiene que girar más que los
       // demás: levanta un poco. Antes entraba a la velocidad de la trazada, resbalaba y acababa fuera de la pista
       if (w > 0.5 && !c.pit && started) { const q = (idx + 3) % N, dv = Math.abs(c.d - KD[q]); if (dv > 1.6 && Math.abs(KK[q]) > 1 / 380 && vAllow < 1.12 * T.vRL[q]) vAllow *= 1 - Math.min(0.15, 0.021 * (dv - 1.6)); }
@@ -5782,10 +5784,11 @@ class Race {
           this.ev({ type: 'escapatoria', car: c.id });
         }
         if ((c.duel && c.duel.wide) || (c.mode === 'attack' && c.attWide)) c.wideOffT = t; // se ha salido a propósito para adelantar
+        if (this.quali && c.qState === 'fly' && !c.avoid && off > P.carWid / 2) c.qBad = true; // v1.56: como en carrera, se anula con las cuatro ruedas fuera (antes bastaba con pisar el piano)
         if (c.off <= 0.6 && !c.rejoin) {
           c.offs++;
           this.ev({ type: 'fuera', car: c.id, gravel, lock: !!(c.mistake && c.mistake.lock) });
-          if (this.quali) { if (c.qState === 'fly' && !c.avoid) c.qBad = true; }
+          if (this.quali) { /* se mira abajo */ }
           else if (c.squeezedBy && t - c.squeezedBy.t < 4) {
             // le han echado: no es culpa suya; los comisarios miran al otro
             const sq = c.squeezedBy, b = cars[sq.id];
@@ -5944,11 +5947,11 @@ class Race {
   checkQualiDone() { if (this.quali && this.cars.every((x) => x.qDone || x.dnf)) this.phase = 'done'; }
   // parrilla según la clasificación (sin tiempo: al final)
   qualiGrid() {
-    return this.cars.slice().sort((a, b) => (isFinite(a.best) ? a.best : 1e9 + a.id) - (isFinite(b.best) ? b.best : 1e9 + b.id)).map((c) => ({ idx: c.id, time: isFinite(c.best) ? c.best : null }));
+    return this.cars.slice().sort((a, b) => (isFinite(a.best) ? a.best : 1e9 + qTie(this, a)) - (isFinite(b.best) ? b.best : 1e9 + qTie(this, b))).map((c) => ({ idx: c.id, time: isFinite(c.best) ? c.best : null }));
   }
   updateOrder() {
     if (this.quali) {
-      const ord = this.cars.slice().sort((a, b) => (isFinite(a.best) ? a.best : 1e9 + a.id) - (isFinite(b.best) ? b.best : 1e9 + b.id));
+      const ord = this.cars.slice().sort((a, b) => (isFinite(a.best) ? a.best : 1e9 + qTie(this, a)) - (isFinite(b.best) ? b.best : 1e9 + qTie(this, b)));
       ord.forEach((c, i) => (c.pos = i + 1));
       this.order = ord;
       return;
@@ -6073,15 +6076,16 @@ function pitBoxes(T, n) {
   return out;
 }
 
+const qTie = (r, c) => makeRng(((r.o.seed || 0) * 131 + c.id * 7919) >>> 0)(); // v1.56: los que no marcan tiempo, sorteados
 // Clasificación: una vuelta lanzada en solitario por piloto
 function qualify(T, entries, seed, opts) {
   opts = opts || {};
   const out = entries.map((en, i) => {
-    const r = new Race(T, [en], { laps: 1, seed: (seed * 31 + i * 977) >>> 0, flying: true, weather: opts.weather || 'seco', temp: opts.temp, startTyre: opts.tyre || 'S', equalCars: !!opts.equalCars, setups: opts.setups ? [opts.setups[i]] : null, kn: opts.kn || null });
-    if (opts.wet !== undefined) r.wx.wet = opts.wet;
+    const r = new Race(T, [en], { laps: 1, seed: (seed * 31 + i * 977) >>> 0, wxSeed: opts.wxSeed ?? seed, autoTyre: !opts.tyre, flying: true, weather: opts.weather || 'seco', /* v1.56: la misma lluvia para todos (antes a cada uno le tocaba la suya) */ temp: opts.temp, startTyre: opts.tyre || 'S', equalCars: !!opts.equalCars, setups: opts.setups ? [opts.setups[i]] : null, kn: opts.kn || null });
+    if (opts.wet !== undefined) { r.wx.wet = opts.wet; if (!opts.tyre && opts.wet > 0.25) r.cars[0].tyre = opts.wet > WET_W ? 'W' : 'I'; }
     let guard = 0;
     while (!r.cars[0].finished && guard++ < 60 * 200) r.step(P.dt);
-    return { idx: i, time: r.cars[0].lapTimes[0] || 999 };
+    return { idx: i, time: r.cars[0].lapTimes[0] || 999 + r.rng() }; // (v1.56: sin tiempo, al azar entre ellos; antes por orden de lista, y los de tu equipo iban siempre al final)
   });
   return out.sort((a, b) => a.time - b.time);
 }
@@ -14256,7 +14260,7 @@ function startQuali(phase) {
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   S.wxNow = raceWx(S.seed);
   schoolPause('clasificación');
-  S.race = new SIM.Race(S.T, ents, { kn: knFor(ents, S.trackId, S.T, true), quali: S.settings.qMode === 'ver2' ? 2 : 1, seed: S.seed + (S.qf ? S.qf.phase : 0), grid: order, weather: S.wxNow.weather, temp: S.wxNow.temp, wear: WEARMUL[S.settings.wear] || 1, equalCars: equalNow(null), setups: setupsFor(ents, S.T, S.trackId, S.settings.laps) });
+  S.race = new SIM.Race(S.T, ents, { kn: knFor(ents, S.trackId, S.T, true), quali: S.settings.qMode === 'ver2' ? 2 : 1, seed: S.seed + (S.qf ? S.qf.phase : 0), grid: order, wxSeed: S.seed, weather: S.wxNow.weather, temp: S.wxNow.temp, wear: WEARMUL[S.settings.wear] || 1, equalCars: equalNow(null), setups: setupsFor(ents, S.T, S.trackId, S.settings.laps) });
   resetView();
   flash((S.qf ? 'Q' + S.qf.phase : 'CLASIFICACIÓN') + (qSprint() ? ' SPRINT' : ''), 1500);
 }
@@ -14276,7 +14280,7 @@ function qfSimRounds(from, pool, off) {
   const Q = S.qf, sz = qfSizes(S.entries.length);
   for (let p = from; p <= 3; p++) {
     const ents = pool.map((i) => S.entries[i]);
-    const q = SIM.qualify(S.T, ents, (S.seed + p * 7) >>> 0, { kn: knFor(ents, S.trackId, S.T, true), weather: S.wxNow ? S.wxNow.weather : 'seco', temp: S.wxNow ? S.wxNow.temp : undefined, equalCars: equalNow(null), setups: setupsFor(ents, S.T, S.trackId, S.settings.laps) });
+    const q = SIM.qualify(S.T, ents, (S.seed + p * 7) >>> 0, { wxSeed: S.seed, kn: knFor(ents, S.trackId, S.T, true), weather: S.wxNow ? S.wxNow.weather : 'seco', temp: S.wxNow ? S.wxNow.temp : undefined, equalCars: equalNow(null), setups: setupsFor(ents, S.T, S.trackId, S.settings.laps) });
     // la pista va mejorando de una ronda a otra (más o menos según el fin de semana; a veces el viento o el calor la empeoran)
     const er = SIM.makeRng((S.seed + 991 * p) >>> 0), evo = p === 1 ? 0 : (Q.evo = Q.evo || {})[p] ?? (Q.evo[p] = (Q.evo[p - 1] || 0) + (er() < 0.18 ? 0.05 + 0.25 * er() : -(0.06 + 0.3 * er())));
     Q.res[p] = q.map((x) => ({ idx: pool[x.idx], time: x.time < 900 ? x.time + (off || 0) + evo : null }));
@@ -14300,7 +14304,7 @@ function showQualiFinal(grid, go) {
   const pe = grid[0] && S.entries[grid[0].idx], last = grid.length;
   modal(`<div class="pw-top"><h1>Parrilla</h1><span class="rs-trk">${esc(trkShort(S.T.name))}</span></div>
     <div class="pw-body"><div class="rs-hero qh"><div class="ph-bg"></div>${pe ? `<img class="qh-car" src="${carImg(pe.team, pe.driver.num)}" alt="">` : ''}<div class="rs-w">${tagH(pole ? `Pole${qSprint() ? ' del sprint' : ''}, ${fmtLap(pole).replace('.', ',')}` : 'Sale primero')}<h2>${pe ? esc(pe.driver.name) : ''}</h2><div class="rs-sub">${pe ? esc(pe.team.name) : ''}</div></div></div>
-    <div class="rs-sec"><div class="lrs">${grid.map((x, i) => { const en = S.entries[x.idx], o = outIn(x.idx); return listRow({ pos: i + 1, col: en.team.color, name: esc(en.driver.name), me: M && en.team.id === M, dim: false, sub: o ? 'Cayó en la ' + o : 'Q3', val: x.time ? (i && pole ? '+' + (x.time - pole).toFixed(3).replace('.', ',') : fmtLap(x.time).replace('.', ',')) : 'Sin tiempo' }); }).join('')}</div>${startTyreHTML(grid)}</div></div>
+    <div class="rs-sec"><div class="lrs">${grid.map((x, i) => { const en = S.entries[x.idx], o = outIn(x.idx); return listRow({ pos: i + 1, col: en.team.color, name: esc(en.driver.name), me: M && en.team.id === M, dim: false, sub: o ? 'Cayó en la ' + o : 'Q3', val: x.time ? (i && pole && !o && x.time >= pole ? '+' + (x.time - pole).toFixed(3).replace('.', ',') : fmtLap(x.time).replace('.', ',')) : 'Sin tiempo' }); }).join('')}</div>${startTyreHTML(grid)}</div></div>
     <div class="pw-bottom"><button class="pw-go" id="qGo">Empezar la carrera${icon('sig')}</button><div class="pw-nav"><button id="qAgain"><span>↻</span>Repetir la clasificación</button></div></div>`);
   $('#mbox').classList.add('pw-screen');
   $('#qAgain').onclick = () => { closeModal(); S.qf = null; simQualiAll(); };
@@ -14365,7 +14369,7 @@ function showQualiF1(r) {
     $('#qfSim').onclick = () => {
       // v1.15: las rondas simuladas se corrigen para casar con la que se ha corrido en pista (antes salían más lentas)
       const ents = Q.pool.map((i) => S.entries[i]);
-      const m = SIM.qualify(S.T, ents, (S.seed + ph * 7) >>> 0, { kn: knFor(ents, S.trackId, S.T, true), weather: S.wxNow ? S.wxNow.weather : 'seco', temp: S.wxNow ? S.wxNow.temp : undefined, equalCars: equalNow(null), setups: setupsFor(ents, S.T, S.trackId, S.settings.laps) });
+      const m = SIM.qualify(S.T, ents, (S.seed + ph * 7) >>> 0, { wxSeed: S.seed, kn: knFor(ents, S.trackId, S.T, true), weather: S.wxNow ? S.wxNow.weather : 'seco', temp: S.wxNow ? S.wxNow.temp : undefined, equalCars: equalNow(null), setups: setupsFor(ents, S.T, S.trackId, S.settings.laps) });
       const med = (a) => { a = a.filter((t) => t && t < 900).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
       const a = med(rows.map((x) => x.time)), b = med(m.map((x) => x.time)), off = a && b ? a - b : 0;
       qfSimRounds(ph + 1, pass.map((x) => x.idx), off);
@@ -14466,7 +14470,7 @@ function startRace(ex, pre) {
     grid = Array.from({ length: n }, (_, i) => i);
     for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [grid[i], grid[j]] = [grid[j], grid[i]]; }
   } else {
-    S.quali = SIM.qualify(S.T, S.entries, S.seed, { kn: knFor(S.entries, S.trackId, S.T, true), weather: useWx ? wxR.weather : 'seco', temp: useWx ? wxR.temp : undefined, tyre: useWx && wxR.weather === 'lluvia' ? 'I' : 'S', equalCars: equalNow(ex), setups: ex ? null : setupsFor(S.entries, S.T, S.trackId, S.settings.laps) });
+    S.quali = SIM.qualify(S.T, S.entries, S.seed, { kn: knFor(S.entries, S.trackId, S.T, true), weather: useWx ? wxR.weather : 'seco', temp: useWx ? wxR.temp : undefined, equalCars: equalNow(ex), setups: ex ? null : setupsFor(S.entries, S.T, S.trackId, S.settings.laps) });
     grid = S.quali.map((x) => x.idx);
     if (S.settings.grid === 'rev') grid.reverse();
   }
@@ -16459,6 +16463,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.56', items: ["🌧️ Lluvia con lo aprendido en la escuela: los pilotos contaban con el agarre de la pista seca y se salían una y otra vez. Ahora el tope es el agarre que hay de verdad. En Spielberg, de 51 sanciones por límites de pista por carrera a ninguna", "🛞 Lo mismo con las gomas gastadas: lo aprendido ya no les hace pasarse cuando la goma no da más", "⏱️ Clasificación simulada con lluvia: salían con blandos de seco y casi nadie marcaba tiempo. Ahora llevan intermedios o lluvia, y a todos les cae la misma agua en las tres rondas. En la parrilla, los que caen en Q1 y Q2 salen con su tiempo", "📏 En clasificación, la vuelta se anula solo con las cuatro ruedas fuera, como en carrera", "🎲 Si alguien se queda sin tiempo, su puesto se sortea con los demás que tampoco lo tienen. Antes iban por orden de lista y tus pilotos salían siempre los últimos", "💧 Un charco ya nunca agarra más que el resto de la pista (con la goma de lluvia pasaba, y patinaban al salir de él)"] },
   { v: '1.55', items: ["🏎️ Volantazos arreglados: en las chicanes rápidas el volante no daba para seguir la trazada, el coche se abría hasta 8 m y volvía de golpe a la salida. Ahora la sigue, y si llega descolocado (tras una pelea o con safety car) espera a que la trazada le venga en vez de salir disparado al otro lado", "🧱 Circuitos entre muros: lo aprendido en la escuela apura menos en carrera cuando hay muro cerca o las gomas van gastadas, los errores son algo menores y un roce suave ya casi nunca deja el coche atascado. En Mónaco, la mitad de abandonos por accidente", "🚩 Bandera roja por barreras: la mitad de probable en circuitos urbanos", "🔧 Un coche que pierde algo de potencia ya no se retira al parar en boxes: sigue como puede", "👥 Barra de pilotos: en carrera, arriba el que va por delante", "⬛ Barra de vueltas en negro. El rojo queda solo para la bandera roja", "🎥 La cámara ya no suelta a tu piloto: el zoom siempre va con él, arrastrar es solo asomarse (al soltar vuelve) y no salta al compañero cuando se adelantan", "📱 Con la app instalada ya no pide la pantalla completa en cada carrera, así que no sale el aviso de Chrome. En una pestaña del navegador, solo la primera vez"] },
   { v: '1.54', items: ["🎨 Logo nuevo: la C es una pista con su piano, y la L va en rojo. Está en el icono de la app, al cargar y en el inicio", "🚧 Límites de pista más justos: solo cuentan si las cuatro ruedas pasan la línea y no ha sido un error que ya le ha costado tiempo (antes bastaba con pisar el piano). Tres avisos y, al cuarto, 5 s. Con dos avisos el piloto deja margen", "🔥 Ritmo «Agresivo»: saca algo más de las gomas y las gasta antes, pero ya no corre más riesgo. Si no llegan a la parada o a la meta, afloja solo y te lo dice por radio, y ya no cuesta una parada de más. Llevarlo puesto toda la carrera costaba unos dos puestos", "🧠 Academia nueva, en Más: ocho decisiones que se entienden (riesgo, batería, lo pegado que sigue a otro, cómo se defiende…) en lugar de las redes neuronales. Entrena a tus dos pilotos en unos minutos, te dice cuántos puestos gana con cada una y puedes moverlas a mano", "🏁 Todos los pilotos deciden mejor: gastan la batería, siguen más de cerca y arriesgan cuando toca. Cada uno conserva sus manías, según sus stats. Los equipos fuertes usan también la orden «Atacar» (tres, cinco u ocho equipos, según la dificultad)", "🏫 Escuela más corta: solo seco y lluvia, que es donde se gana tiempo, y parte de la trazada de manual. Un circuito se aprende en un momento. La prueba final ya no descarta por mala suerte lo que sí funciona", "🏆 En el podio están los personajes de bloques, con sus gorras, sus dorsales y los colores de cada equipo. El ganador levanta la copa de un salto, la deja en el suelo y coge el champán", "🅿️ Los boxes de Sepang, Spa, Imola, Magny-Cours y Corea están en su lado de verdad, y Sepang tiene su tribuna entre las dos rectas", "📊 En Más y en Más ajustes, «Medir»: 40 segundos de carrera para saber cómo va el juego en tu móvil, con un resultado que se puede copiar", "🔧 En el inicio sin temporada empezada, los botones salían en blanco sobre blanco"] },
   { v: '1.53', items: ["🏫 Escuela: ya se puede bajar hasta el final de la pantalla. En el móvil no se llegaba a los botones de entrenar ni a la lista de circuitos", "⏱️ Escuela: la vuelta de manual con la que se compara se mide siempre con el juego de hoy. En circuitos entrenados hace tiempo (como Montreal) lo aprendido salía «peor» sin serlo y no se usaba en carrera", "☁️ Al cargar una partida de otro aparato, lo aprendido en la escuela se junta y queda lo mejor de cada circuito. Y al terminar de entrenar también se sube solo", "🔁 En Pilotos puedes elegir cuál de los dos sale primero: vale para inicio, pilotos y la barra de carrera", "🔴 Luz trasera como en la F1 real: ya no se enciende al frenar. Parpadea cuando un coche se queda sin batería o levanta para recargar, y con lluvia va encendida siempre"] },
