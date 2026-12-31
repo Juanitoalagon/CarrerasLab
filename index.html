@@ -2062,7 +2062,7 @@ details.of-hero{margin:0 0 6px}.of-fac details.of-hero,.of-sec~details.of-hero{m
 <div id="splash"><svg class="lgo" aria-hidden="true" viewBox="60 60 392 392"><g transform="translate(-4 0) translate(256 256) skewX(-12) translate(-256 -256)"><path d="M392 112H216a96 96 0 0 0-96 96v96a96 96 0 0 0 96 96h176" fill="none" stroke="#ffffff" stroke-width="66" /><path d="M392 112H216a96 96 0 0 0-96 96v96a96 96 0 0 0 96 96h176" fill="none" stroke="#0a0a0d" stroke-width="7" stroke-dasharray="28 22" stroke-dashoffset="-8"/><path d="M392 163H216a45 45 0 0 0-45 45v96a45 45 0 0 0 45 45h176" fill="none" stroke="#ffffff" stroke-width="24"/><path d="M392 163H216a45 45 0 0 0-45 45v96a45 45 0 0 0 45 45h176" fill="none" stroke="#e10f0a" stroke-width="24" stroke-dasharray="25 25"/><path d="M262 194v112h122v-44h-76v-68z" fill="#e10f0a"/></g></svg><b>Carreras<em>Lab</em></b></div><script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},15000)</script>
 <div id="app">
   <header>
-    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.56 · FASE 56</small></div>
+    <div class="brand" id="brand" title="Novedades">CARRERAS<b>LAB</b><small>v1.57 · FASE 57</small></div>
     <button class="btn" id="btnMenu" title="Menú: todas las opciones">☰<span class="long"> Menú</span></button>
     <div id="raceinfo">
       <div class="lap"><span id="lapLbl">VUELTA</span> <b id="lapNow">–</b><span>/<b id="lapTot">–</b></span></div>
@@ -3035,6 +3035,7 @@ const WET_W = 0.7; // v1.24: desde aquí, gomas de lluvia extrema (por debajo, i
 // verdad hace pasar es salir de la curva anterior con toda la potencia eléctrica en la mejor recta, seguirle de cerca en las curvas y rematar para
 // que no se la devuelva. A cambio, la batería se vacía el doble de rápido, se gasta algo más de goma y hay algún error más
 const PACE_EASE = { grip: 1, real: 1.001, wear: 1.02, risk: 0, mist: 1, ease: true, name: 'Agresivo' };
+const TURNO = 2; // v1.57: s que dura el turno tras la pelea
 const ATK = { near: 1.25, far: 1.6, zone: 60, boost: 3, drain: 1, grip: 1.008, dirty: 0.5, wear: 1.03, mist: 1.15, z: 0.3, hold: 14 };
 const BAT = { boost: 0.11, ovt: 0.09, drain: 1 / 11, regen: 0.034, trickle: 0.002, start: 0.7 };
 // cuándo «pide el cuerpo» gastar batería (lo usan las reglas y es el punto de partida de la red)
@@ -3203,7 +3204,7 @@ class Car {
     this.attackWins = undefined; this.blue = undefined; this.blueT = undefined; this.blueTold = undefined; this.boxCall = undefined;
     this.boxCalls = undefined; this.boxOK = undefined; this.brakeK = undefined; this.chaserPitted = undefined; this.closeEMA = undefined;
     this.crosses = undefined; this.dLs = undefined; this.dbDodge = undefined; this.dbSeen = undefined; this.deadT = undefined; this.decN = undefined;
-    this.defCountKey = undefined; this.defLate = undefined; this.defLateN = undefined; this.delays = undefined; this.dmgChecked = undefined;
+    this.defCountKey = undefined; this.defLate = undefined; this.defLateN = undefined; this.defBack = undefined; this.delays = undefined; this.dmgChecked = undefined;
     this.drsOn = undefined; this.drsUses = undefined; this.drsZ = undefined; this.dtCount = undefined; this.dtPending = undefined;
     this.duel = undefined; this.duels = undefined; this.emptyFightT = undefined; this.escape = undefined; this.fasterThanMate = undefined;
     this.fightT = undefined; this.flyBehind = undefined; this.followSoft = undefined; this.forcedOffs = undefined; this.forcedPlan = undefined;
@@ -4358,7 +4359,7 @@ class Race {
     for (let i = 0; i < n; i++) ix[i] = this.idxOf(cars[i]);
     for (let i = 0; i < n; i++) {
       const c = cars[i], KDc = c.kn ? (ql ? c.kn.d : c.kn.dR) : T.dRL, dC = KDc[ix[i]], wC = c.inLane || c.pit ? 0 : c.w || 0;
-      c.ahead = null; c.behind = null; c.aheadSame = null; c.side = []; c.nearL = []; c.foreL = []; c.obst = null; c.flyBehind = null;
+      c.ahead = null; c.behind = null; c.aheadSame = null; c.side = []; c.nearL = []; c.foreL = []; c.obst = null; c.flyBehind = null; c.turno = null;
       if (c.ghost) continue;
       let ba = 1e9, bb = 1e9, bs = 1e9, bo = 1e9;
       for (let j = 0; j < n; j++) {
@@ -4382,6 +4383,10 @@ class Race {
           // «mismo carril»: el de delante en su línea… o uno que va algo desplazado (defendiendo, volviendo de un ataque):
           // sin atacar no se le pasa por el lado como si no estuviera; para adelantar hay que tirarse
           const near = Math.abs(dp) < P.carWid + 0.6 || (follow && c.mode !== 'attack' && c.mode !== 'start' && !o.lame && !o.yieldMate && !o.yieldLap && !o.pitPlan && !o.pit && Math.abs(dp) < P.carWid + 2.4 && o.v > 0.7 * T.vRL[this.idxOf(o)]);
+          // v1.57: «guardar turno»: el de delante va rueda con rueda con OTRO coche (o acaba de perder el sitio y vuelve a la trazada). Con dos en paralelo
+          // no hay sitio para un tercero: espera detrás. Antes, sin atacar siquiera, todo el tren se colaba por la trazada limpia mientras el primero peleaba
+          if (follow && !near && dsw > P.carLen * 0.9 && dsw < 45 && c.mode !== 'start' && !o.lame && !o.yieldMate && !o.yieldLap && !o.blue && !o.pitPlan && !o.pit && !o.spin && !o.recover && !o.mistake && !o.finished && Math.abs(o.d) < T.hw + 0.8 && c.lapsDone - o.lapsDone < 1 && o.v > 0.45 * T.vRL[ix[j]] && (!c.turno || dsw < c.turno.dsw)
+            && ((TURNO && c.mode !== 'attack' && o.pelT !== undefined && t - o.pelT < TURNO && o.pelId !== c.id) || (c.mode === 'defend' && !c.defLate))) c.turno = { car: o, dsw }; // (y el que está tapando el interior no adelanta de rebote por ahí)
           if (near && dsw < bs) {
             bs = dsw; let g = dsw;
             // v1.55: con safety car, en fila y despacio: por dentro de una horquilla los metros se encogen y el de detrás se lo encontraba encima (roces al salir de boxes en Mónaco)
@@ -4395,6 +4400,8 @@ class Race {
         }
         if (this.quali && dsw < 0 && dsw > -180 && o.qState === 'fly') c.flyBehind = o;
       }
+      // ¿va peleando rueda con rueda en la pista?
+      if (follow && !c.pit) for (const s of c.side) { const o = s.car; if (!o.pit && !o.dnf && !o.lame && !o.spin && !o.finished && o.lapsDone - c.lapsDone < 1 && Math.abs(s.dl) < 10 && Math.abs(s.dsw) < P.carLen) { c.pelT = t; c.pelId = o.id; break; } }
     }
   }
   // v1.40 (parte de «step»): choques y toques entre coches
@@ -4693,13 +4700,13 @@ class Race {
     const tb = toB > toA ? 0 : (toB * T.ds) / Math.max(25, c.v), out = side !== cr.side ? 1 : 0, cov = Math.abs(o.d - cr.side * (T.hw - 1.8)) < 3 ? 1 : 0;
     const dry = COMPOUNDS[c.tyre].dry === COMPOUNDS[o.tyre].dry ? 0 : (COMPOUNDS[o.tyre].dry ? 1 : -1) * (this.wx.wet - 0.2) * 3;
     const z = -3 - 0.135 * (dsw - P.carLen) + 0.14 * (c.v - o.v) + 0.22 * Math.min(4, tb) + 0.58 * c.slip + 0.42 * (c.drsOn ? 1 : 0) + 1.47 * c.p.atk + 0.51 * c.p.aggr - 1.92 * o.p.dfn
-      + 0.81 * out - 0.74 * cov - 0.76 * (o.mode === 'defend' ? 1 : 0) + 0.0415 * cr.drop + 1.64 * clamp(o.wear - c.wear, -0.5, 0.6) - 0.0125 * mod(cr.apex - cr.brake, N) * T.ds + 0.44 * c.bat - 0.63 * o.bat
+      + 0.81 * out - 0.74 * cov - 0.76 * (o.mode === 'defend' || o.tactic === 'defender' ? 1 : 0) + 0.0415 * cr.drop + 1.64 * clamp(o.wear - c.wear, -0.5, 0.6) - 0.0125 * mod(cr.apex - cr.brake, N) * T.ds + 0.44 * c.bat - 0.63 * o.bat
       + (c.atkGo && this.wx.wet < 0.2 ? ATK.z : 0) + (cr.opp ? 0.91 * out - 0.39 : 0) - 0.59 * out * cov + 0.158 * Math.min(8, Math.abs(o.d - c.d)) + dry;
     return 1 / (1 + Math.exp(-z));
   }
   // a partir de qué probabilidad se tira: los agresivos arriesgan más; al final de la carrera, todos; con el compañero o en mojado, menos
   passNeed(c, o) {
-    const left = this.o.laps - c.lapsDone; let q = 0.34 - 0.16 * c.p.aggr;
+    const left = this.o.laps - c.lapsDone; let q = (0.34 - 0.16 * c.p.aggr) * 0.72; /* v1.57: los que defienden ya no regalan el sitio: se intenta algo más */
     if (left <= 2) q *= 0.65;  if (o.team.id === c.team.id) q *= 1.3 + c.p.tw; if (this.wx.wet > 0.2) q *= 1.25;
     if (c.p.tr.has('kamikaze') || c.p.tr.has('remontador')) q *= 0.7; if (this.o.riv && this.o.riv[c.id]) q *= 1 - 0.25 * (this.o.riv[c.id][o.id] || 0);
     if (o.wear - c.wear > 0.25 && left > 2) q *= 1.25; // con gomas mucho mejores ya le llegará una ocasión más clara
@@ -4751,7 +4758,7 @@ class Race {
         // batería: lo que decide el piloto (o la orden del muro: gastar / guardar)
         c.boostWant = this.quali ? (c.qState === 'fly' ? 1 : 0) : this.o.flying ? 1 : c.batOrder === 'gasta' ? 1 : c.batOrder === 'guarda' ? 0
           : c.atkX ? (c.bat > 0.03 ? 1 : 0) : atkNear ? (c.bat > 0.8 ? 1 : 0) : // v1.48: atacando, la batería entera en la mejor recta; en el resto, carga
-           c.tactic === 'defender' && c.behind && c.behind.gap < 22 ? (c.bat > 0.3 || c.behind.car.mode === 'attack' || c.behind.car.v > c.v + 1 ? 1 : 0) // v1.45: con el otro cerca y sin quedarse a cero para cuando se lance
+           c.tactic === 'defender' && c.behind && c.behind.gap < 22 ? ((c.behind.car.mode === 'attack' && c.behind.car.target === c.id) || (c.behind.gap < 14 && c.behind.car.v > c.v + 1) ? 1 : dec ? (dec.boost ?? 0) : 0) // v1.45: con el otro cerca y sin quedarse a cero para cuando se lance
          
           : c.tactic === 'nopelea' ? 0
           : dec ? (dec.boost ?? 0) : 0;
@@ -4820,7 +4827,11 @@ class Race {
             const dk = ob.corner.idx + 100 * c.lapsDone;
             if (c.defCountKey !== dk) { c.defCountKey = dk; c.defends++; c.defChk = { t, lost: c.lostPlaces, ct: c.contacts }; }
             c.defLate = this.rng() > (dec.defLine ?? 1); // no tapa: se queda en la trazada y frena más tarde
-            c.mode = 'defend'; c.wT = c.defLate ? 1 : 0; c.dLane = ob.corner.side * (hw - 3.6);
+            // v1.57: medido con 10.000 amenazas: tapar el interior del todo hacía perder el sitio el 38 % de las veces, y seguir por la trazada, el 14 %. Si el otro ya
+            // se ha abierto, taparse es quedarse en tierra de nadie: aguanta por la trazada y apura la frenada. Tapar es para avisar antes: medio carril, y volver antes de girar
+            if (c.behind) { const bC = c.behind.car; if ((bC.mode === 'attack' && bC.pulled) || c.behind.gap < 2 || c.side.length || c.tactic === 'defender') c.defLate = true; } // (con la orden de defender, siempre por la trazada: es lo que menos cuesta)
+            c.defBack = false;
+            c.mode = 'defend'; c.wT = c.defLate ? 1 : 0.4; c.dLane = ob.corner.side * (hw - 3.6);
             if (c.defLate) c.defLateN = (c.defLateN || 0) + 1;
             c.modeCorner = ob.corner.idx; c.defended = ob.corner.idx;
             this.ev({ type: 'defensa', car: c.id, corner: ob.corner.idx });
@@ -4914,7 +4925,11 @@ class Race {
         const cr = T.corners[c.modeCorner];
         const toApex = mod(cr.apex - idx, N), toBrake = mod(cr.brake - idx, N);
         if (c.mode === 'defend' && c.defLate) c.wT = 1;
-        else if (c.mode === 'defend' && toBrake > toApex) { if (c.wT < 0.7) c.wT = c.side.length || (c.behind && c.behind.gap < 5 + c.v * 0.16) ? (toApex < mod(cr.apex - cr.brake, N) * 0.4 ? 0.35 : 0) : 0.75; }
+        else if (c.mode === 'defend') {
+          const dB = toBrake > toApex ? -1 : toBrake * ds;
+          if (c.defBack || (dB < 40 && !c.side.length && !(c.behind && c.behind.gap < 2.5 && c.behind.car.mode === 'attack'))) { c.defBack = true; c.wT = 1; } // el otro no se ha metido: vuelve a la trazada antes de girar
+          else c.wT = 0.4;
+        }
         else if (toBrake > toApex && toApex < mod(cr.apex - cr.brake, N) * 0.55) c.wT = 0.5;
       }
       // comisarios: devolver la posición ganada fuera de la pista (o 5 s si no lo hace en unos segundos)
@@ -5440,7 +5455,8 @@ class Race {
       if (attackAlong) {
         // el que sabe adelantar apura más la frenada al lado del otro; el que sabe defender (y está defendiendo) se lo pone más difícil
         const tp = cars[c.target].p;
-        const vsMuro = cars[c.target].mode === 'defend' ? clamp(1.36 - tp.dfn, 0.42, 1) /* v1.31: defensa algo más fuerte (pistas más anchas) */ * (tp.tr.has('muro') ? 0.7 : 1) : 1;
+        const dfO = cars[c.target].tactic === 'defender'; // v1.57: con la orden de defender, el de delante está avisado: al atacante le cuesta más
+        const vsMuro = (dfO ? 0.45 : 1) * (cars[c.target].mode === 'defend' || dfO ? clamp(1.36 - tp.dfn, 0.42, 1) /* v1.31: defensa algo más fuerte (pistas más anchas) */ * (tp.tr.has('muro') ? 0.7 : 1) : 1);
         g *= 1 + (0.004 * p.aggr + 0.014 * Math.max(0, p.atk - 0.3) + (p.tr.has('remontador') ? 0.006 : 0)) * vsMuro;
         b *= 1 + (0.012 + 0.012 * p.aggr + 0.07 * Math.max(0, p.atk - 0.3) + (p.tr.has('remontador') ? 0.02 : 0)) * vsMuro; // v1.8.1: menos «tirarse» imposibles
       }
@@ -5710,6 +5726,10 @@ class Race {
         }
         // rodeando a un coche parado: no se queda clavado detrás, avanza despacio mientras se abre
         if (c.avoid && c.avoid.id === ah.id && ah.v < 5) vAllow = Math.max(vAllow, 5);
+      }
+      if (c.turno && !c.pit && !c.finished && !this.sc && !this.vsc) { // (suelta gas para no meterse; nunca un frenazo)
+        const q = c.turno, g0 = q.dsw - P.carLen - 1.5, vq = Math.min(q.car.v + Math.max(-6, g0 * 0.9), brakeReach(Math.max(0, q.car.v + Math.min(0, q.car.acc || 0) * 0.15), Math.max(0, g0), b * 0.7));
+        if (vq < vAllow) { vAllow = Math.max(vq, 0); c.turnoT = (c.turnoT || 0) + dt; }
       }
       if (started && !this.quali && c.foreL.length && !c.spin && !c.recover) vAllow = this.foresee(T, L, N, ds, c, idx, w, b, vAllow);
 
@@ -16463,6 +16483,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest && e.targ
 
 // ---------------- Novedades ----------------
 const CHANGELOG = [
+  { v: '1.57', items: ["🛡️ Defensa rehecha: taparse del todo por dentro casi triplicaba la probabilidad de perder el sitio. Ahora avisa ocupando medio carril y vuelve a la trazada antes de girar; si el otro ya se ha abierto, aguanta por la trazada y frena tarde", "🚦 Con dos coches rueda con rueda, el tercero espera su turno. Antes todo el tren se colaba por la trazada limpia sin estar ni atacando", "🚧 El que se defiende ya no adelanta sin querer al de delante yendo por el interior", "📣 La orden «Defender» ayuda de verdad: el rival lo tiene más difícil y la batería se guarda para cuando se lanza. Antes hacía perder puestos", "⚔️ Los que atacan se animan algo más, para que siga habiendo peleas"] },
   { v: '1.56', items: ["🌧️ Lluvia con lo aprendido en la escuela: los pilotos contaban con el agarre de la pista seca y se salían una y otra vez. Ahora el tope es el agarre que hay de verdad. En Spielberg, de 51 sanciones por límites de pista por carrera a ninguna", "🛞 Lo mismo con las gomas gastadas: lo aprendido ya no les hace pasarse cuando la goma no da más", "⏱️ Clasificación simulada con lluvia: salían con blandos de seco y casi nadie marcaba tiempo. Ahora llevan intermedios o lluvia, y a todos les cae la misma agua en las tres rondas. En la parrilla, los que caen en Q1 y Q2 salen con su tiempo", "📏 En clasificación, la vuelta se anula solo con las cuatro ruedas fuera, como en carrera", "🎲 Si alguien se queda sin tiempo, su puesto se sortea con los demás que tampoco lo tienen. Antes iban por orden de lista y tus pilotos salían siempre los últimos", "💧 Un charco ya nunca agarra más que el resto de la pista (con la goma de lluvia pasaba, y patinaban al salir de él)"] },
   { v: '1.55', items: ["🏎️ Volantazos arreglados: en las chicanes rápidas el volante no daba para seguir la trazada, el coche se abría hasta 8 m y volvía de golpe a la salida. Ahora la sigue, y si llega descolocado (tras una pelea o con safety car) espera a que la trazada le venga en vez de salir disparado al otro lado", "🧱 Circuitos entre muros: lo aprendido en la escuela apura menos en carrera cuando hay muro cerca o las gomas van gastadas, los errores son algo menores y un roce suave ya casi nunca deja el coche atascado. En Mónaco, la mitad de abandonos por accidente", "🚩 Bandera roja por barreras: la mitad de probable en circuitos urbanos", "🔧 Un coche que pierde algo de potencia ya no se retira al parar en boxes: sigue como puede", "👥 Barra de pilotos: en carrera, arriba el que va por delante", "⬛ Barra de vueltas en negro. El rojo queda solo para la bandera roja", "🎥 La cámara ya no suelta a tu piloto: el zoom siempre va con él, arrastrar es solo asomarse (al soltar vuelve) y no salta al compañero cuando se adelantan", "📱 Con la app instalada ya no pide la pantalla completa en cada carrera, así que no sale el aviso de Chrome. En una pestaña del navegador, solo la primera vez"] },
   { v: '1.54', items: ["🎨 Logo nuevo: la C es una pista con su piano, y la L va en rojo. Está en el icono de la app, al cargar y en el inicio", "🚧 Límites de pista más justos: solo cuentan si las cuatro ruedas pasan la línea y no ha sido un error que ya le ha costado tiempo (antes bastaba con pisar el piano). Tres avisos y, al cuarto, 5 s. Con dos avisos el piloto deja margen", "🔥 Ritmo «Agresivo»: saca algo más de las gomas y las gasta antes, pero ya no corre más riesgo. Si no llegan a la parada o a la meta, afloja solo y te lo dice por radio, y ya no cuesta una parada de más. Llevarlo puesto toda la carrera costaba unos dos puestos", "🧠 Academia nueva, en Más: ocho decisiones que se entienden (riesgo, batería, lo pegado que sigue a otro, cómo se defiende…) en lugar de las redes neuronales. Entrena a tus dos pilotos en unos minutos, te dice cuántos puestos gana con cada una y puedes moverlas a mano", "🏁 Todos los pilotos deciden mejor: gastan la batería, siguen más de cerca y arriesgan cuando toca. Cada uno conserva sus manías, según sus stats. Los equipos fuertes usan también la orden «Atacar» (tres, cinco u ocho equipos, según la dificultad)", "🏫 Escuela más corta: solo seco y lluvia, que es donde se gana tiempo, y parte de la trazada de manual. Un circuito se aprende en un momento. La prueba final ya no descarta por mala suerte lo que sí funciona", "🏆 En el podio están los personajes de bloques, con sus gorras, sus dorsales y los colores de cada equipo. El ganador levanta la copa de un salto, la deja en el suelo y coge el champán", "🅿️ Los boxes de Sepang, Spa, Imola, Magny-Cours y Corea están en su lado de verdad, y Sepang tiene su tribuna entre las dos rectas", "📊 En Más y en Más ajustes, «Medir»: 40 segundos de carrera para saber cómo va el juego en tu móvil, con un resultado que se puede copiar", "🔧 En el inicio sin temporada empezada, los botones salían en blanco sobre blanco"] },
